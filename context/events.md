@@ -157,7 +157,7 @@ digest covers the chunks' digests, so it proves which chunk texts arrived, not t
 ## Mikoshi's events
 
 Mikoshi's commands emit their events as `standards-lab/context/messaging.md`, "Which commands emit
-events", gives. An item's event has the item's id as `subject`, the reset the state it resets
+events", gives. An item's event has its id as `subject`, the reset the state it resets
 to, a chat turn's the context of its session, and the others the context they changed.
 
 | Type | Command |
@@ -173,12 +173,12 @@ to, a chat turn's the context of its session, and the others the context they ch
 | `mikoshi.database.reset` | the admin reset |
 | `mikoshi.chat.turn.committed` | a chat answer's committed model call |
 
-- **A delete is one event**, on the named context or item; its descendants and references
-  raise none.
-- **`mikoshi.item.created` covers every item type**, its data carrying the `type`.
-  `analyses` will emit it, adding no type.
+- **A delete is one event**, on the named context or item; descendants and references raise
+  none.
+- **`mikoshi.item.created` covers every item type**, its data carrying the `type` and an
+  analysis's `origin`: context, session, turn, model, citations, never prompts.
 - **Query contexts** check each `mikoshi.context.item.added` against their filters, and **standing
-  analyses** rerun on the changing events whose `subject` lies in their context's subtree. A chat
+  analyses** rerun on changing events whose `subject` lies in their context's subtree. A chat
   turn is activity, not a change, so they ignore it; `signal-flow` and `event-relay` read it.
 - **A committed batch's event**, written in the batch's transaction, has the `id` of its
   `bunrei.job.batch` as `causationid`, joining Mikoshi's lineage to the job's.
