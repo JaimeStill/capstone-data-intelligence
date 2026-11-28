@@ -157,8 +157,8 @@ digest covers the chunks' digests, so it proves which chunk texts arrived, not t
 ## Mikoshi's events
 
 Mikoshi's commands emit their events as `standards-lab/context/messaging.md`, "Which commands emit
-events", gives. An item's event has its id as `subject`, the reset the state it resets
-to, a chat turn's the context of its session, and the others the context they changed.
+events", gives. An item's event has its id as `subject`, the reset the state it resets to, a
+chat turn's the context of its session, and the others the context they changed.
 
 | Type | Command |
 |---|---|
