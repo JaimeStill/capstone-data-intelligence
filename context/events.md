@@ -161,14 +161,14 @@ events", gives. An item's event has its id as `subject`, the reset the state it 
 chat turn's the context of its session, a decision its session, and the others the context they
 changed.
 
-The types, each with its command: `mikoshi.context.created` (create), `mikoshi.context.renamed`
-(rename), `mikoshi.context.moved` (move, optionally renaming), `mikoshi.context.deleted` (delete,
-with its confirmed subtree), `mikoshi.context.item.added` (add an item by reference),
-`mikoshi.context.item.removed` (remove an item's reference), `mikoshi.item.created` (create an
-item), `mikoshi.item.deleted` (delete an item), `mikoshi.database.reset` (the admin reset),
-`mikoshi.chat.turn.committed` (a chat answer's committed model call), `mikoshi.chat.rule.added`
-and `mikoshi.chat.rule.removed` (add or remove a tool rule), and `mikoshi.chat.interaction.decided`
-(decide pending tool calls).
+Mikoshi emits these types, each with its command: `mikoshi.context.created` (create),
+`mikoshi.context.renamed` (rename), `mikoshi.context.moved` (move, optionally renaming),
+`mikoshi.context.deleted` (delete, with its confirmed subtree), `mikoshi.context.item.added` (add an
+item by reference), `mikoshi.context.item.removed` (remove an item's reference),
+`mikoshi.item.created` (create an item), `mikoshi.item.deleted` (delete an item),
+`mikoshi.database.reset` (the admin reset), `mikoshi.chat.turn.committed` (a chat answer's committed
+model call), `mikoshi.chat.rule.added` and `mikoshi.chat.rule.removed` (add or remove a tool rule),
+and `mikoshi.chat.interaction.decided` (decide pending calls).
 
 - **A delete is one event**, on the named context or item; descendants and references raise
   none.
