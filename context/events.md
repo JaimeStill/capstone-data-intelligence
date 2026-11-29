@@ -151,7 +151,7 @@ chunk that alone takes a batch past the cap is a batch of one
   attempt's `job.Done`, absent when the attempt ended without one.
 
 A consumer checks completeness by holding every sequence through `completed`'s and recomputing the
-manifest over what it committed, every attempt's batches, since a redelivery replays content. The
+manifest over every attempt's committed batches, since a redelivery replays content. The
 digest covers the chunks' digests, so it proves which chunk texts arrived, not their vectors.
 
 ## Mikoshi's events
@@ -178,7 +178,8 @@ Mikoshi emits these types, each with its command: `mikoshi.context.created` (cre
   events are SSE-only.
 - **Query contexts** check each `mikoshi.context.item.added` against their filters, and **standing
   analyses** rerun on changing events whose `subject` lies in their context's subtree. A chat
-  turn is activity, so they ignore it; `signal-flow` and `event-relay` read it.
+  turn is activity, so they ignore it; `signal-flow`, `event-relay`, and the chat's `history` tool
+  read it.
 - **A committed batch's event**, written in the batch's transaction, has the `id` of its
   `bunrei.job.batch` as `causationid`, joining Mikoshi's lineage to the job's.
 - **At `mikoshi.database.reset`** a consumer drops its copy of Mikoshi's data; the stream stays.
@@ -209,10 +210,10 @@ Stream names, retentions, consumers, and the relay's routes are left to their ta
 ## Ownership
 
 `.bunrei` `event-stream` and `.mikoshi` `ingest` build against this note, and their tests are its
-executable proof. A change to the event protocol reaches:
+executable proof. A protocol change reaches:
 
 - `.bunrei`: `state`, `jobs`, `event-stream`, and `document-extraction`.
 - `.mikoshi`: `items`, `event-extensions`, `context-events`, `ingest`, `context-chat`,
-  `analyses`, `bound-analyses`, `subagent-orchestration`, `standing-analyses`, `lineage`,
-  `signal-flow`, and `event-relay`.
+  `analyses`, `bound-analyses`, `subagent-orchestration`, `context-history`,
+  `standing-analyses`, `lineage`, `signal-flow`, and `event-relay`.
 - `.showcase`: `presentation`.
