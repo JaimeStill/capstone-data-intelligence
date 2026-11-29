@@ -1,9 +1,10 @@
 # marathon
 .claude/plans/
-.claude/briefs/
+.agent/state/
 
 # secrets
 .env
 secrets.json
 
 dataset/.cache/
+mise.local.toml
