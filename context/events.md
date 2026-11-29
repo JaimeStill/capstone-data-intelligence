@@ -163,21 +163,22 @@ changed.
 
 Mikoshi emits these types, each with its command: `mikoshi.context.created` (create),
 `mikoshi.context.renamed` (rename), `mikoshi.context.moved` (move, optionally renaming),
-`mikoshi.context.deleted` (delete, with its confirmed subtree), `mikoshi.context.item.added` (add an
-item by reference), `mikoshi.context.item.removed` (remove an item's reference),
-`mikoshi.item.created` (create an item), `mikoshi.item.deleted` (delete an item),
-`mikoshi.database.reset` (the admin reset), `mikoshi.chat.turn.committed` (a chat answer's committed
-model call), `mikoshi.chat.rule.added` and `mikoshi.chat.rule.removed` (add or remove a tool rule),
-and `mikoshi.chat.interaction.decided` (decide pending calls).
+`mikoshi.context.deleted` (delete, with its confirmed subtree), `mikoshi.context.item.added` and
+`mikoshi.context.item.removed` (add or remove a reference), `mikoshi.item.created` and
+`mikoshi.item.deleted` (create or delete an item), `mikoshi.database.reset` (the admin reset),
+`mikoshi.chat.turn.committed` (an answer's committed model call), `mikoshi.chat.rule.added` and
+`mikoshi.chat.rule.removed` (add or remove a tool rule), and `mikoshi.chat.interaction.decided`
+(decide pending calls).
 
 - **A delete is one event**, on the named context or item; descendants and references raise
   none.
 - **`mikoshi.item.created` covers every item type**, its data carrying the `type` and an
-  analysis's `origin`: context, session, turn, model, citations, and a bound analysis's target
-  and approval, never prompts or arguments.
+  analysis's `origin`: context, session, turn, model, citations, a bound analysis's target,
+  approval, `subagent_session_id`, and `continues`, never prompts or arguments. Sub-agent stream
+  events are SSE-only.
 - **Query contexts** check each `mikoshi.context.item.added` against their filters, and **standing
   analyses** rerun on changing events whose `subject` lies in their context's subtree. A chat
-  turn is activity, not a change, so they ignore it; `signal-flow` and `event-relay` read it.
+  turn is activity, so they ignore it; `signal-flow` and `event-relay` read it.
 - **A committed batch's event**, written in the batch's transaction, has the `id` of its
   `bunrei.job.batch` as `causationid`, joining Mikoshi's lineage to the job's.
 - **At `mikoshi.database.reset`** a consumer drops its copy of Mikoshi's data; the stream stays.
@@ -212,5 +213,6 @@ executable proof. A change to the event protocol reaches:
 
 - `.bunrei`: `state`, `jobs`, `event-stream`, and `document-extraction`.
 - `.mikoshi`: `items`, `event-extensions`, `context-events`, `ingest`, `context-chat`,
-  `analyses`, `bound-analyses`, `standing-analyses`, `lineage`, `signal-flow`, and `event-relay`.
+  `analyses`, `bound-analyses`, `subagent-orchestration`, `standing-analyses`, `lineage`,
+  `signal-flow`, and `event-relay`.
 - `.showcase`: `presentation`.
