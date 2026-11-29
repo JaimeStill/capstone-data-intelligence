@@ -5,5 +5,5 @@ The judgement calls the standards-reviewer applies to capstone-data-intelligence
 
 - A contract note (`chunks`, `protocol`, `events`) states what both services rely on and nothing either keeps to itself; a change to one names every task it reaches.
 - `architecture/principles/context-architecture.md`: the README, `context/`, and `docs/`.
-- `architecture/principles/agent-separation.md`: the agent area, `mise.agent.toml`, and the settings `env`.
+- `architecture/principles/agent-separation.md`: the agent area, the agent profile in `mise.agent.toml`, and the Claude settings' `env`.
 - `architecture/principles/comments.md`: every comment in the stack's files and scripts.
