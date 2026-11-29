@@ -164,7 +164,7 @@ changed.
 Mikoshi emits these types, each with its command: `mikoshi.context.created` (create),
 `mikoshi.context.renamed` (rename), `mikoshi.context.moved` (move, optionally renaming),
 `mikoshi.context.deleted` (delete, with its confirmed subtree), `mikoshi.context.item.added` and
-`mikoshi.context.item.removed` (place or remove a reference), `mikoshi.item.created` and
+`mikoshi.context.item.removed` (add or remove a reference), `mikoshi.item.created` and
 `mikoshi.item.deleted` (create or delete an item), `mikoshi.database.reset` (the admin reset),
 `mikoshi.chat.turn.committed` (an answer's committed model call), `mikoshi.chat.rule.added` and
 `mikoshi.chat.rule.removed` (add or remove a tool rule), and `mikoshi.chat.interaction.decided`
