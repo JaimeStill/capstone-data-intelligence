@@ -4,16 +4,14 @@
 set -uo pipefail
 cd "$(dirname "$0")/../.." || exit
 
-run_lint() {
-  echo "check: $1"
-  if ! command -v "$1" >/dev/null; then
-    echo "FAIL: $1 is not on PATH; run mise install" >&2
-    return 1
-  fi
-  "$1"
-}
-
 fail=0
-run_lint lint-context || fail=1
-run_lint lint-references || fail=1
+for lint in lint-context lint-references; do
+  echo "check: $lint"
+  if ! command -v "$lint" >/dev/null; then
+    echo "FAIL: $lint is not on PATH; run mise install" >&2
+    fail=1
+    continue
+  fi
+  "$lint" || fail=1
+done
 exit "$fail"

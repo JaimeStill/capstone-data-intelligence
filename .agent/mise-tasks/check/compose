@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
 #MISE description="Run the check's compose step, docker compose config on compose.yml"
-# Runs scripts/check/compose.sh, one step of scripts/check.sh.
+# Runs scripts/check/compose.sh, one step of the check.
 set -euo pipefail
 exec scripts/check/compose.sh "$@"
