@@ -107,7 +107,7 @@ Two-way. Prose and one development image tag on a branch; nothing is released.
 
 ## Progress
 
-slices 4/6 committed · standards — · spec — · editor —
+slices 5/6 committed · standards — · spec — · editor —
 
 ## Decisions
 
