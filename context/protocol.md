@@ -30,8 +30,9 @@ at `client/v0.4.0` lists the module's types, its Commands and Queries with their
 event types and extension attributes, and the problem types. Its
 [changelog](https://github.com/JaimeStill/capstone-bunrei/blob/client/v0.4.0/client/CHANGELOG.md)
 lists what each `client` tag added and the docinfer, docproc, and go-web-sdk versions it requires.
-The types' JSON is their wire shape at the client's wire version, which Bunrei's events name
-([`events.md`](events.md), "Data schema").
+The types' JSON is their wire shape at the client's wire version, `1`, the one in
+`urn:standards-lab:bunrei:client:1`, which Bunrei's events name ([`events.md`](events.md), "Data
+schema").
 
 The module carries docinfer's
 [`Extract`](https://github.com/standards-lab/docinfer/blob/v0.7.0/capability.go#L147) as each
@@ -130,7 +131,7 @@ executable proof. Bunrei keeps an upload as PostgreSQL rows over chunks in blob 
 of its own, and go-web-sdk's `uploadtest` proves it ([`upload.md`](upload.md), "Ownership"). A
 change to the protocol reaches:
 
-- `.bunrei`: `document-extraction`, `api`, and `prompts`.
-- `.mikoshi`: `upload`, `browser-upload`, `items`, and `ingest`.
+- `.bunrei`: `state`, `document-extraction`, `api`, `profiles`, `prompts`, and `event-stream`.
+- `.mikoshi`: `upload`, `browser-upload`, `items`, `agent-prompt`, `ingest`, and `admin-overlay`.
 - `.foundation`: [`events`](events.md), whose `started` carries the resolved `Profile`.
 - `.showcase`: `presentation`.

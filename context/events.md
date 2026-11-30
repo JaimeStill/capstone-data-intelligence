@@ -203,8 +203,9 @@ Stream names, retentions, consumers, and the relay's routes are left to their ta
 
 ## Ownership
 
-`.bunrei` `event-stream` and `.mikoshi` `ingest` build against this note, and their tests are its
-executable proof. A protocol change reaches:
+`.bunrei` `state` created the `client` module with the job types, and `.bunrei` `api` completed
+and released it. `.bunrei` `event-stream` and `.mikoshi` `ingest` build against this note, and
+their tests are its executable proof. A protocol change reaches:
 
 - `.bunrei`: `state`, `api`, `jobs`, `event-stream`, and `document-extraction`.
 - `.mikoshi`: `items`, `event-extensions`, `context-events`, `ingest`, `context-chat`,
