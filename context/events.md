@@ -39,7 +39,8 @@ to the source bytes:
 - A part's own event is caused by its parent's, the input's by its attempt's `started`.
 - An output, warning, or inference is caused by its part's own event.
 - `batch`, `checkpoint`, `completed`, and `attempt.failed` are caused by their attempt's `started`.
-- `failed` is caused by the job's last `started`, or has none when the job never started.
+- `failed` is caused by the job's last `started`, or has no `causationid` when the job never
+  started.
 - `cancelled` is caused by `cancel_requested`.
 - `queued` and `cancel_requested`, which Commands cause, carry no `causationid`.
 
@@ -81,7 +82,7 @@ at `client/v0.4.0` names each type, extension, and `layer` value.
 - **`started`** comes before every batch of its attempt, and its
   [`Profile`](https://github.com/standards-lab/docinfer/blob/v0.7.0/shapes.go#L53) names what a
   batch lacks ([`protocol.md`](protocol.md), "What a batch lacks").
-- **Bunrei carries docinfer's updates' JSON unchanged**; docinfer's
+- **Bunrei carries docinfer's update JSON unchanged**; docinfer's
   [`job.Done`](https://github.com/standards-lab/docinfer/blob/v0.7.0/job/job.go#L258) is no event.
 - **An `inference` from a document or timeline extraction carries its
   [`scope`](https://github.com/standards-lab/docinfer/blob/v0.7.0/shapes.go#L102)**
@@ -187,7 +188,7 @@ Mikoshi emits these types, each with its command: `mikoshi.context.created` (cre
 ## The browser's transport
 
 The browser reads Mikoshi's stream; Bunrei's events stay service-to-service. Mikoshi's relay,
-`event-relay`, serves its JetStream stream by web-app-sdk's
+`event-relay`, serves its JetStream stream under web-app-sdk's
 [wire contract](https://github.com/standards-lab/web-app-sdk/blob/2e26e68d9d091b7950b15ea7aad14182e36d5fa7/docs/events.md#wire-contract),
 writing each event's CloudEvents JSON-format document itself. Its client's
 [`sseSequence`](https://github.com/standards-lab/web-app-sdk/blob/v0.3.0/dist/events/sse.d.ts#L43),
