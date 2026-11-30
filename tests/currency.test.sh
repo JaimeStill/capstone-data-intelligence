@@ -18,6 +18,7 @@ write_fixture() {
   mkdir -p "$project/compose"
   printf 'services:\n  service:\n    build:\n      context: %s#%s\n' "$url" "$1" \
     >"$project/compose/service.yml"
+  # shellcheck disable=SC2016 # The $1 is the stub's argument, expanded when the stub runs.
   write_stub mise 'case $1 in outdated) echo "{}" ;; latest) echo 1.25.1 ;; esac'
   write_stub git "if [ \"\$1\" = ls-remote ]; then $2; else exec $real_git \"\$@\"; fi"
 }
@@ -29,7 +30,7 @@ run_currency() {
 }
 
 answers_head() {
-  echo "printf '%s\trefs/heads/main\n' $head"
+  printf '%s\n' "printf '%s\trefs/heads/main\n' $head"
 }
 
 test_a_trailing_build_context_is_reported() {
