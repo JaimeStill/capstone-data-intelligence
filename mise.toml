@@ -47,13 +47,18 @@ run = "bash scripts/currency.sh upgrade"
 description = "Build and start the compose stack and wait until every service is healthy; print the stack's logs if it fails"
 run = "docker compose up -d --build --wait || { docker compose logs; exit 1; }"
 
+[tasks."stack:bunrei"]
+description = "Build and start the compose stack with Bunrei, its bunrei profile, granted AI_GATEWAY_TOKEN, the key Bunrei sends the model gateway, and wait until every service is healthy; print the stack's logs if it fails"
+secrets = ["AI_GATEWAY_TOKEN"]
+run = "docker compose --profile bunrei up -d --build --wait || { docker compose --profile bunrei logs; exit 1; }"
+
 [tasks."stack:down"]
-description = "Stop the compose stack, keeping its volumes"
-run = "docker compose down"
+description = "Stop the compose stack under every profile, Bunrei included, keeping its volumes"
+run = "docker compose --profile '*' down"
 
 [tasks."stack:reset"]
-description = "Stop the compose stack and drop its volumes"
-run = "docker compose down -v"
+description = "Stop the compose stack under every profile, Bunrei included, and drop its volumes"
+run = "docker compose --profile '*' down -v"
 
 [tasks."stack:smoke"]
 description = "Prove each service of the running compose stack does its job, using only its container's own tools"

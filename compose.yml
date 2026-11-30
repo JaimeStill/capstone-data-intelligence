@@ -7,3 +7,4 @@ include:
   - compose/nats.yml
   - compose/postgres.yml
   - compose/seaweedfs.yml
+  - compose/bunrei.yml

@@ -16,6 +16,7 @@ Each service publishes one port on 127.0.0.1, and an environment variable overri
 | `postgres-bunrei` | 5439 | `POSTGRES_BUNREI_PORT` | `postgres://app:app@127.0.0.1:5439/app` |
 | `postgres-mikoshi` | 5442 | `POSTGRES_MIKOSHI_PORT` | `postgres://app:app@127.0.0.1:5442/app` |
 | `seaweedfs` | 8335 | `SEAWEEDFS_S3_PORT` | `http://127.0.0.1:8335` |
+| `bunrei` | 8081 | `BUNREI_PORT` | `http://127.0.0.1:8081` |
 
 NATS takes no credentials. Both PostgreSQL servers take user `app`, password `app`, database
 `app`, and the S3 gateway takes access key `admin`, secret `secret`. These credentials are
@@ -23,13 +24,28 @@ published development values, committed in the clear as
 `architecture/principles/development-secrets.md`, "What is not a secret", allows.
 
 Each service keeps its data in a named volume: JetStream's file storage, each server's data
-directory, and SeaweedFS's store.
+directory, SeaweedFS's store, and Bunrei's work directory.
+
+## Bunrei
+
+[`compose/bunrei.yml`](../compose/bunrei.yml) runs Bunrei under the compose profile `bunrei`, so
+`stack:up` leaves it out. It builds from capstone-bunrei's own Dockerfile through a git build
+context pinned to one full commit SHA, the one place that pin lives. It reaches `nats`,
+`postgres-bunrei`, and `seaweedfs` by service name with the published credentials above, starts
+once each is healthy, and keeps `/var/lib/bunrei/work` on its own volume. It reports healthy while
+`/readyz` answers 200, probed with the image's bash, since the image has no curl.
+
+Bunrei receives `AI_GATEWAY_TOKEN` only from the environment that starts it: the root's
+[`fnox.toml`](../fnox.toml) holds the root's bulk-class key, and only `stack:bunrei` is granted it.
 
 ## Tasks
 
 - `mise run stack:up` builds and starts the stack and waits until every service is healthy.
-- `mise run stack:down` stops it and keeps the volumes.
-- `mise run stack:reset` stops it and drops the volumes, so the next `stack:up` starts empty.
+- `mise run stack:bunrei` does the same with Bunrei, granted `AI_GATEWAY_TOKEN`; the first build
+  fetches capstone-bunrei from GitHub and takes a while.
+- `mise run stack:down` stops it, Bunrei included, and keeps the volumes.
+- `mise run stack:reset` stops it, Bunrei included, and drops the volumes, so the next `stack:up`
+  starts empty.
 - `mise run stack:smoke` proves each service of the running stack does its job, then deletes
   what it created; [`smoke.sh`](../scripts/smoke.sh) says how.
 
@@ -65,8 +81,8 @@ their service's key with ai-hosting's `hosting key issue`, into that repository'
 
 ## Where the services run
 
-Bunrei and Mikoshi run on the host against these loopback ports until `.showcase` `services`
-brings them into the stack.
+Bunrei runs in the stack under `stack:bunrei`. Mikoshi runs on the host against these loopback
+ports until `.showcase` `services` brings it into the stack.
 
 Mikoshi runs from its checkout against `postgres-mikoshi`:
 
