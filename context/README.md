@@ -22,4 +22,4 @@ planned.
 - **Athena mapping** (built): Bunrei's fields onto Athena's `chunks`, its move to multilingual-e5-large, and what stays Athena's, as suggestions to Athena, [`athena.md`](athena.md).
 - **Demo dataset** (built): the files, records, and context tree that the presentation loads into Mikoshi, and the `dataset` commands that fetch the files and build the tree, [`dataset.md`](dataset.md).
 - **Acceptance run** (planned): `capstone.data-intelligence.showcase`, `acceptance`.
-- **Presentation** (planned): `capstone.data-intelligence.showcase`, `presentation`.
+- **Presentation** (planned): `capstone.data-intelligence.showcase`, `presentation`; its starting structure, [`presentation.md`](presentation.md).
