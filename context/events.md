@@ -4,10 +4,9 @@ The event protocol is the events Bunrei and Mikoshi publish: their envelope and 
 Bunrei's job events, and the manifest that proves a job's results arrived whole. It states only
 what Bunrei, Mikoshi, and the browser rely on. The envelope is go-core's
 [`event`](https://github.com/standards-lab/go-core/blob/v0.13.0/event/doc.go) at v0.13.0, and the
-data are the shapes of [docproc v0.10.0](https://github.com/standards-lab/docproc/blob/v0.10.0/dispatch/shapes.go)
-and [docinfer v0.3.0](https://github.com/standards-lab/docinfer/blob/v0.3.0/shapes.go), linked
-where a type carries one. [`protocol.md`](protocol.md) holds the Queries and Commands and the
-`Manifest` type.
+data are the shapes of [docproc v0.11.0](https://github.com/standards-lab/docproc/blob/v0.11.0/dispatch/shapes.go)
+and [docinfer v0.7.0](https://github.com/standards-lab/docinfer/blob/v0.7.0/shapes.go).
+[`protocol.md`](protocol.md) holds the Queries and Commands and the `Manifest` type.
 
 ## Envelope
 
@@ -21,32 +20,35 @@ Every event is a CloudEvents 1.0 event in binary content mode, a go-core
 - `subject`, on a job's event, is the job's ID.
 - `datacontenttype`, on an event with data, is `application/json`.
 
-Consumers de-duplicate on `source` and `id`.
+Consumers de-duplicate on `source` and `id`. A resumed attempt re-sends the content it replays
+under new event IDs, so a consumer also de-duplicates content on `source` and docproc's part ID
+([job events](https://github.com/JaimeStill/capstone-bunrei/blob/5b7a01c9c941dae4508aef9c88d3e9db9a02c0a9/docs/events.md)).
 
 ## Lineage and layer
 
-Every event carries three extension attributes:
+Every event carries `correlationid`, the flow it belongs to, and `causationid`, the `id` of the
+event that caused it, both from the CloudEvents
+[correlation extension](https://github.com/cloudevents/spec/blob/5391e18c64aafafddcf7ba078e40e07d48352fb1/cloudevents/extensions/correlation.md).
+Its `layer` names the layer that produced it: `mikoshi` on Mikoshi's, and on Bunrei's as
+"Bunrei's job types" gives each.
 
-- `correlationid` and `causationid`, from the CloudEvents
-  [correlation extension](https://github.com/cloudevents/spec/blob/5391e18c64aafafddcf7ba078e40e07d48352fb1/cloudevents/extensions/correlation.md):
-  the flow the event belongs to, and the `id` of the event that caused it.
-- `layer`, the layer that produced it: `bunrei`, `docproc`, or `docinfer` on Bunrei's events, as
-  "Bunrei's job types" gives each, and `mikoshi` on Mikoshi's.
-
-On every event of a job, `correlationid` is the job's ID, which Bunrei mints. Each type's
-`causationid` lets a consumer trace a citation back to the source bytes:
+A job's events carry its ID as `correlationid`. Each type's `causationid` traces a citation back
+to the source bytes:
 
 - `started` is caused by the job's `queued`.
-- A part's own event is caused by its parent part's own event, and the input's own event by its
-  attempt's `started`.
+- A part's own event is caused by its parent's, the input's by its attempt's `started`.
 - An output, warning, or inference is caused by its part's own event.
-- `batch`, `checkpoint`, `completed`, `attempt.failed`, and `failed` are caused by their attempt's
-  `started`.
+- `batch`, `checkpoint`, `completed`, and `attempt.failed` are caused by their attempt's `started`.
+- `failed` is caused by the job's last `started`, and has no `causationid` when the job never
+  started.
 - `cancelled` is caused by `cancel_requested`.
 - `queued` and `cancel_requested`, which Commands cause, carry no `causationid`.
 
+A part's event ID is minted per attempt, so an event a part caused can name a part event never
+appended. A part's lineage is docproc's `Part.ID` and `Part.Parent`
+([job events](https://github.com/JaimeStill/capstone-bunrei/blob/5b7a01c9c941dae4508aef9c88d3e9db9a02c0a9/docs/events.md)).
 docproc yields a part's own event after its outputs, warnings, and the parts found in it
-([`dispatch.Event`](https://github.com/standards-lab/docproc/blob/v0.10.0/dispatch/dispatch.go#L82)),
+([`dispatch.Event`](https://github.com/standards-lab/docproc/blob/v0.11.0/dispatch/dispatch.go#L82)),
 so a `causationid` can name a later event, and a consumer resolves it by ID, never by order.
 
 ## The job sequence
@@ -58,50 +60,49 @@ extension isn't used: its values compare as strings within the one `source` ever
 
 ## Bunrei's job types
 
-Each type is `bunrei.job.` followed by its name below. Bunrei's own data are types of its
-`client` module.
+The `client` [package documentation](https://github.com/JaimeStill/capstone-bunrei/blob/client/v0.4.0/client/doc.go)
+at `client/v0.4.0` names each type, extension, and `layer` value.
 
 | Type | Data | Layer | Package |
 |---|---|---|---|
-| `queued` | the job's profile, file name, media type, size, SHA-256, and extraction | `bunrei` | `client` |
-| `started` | the attempt, the replica, and the resolved docinfer `Profile` | `bunrei` | `client` |
-| `part` | a part's own [`dispatch.Event`](https://github.com/standards-lab/docproc/blob/v0.10.0/dispatch/dispatch.go#L82) | `docproc` | `dispatch` |
-| `output` | an output's `dispatch.Event`, its [`Output`](https://github.com/standards-lab/docproc/blob/v0.10.0/dispatch/stage.go#L231) set | `docproc` | `dispatch` |
+| `queued` | `Queued`: the input and its three extracts, per source, document, and timeline | `bunrei` | `client` |
+| `started` | `Started` | `bunrei` | `client` |
+| `part` | a part's own [`dispatch.Event`](https://github.com/standards-lab/docproc/blob/v0.11.0/dispatch/dispatch.go#L82) | `docproc` | `dispatch` |
+| `output` | an output's `dispatch.Event`, its [`Output`](https://github.com/standards-lab/docproc/blob/v0.11.0/dispatch/stage.go#L231) set | `docproc` | `dispatch` |
 | `warning` | a warning's `dispatch.Event`, its `Warning` set | `docproc` | `dispatch` |
-| `inference` | [`docinfer.Inference`](https://github.com/standards-lab/docinfer/blob/v0.3.0/shapes.go#L87) | `docinfer` | `docinfer` |
-| `batch` | [`docinfer.Batch`](https://github.com/standards-lab/docinfer/blob/v0.3.0/shapes.go#L117) | `docinfer` | `docinfer` |
-| `checkpoint` | [`job.Checkpoint`](https://github.com/standards-lab/docinfer/blob/v0.3.0/job/job.go#L242) | `docinfer` | docinfer's `job` |
+| `inference` | [`docinfer.Inference`](https://github.com/standards-lab/docinfer/blob/v0.7.0/shapes.go#L100) | `docinfer` | `docinfer` |
+| `batch` | [`docinfer.Batch`](https://github.com/standards-lab/docinfer/blob/v0.7.0/shapes.go#L133) | `docinfer` | `docinfer` |
+| `checkpoint` | [`job.Checkpoint`](https://github.com/standards-lab/docinfer/blob/v0.7.0/job/job.go#L251) | `docinfer` | docinfer's `job` |
 | `cancel_requested` | none | `bunrei` | `client` |
 | `completed` | the `Manifest` | `bunrei` | `client` |
-| `attempt.failed` | the attempt and its error | `bunrei` | `client` |
-| `failed` | the attempt and its error | `bunrei` | `client` |
+| `attempt.failed` | `AttemptFailed` | `bunrei` | `client` |
+| `failed` | `Failed` | `bunrei` | `client` |
 | `cancelled` | none | `bunrei` | `client` |
 
-- **`started`** comes before every batch of its attempt. Its
-  [`Profile`](https://github.com/standards-lab/docinfer/blob/v0.3.0/shapes.go#L53) names the
-  embedding space and the chunker that a batch lacks ([`chunks.md`](chunks.md), "Space and
-  chunker").
-- **Bunrei carries docinfer's updates** with their JSON unchanged. docinfer's
-  [`job.Done`](https://github.com/standards-lab/docinfer/blob/v0.3.0/job/job.go#L249) is no event:
-  it goes into its attempt's manifest entry.
-- **`inference` also carries document and timeline extractions** once docinfer's next minor
-  lands ([`protocol.md`](protocol.md), "Profiles and extraction").
-- **Extraction deltas are not events.** docinfer's
-  [`Progress`](https://github.com/standards-lab/docinfer/blob/v0.3.0/shapes.go#L111) stays inside
-  the request that asked for it, and live views read events.
+- **`started`** comes before every batch of its attempt, and its
+  [`Profile`](https://github.com/standards-lab/docinfer/blob/v0.7.0/shapes.go#L53) names what a
+  batch lacks ([`protocol.md`](protocol.md), "What a batch lacks").
+- **Bunrei carries docinfer's updates** with their JSON unchanged; docinfer's
+  [`job.Done`](https://github.com/standards-lab/docinfer/blob/v0.7.0/job/job.go#L258) is no event.
+- **An `inference` from a document or timeline extraction carries its
+  [`scope`](https://github.com/standards-lab/docinfer/blob/v0.7.0/shapes.go#L102)**
+  ([`protocol.md`](protocol.md), "Profiles and extraction").
+- **Extraction deltas are not events**: docinfer's
+  [`Progress`](https://github.com/standards-lab/docinfer/blob/v0.7.0/shapes.go#L127) stays in its
+  request.
 - **Terminal events.** `completed`, `failed`, and `cancelled` end a job; `attempt.failed` ends an
   attempt that has deliveries left.
 
 ## Metadata outputs
 
 A metadata record is a `bunrei.job.output` whose output's `media_type` is one of docproc's four
-[`metadata`](https://github.com/standards-lab/docproc/blob/v0.10.0/metadata/doc.go) media types
-([`MediaOfficeMetadata` and the rest](https://github.com/standards-lab/docproc/blob/v0.10.0/dispatch/shapes.go#L221)),
-[`MediaMail`](https://github.com/standards-lab/docproc/blob/v0.10.0/dispatch/shapes.go#L207), or
-[`MediaOneNote`](https://github.com/standards-lab/docproc/blob/v0.10.0/dispatch/shapes.go#L210).
-The event carries the record's SHA-256, never its content, which GetOutput streams. A mail
-message's output carries [`in_reply_to`](https://github.com/standards-lab/docproc/blob/v0.10.0/dispatch/shapes.go#L173) and
-[`references`](https://github.com/standards-lab/docproc/blob/v0.10.0/dispatch/shapes.go#L176) in
+[`metadata`](https://github.com/standards-lab/docproc/blob/v0.11.0/metadata/doc.go) media types
+([`MediaOfficeMetadata` and the rest](https://github.com/standards-lab/docproc/blob/v0.11.0/dispatch/shapes.go#L221)),
+[`MediaMail`](https://github.com/standards-lab/docproc/blob/v0.11.0/dispatch/shapes.go#L207), or
+[`MediaOneNote`](https://github.com/standards-lab/docproc/blob/v0.11.0/dispatch/shapes.go#L210).
+A mail message's output carries
+[`in_reply_to`](https://github.com/standards-lab/docproc/blob/v0.11.0/dispatch/shapes.go#L173) and
+[`references`](https://github.com/standards-lab/docproc/blob/v0.11.0/dispatch/shapes.go#L176) in
 its `meta` when the message has them.
 
 ## Data schema
@@ -109,11 +110,10 @@ its `meta` when the message has them.
 `dataschema` is a URN on the wire version of the package that produces the data:
 
 - `urn:standards-lab:docproc:dispatch:1` for docproc's, under
-  [`dispatch.Version`](https://github.com/standards-lab/docproc/blob/v0.10.0/dispatch/shapes.go#L23).
+  [`dispatch.Version`](https://github.com/standards-lab/docproc/blob/v0.11.0/dispatch/shapes.go#L23).
 - `urn:standards-lab:docinfer:1` for docinfer's and its `job` package's, under
-  [`docinfer.Version`](https://github.com/standards-lab/docinfer/blob/v0.3.0/shapes.go#L21).
-- `urn:standards-lab:bunrei:client:1` for Bunrei's own, under the wire version its `client`
-  module declares.
+  [`docinfer.Version`](https://github.com/standards-lab/docinfer/blob/v0.7.0/shapes.go#L21).
+- `urn:standards-lab:bunrei:client:1` for Bunrei's own, under `client`'s wire version, `1`.
 
 A URN changes with its wire version, never with a release alone. An event without data
 has no `dataschema`.
@@ -121,17 +121,16 @@ has no `dataschema`.
 ## Result batches
 
 A `bunrei.job.batch` carries docinfer's `Batch` and two extensions, so a fold over headers alone
-yields the manifest:
+yields the manifest: `batchdigest`, the batch's
+[`Digest()`](https://github.com/standards-lab/docinfer/blob/v0.7.0/shapes.go#L141), and
+`batchchunks`, its chunk count, as a plain decimal. A batch is identified by its job and
+`jobsequence`, which no attempt reuses.
 
-- `batchdigest`, the batch's
-  [`Digest()`](https://github.com/standards-lab/docinfer/blob/v0.3.0/shapes.go#L125).
-- `batchchunks`, its chunk count, as a plain decimal.
-
-A batch is identified by its job and `jobsequence`, which no attempt reuses.
-
-A batch's marshalled JSON is capped by a Bunrei setting, 768 KiB by default, leaving the headers
-256 KiB under NATS's 1 MB `max_payload`. A chunk that alone passes the cap is a batch of one
-([`run.go:179`](https://github.com/standards-lab/docinfer/blob/v0.3.0/run.go#L179)).
+A batch's marshalled JSON is capped by Bunrei's `batch_bytes`
+([configuration](https://github.com/JaimeStill/capstone-bunrei/blob/5b7a01c9c941dae4508aef9c88d3e9db9a02c0a9/docs/configuration.md#profiles)),
+at most 768 KiB, leaving the headers 256 KiB under NATS's 1 MB `max_payload`. A chunk that alone
+passes the cap is a batch of one
+([`run.go:282`](https://github.com/standards-lab/docinfer/blob/v0.7.0/run.go#L282)).
 
 ## The manifest
 
@@ -205,10 +204,11 @@ Stream names, retentions, consumers, and the relay's routes are left to their ta
 
 ## Ownership
 
-`.bunrei` `event-stream` and `.mikoshi` `ingest` build against this note, and their tests are its
-executable proof. A protocol change reaches:
+`.bunrei` `state` created the `client` module with the job types, and `.bunrei` `api` completed
+and released it. `.bunrei` `event-stream` and `.mikoshi` `ingest` build against this note, and
+their tests are its executable proof. A protocol change reaches:
 
-- `.bunrei`: `state`, `jobs`, `event-stream`, and `document-extraction`.
+- `.bunrei`: `state`, `api`, `jobs`, `event-stream`, and `document-extraction`.
 - `.mikoshi`: `items`, `event-extensions`, `context-events`, `ingest`, `context-chat`,
   `analyses`, `bound-analyses`, `subagent-orchestration`, `context-history`,
   `standing-analyses`, `lineage`, `signal-flow`, `event-relay`, and `items-client`.
