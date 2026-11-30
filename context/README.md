@@ -9,8 +9,7 @@ that walks the signal flow layer by layer and argues for an elemental architectu
 blocking points, and `standards-lab/docs/data-intelligence.md` its design detail. This repository
 takes their working detail in as its tasks settle it. Its goals live in the coordinator's roadmap:
 `capstone.data-intelligence.foundation` built the contracts, the stack, and the demo dataset, and
-`capstone.data-intelligence.showcase` is active, its record under `goals/` once its first task is
-planned.
+`capstone.data-intelligence.showcase` is active, with its record under `goals/`.
 
 ## Capability map
 

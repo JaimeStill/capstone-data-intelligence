@@ -91,8 +91,8 @@ Athena's chains are in
   ([`video_moments.go`](https://github.com/s2va/athena/blob/06ad4e1e670db27d61903a1fb00769055f66ade3/server/internal/document/video_moments.go#L261)),
   map onto video-timeline extraction.
 
-Both extractions are built, by `.bunrei` `document-extraction` ([`protocol.md`](protocol.md),
-"Profiles and extraction").
+`.bunrei` `document-extraction` built both extractions ([`protocol.md`](protocol.md), "Profiles
+and extraction").
 
 ## What stays Athena's
 

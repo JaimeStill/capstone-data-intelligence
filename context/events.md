@@ -26,10 +26,11 @@ under new event IDs, so a consumer also de-duplicates content on `source` and do
 
 ## Lineage and layer
 
-Every event carries `correlationid` and `causationid`, from the CloudEvents
-[correlation extension](https://github.com/cloudevents/spec/blob/5391e18c64aafafddcf7ba078e40e07d48352fb1/cloudevents/extensions/correlation.md),
-the flow the event belongs to and the `id` of the event that caused it, and `layer`, the layer
-that produced it: `mikoshi` on Mikoshi's, and on Bunrei's as "Bunrei's job types" gives each.
+Every event carries `correlationid`, the flow it belongs to, and `causationid`, the `id` of the
+event that caused it, both from the CloudEvents
+[correlation extension](https://github.com/cloudevents/spec/blob/5391e18c64aafafddcf7ba078e40e07d48352fb1/cloudevents/extensions/correlation.md).
+Its `layer` names the layer that produced it: `mikoshi` on Mikoshi's, and on Bunrei's as
+"Bunrei's job types" gives each.
 
 A job's events carry its ID as `correlationid`. Each type's `causationid` traces a citation back
 to the source bytes:
@@ -44,7 +45,7 @@ to the source bytes:
 - `queued` and `cancel_requested`, which Commands cause, carry no `causationid`.
 
 A part's event ID is minted per attempt, so an event a part caused can name a part event never
-appended; a part's lineage is docproc's `Part.ID` and `Part.Parent`
+appended. A part's lineage is docproc's `Part.ID` and `Part.Parent`
 ([job events](https://github.com/JaimeStill/capstone-bunrei/blob/5b7a01c9c941dae4508aef9c88d3e9db9a02c0a9/docs/events.md)).
 docproc yields a part's own event after its outputs, warnings, and the parts found in it
 ([`dispatch.Event`](https://github.com/standards-lab/docproc/blob/v0.11.0/dispatch/dispatch.go#L82)),

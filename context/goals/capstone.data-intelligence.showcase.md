@@ -107,7 +107,7 @@ Two-way. Prose and one development image tag on a branch; nothing is released.
 
 ## Progress
 
-slices 6/6 committed · standards — · spec — · editor —
+slices 6/6 committed · standards ✓ · spec ✓ (1 gap round) · editor ✓
 
 ## Decisions
 
@@ -116,7 +116,8 @@ slices 6/6 committed · standards — · spec — · editor —
   pushes `events.md` past its budget.
 - bunrei-notes: contract notes link docinfer v0.7.0, docproc v0.11.0, go-web-sdk v0.20.0, the
   versions the linked client tag requires. Rejected: the pending edits' per-note versions.
-- bunrei-notes: `events.md` states replay de-duplication on `source` and docproc's part ID.
+- bunrei-notes: the docproc draft link at `fab8e70` is provenance, not a version pin; cmd/docinfer
+  links pin that module's own tag, v0.5.0, which requires docinfer v0.7.0.
 
 ## Pending edits
 

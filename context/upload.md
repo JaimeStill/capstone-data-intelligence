@@ -129,7 +129,7 @@ The routes, the stores, and the handler's implementation are left to the tasks t
 - web-app-sdk holds the browser client in `./upload.js`, from v0.2.0. tusd is not an interop
   peer: it speaks interop versions 3–6 only, and draft-16's is 11.
 - Bunrei mounts the handler on its API with its own store, which keeps an upload as PostgreSQL rows
-  over chunks in blob storage, and its `client` module wraps go-web-sdk's client.
+  over chunks in blob storage. Its `client` module wraps go-web-sdk's client.
 - Mikoshi's `items` mounts the same handler with its own store, which keeps the chunks in
   PostgreSQL.
 - Bunrei's one upload Command is CompleteUpload ([`protocol.md`](protocol.md), "Commands").
