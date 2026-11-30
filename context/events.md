@@ -20,8 +20,8 @@ Every event is a CloudEvents 1.0 event in binary content mode, a go-core
 - `subject`, on a job's event, is the job's ID.
 - `datacontenttype`, on an event with data, is `application/json`.
 
-Consumers de-duplicate on `source` and `id`. A resumed attempt re-sends the content it replays
-under new event IDs, so a consumer also de-duplicates content on `source` and docproc's part ID
+Consumers de-duplicate on `source` and `id`. A resumed attempt replays content under new event
+IDs, so a consumer also de-duplicates content on `source` and docproc's part ID
 ([job events](https://github.com/JaimeStill/capstone-bunrei/blob/5b7a01c9c941dae4508aef9c88d3e9db9a02c0a9/docs/events.md)).
 
 ## Lineage and layer
@@ -39,7 +39,7 @@ to the source bytes:
 - A part's own event is caused by its parent's, the input's by its attempt's `started`.
 - An output, warning, or inference is caused by its part's own event.
 - `batch`, `checkpoint`, `completed`, and `attempt.failed` are caused by their attempt's `started`.
-- `failed` is caused by the job's last `started`, and has no `causationid` when the job never
+- `failed` is caused by the job's last `started`, or has no `causationid` when the job never
   started.
 - `cancelled` is caused by `cancel_requested`.
 - `queued` and `cancel_requested`, which Commands cause, carry no `causationid`.
@@ -53,7 +53,7 @@ so a `causationid` can name a later event, and a consumer resolves it by ID, nev
 
 ## The job sequence
 
-Each of a job's events carries `jobsequence`, a Bunrei extension: its sequence on the job's
+Every job event carries `jobsequence`, a Bunrei extension: its sequence on the job's
 subject, gap-free, as a plain decimal from 1. The CloudEvents
 [`sequence`](https://github.com/cloudevents/spec/blob/5391e18c64aafafddcf7ba078e40e07d48352fb1/cloudevents/extensions/sequence.md)
 extension isn't used: its values compare as strings within the one `source` every job shares.
@@ -82,7 +82,7 @@ at `client/v0.4.0` names each type, extension, and `layer` value.
 - **`started`** comes before every batch of its attempt, and its
   [`Profile`](https://github.com/standards-lab/docinfer/blob/v0.7.0/shapes.go#L53) names what a
   batch lacks ([`protocol.md`](protocol.md), "What a batch lacks").
-- **Bunrei carries docinfer's updates** with their JSON unchanged; docinfer's
+- **Bunrei carries docinfer's update JSON unchanged**; docinfer's
   [`job.Done`](https://github.com/standards-lab/docinfer/blob/v0.7.0/job/job.go#L258) is no event.
 - **An `inference` from a document or timeline extraction carries its
   [`scope`](https://github.com/standards-lab/docinfer/blob/v0.7.0/shapes.go#L102)**
@@ -107,7 +107,7 @@ its `meta` when the message has them.
 
 ## Data schema
 
-`dataschema` is a URN on the wire version of the package that produces the data:
+`dataschema` is a URN on the wire version of the package producing the data:
 
 - `urn:standards-lab:docproc:dispatch:1` for docproc's, under
   [`dispatch.Version`](https://github.com/standards-lab/docproc/blob/v0.11.0/dispatch/shapes.go#L23).
@@ -146,7 +146,7 @@ passes the cap is a batch of one
 
 A consumer checks completeness by holding every sequence through `completed`'s and recomputing the
 manifest over every attempt's committed batches, since a redelivery replays content. The
-digest covers the chunks' digests, so it proves which chunk texts arrived, not their vectors.
+digest covers chunk digests, proving which texts arrived, not their vectors.
 
 ## Mikoshi's events
 
@@ -187,20 +187,24 @@ Mikoshi emits these types, each with its command: `mikoshi.context.created` (cre
 
 ## The browser's transport
 
-The browser reads Mikoshi's stream; Bunrei's events stay service-to-service. Mikoshi's SSE relay
-serves its JetStream stream as a web-app-sdk
-[`EventSequence`](https://github.com/standards-lab/web-app-sdk/blob/v0.1.0/dist/events.d.ts#L81)
+The browser reads Mikoshi's stream; Bunrei's events stay service-to-service. Mikoshi's relay,
+`event-relay`, serves its JetStream stream under web-app-sdk's
+[wire contract](https://github.com/standards-lab/web-app-sdk/blob/2e26e68d9d091b7950b15ea7aad14182e36d5fa7/docs/events.md#wire-contract),
+writing each event's CloudEvents JSON-format document itself. Its client's
+[`sseSequence`](https://github.com/standards-lab/web-app-sdk/blob/v0.3.0/dist/events/sse.d.ts#L43),
+with `attempts` 10 and `delay` 2000, is an
+[`EventSequence`](https://github.com/standards-lab/web-app-sdk/blob/v0.3.0/dist/events.d.ts#L84)
 whose cursor is the stream sequence, so any replica resumes any read.
 
 This settles evidence 15 against NATS over WebSocket through web-app-sdk's
-[`natsSequence`](https://github.com/standards-lab/web-app-sdk/blob/v0.1.0/dist/events/nats.d.ts#L36),
+[`natsSequence`](https://github.com/standards-lab/web-app-sdk/blob/v0.3.0/dist/events/nats.d.ts#L36),
 which [spike-html-apps built](https://github.com/JaimeStill/spike-html-apps/blob/2883d78767970d5e33bc8607c2d3503311ae4168/context/README.md#nats-over-websocket-for-spike-ai-pipeline)
 on a static NATS token in the browser and its own WebSocket listener: the relay keeps Mikoshi's
 HTTP auth and port, and makes no browser a NATS client. `signal-flow` measures its extra hop.
 
 ## What the note leaves out
 
-Stream names, retentions, consumers, and the relay's routes are left to their tasks.
+Stream names, retentions, consumers, and the relay's routes belong to their tasks.
 
 ## Ownership
 

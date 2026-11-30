@@ -7,7 +7,7 @@
 ## Tasks
 
 1. [x] bunrei-notes
-2. [ ] event-sequence-notes
+2. [x] event-sequence-notes
 3. [ ] demo-load
 4. [ ] presentation
 5. [ ] services
@@ -22,6 +22,9 @@
   versions the linked client tag requires. Rejected: the pending edits' per-note versions.
 - bunrei-notes: the docproc draft link at `fab8e70` is provenance, not a version pin; cmd/docinfer
   links pin that module's own tag, v0.5.0, which requires docinfer v0.7.0.
+- event-sequence-notes: web-app-sdk's docs are linked at the commit its release tag was built
+  from (`2e26e68` for v0.3.0), since release tags hold no `docs/`; the pin moves with the tag.
+  Rejected: `main`, which can describe a contract the pinned `sseSequence` doesn't speak.
 
 ## Pending edits
 
