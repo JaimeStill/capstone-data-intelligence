@@ -133,7 +133,9 @@ the space nor the chunker; they come from the `Profile` of the pipeline that mad
   cannot supply it. The part ID and the part are
   [`Part`](https://github.com/standards-lab/docproc/blob/v0.11.0/dispatch/stage.go#L251)'s
   `id`, `sha256`, `content_type`, `parent`, `depth`, and `where`. Each source is a `Source`'s
-  `kind`, `stage`, and text SHA-256: its `sha256`, or for an output, its `output`'s `sha256`.
+  `kind`, `stage`, and text SHA-256: its `sha256`, else its `output`'s `sha256`. A metadata
+  source may carry the record output it renders, whose `sha256` is the record's; the source's
+  `sha256` is the rendered text's.
 - Chunk: the source text's SHA-256 is its source's text SHA-256, as above, and the chunker
   identity is as "Space and chunker" gives it. The index is
   [`Chunk`](https://github.com/standards-lab/docinfer/blob/v0.7.0/shapes.go#L167)'s
