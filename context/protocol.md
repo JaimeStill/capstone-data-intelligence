@@ -11,7 +11,7 @@ upload, and the [`events`](events.md) note the job's events.
 
 Queries and Commands go over HTTP, served through go-web-sdk's base module. NATS carries only
 Events, which [`events`](events.md) covers. A refusal is an RFC 9457 problem, go-web-sdk's
-[`Problem`](https://github.com/standards-lab/go-web-sdk/blob/v0.18.0/problem.go#L22).
+[`Problem`](https://github.com/standards-lab/go-web-sdk/blob/v0.20.0/problem.go#L24).
 go-web-sdk mints no type URIs, so Bunrei names its own, and `.bunrei` `api` chooses them.
 
 ## The client module
@@ -57,11 +57,11 @@ type Attempt struct{ Done *job.Done }
 ```
 
 `docinfer.Extract` is docinfer's
-[`Extract`](https://github.com/standards-lab/docinfer/blob/v0.3.0/capability.go#L138),
+[`Extract`](https://github.com/standards-lab/docinfer/blob/v0.7.0/capability.go#L147),
 `docinfer.Profile` its
-[`Profile`](https://github.com/standards-lab/docinfer/blob/v0.3.0/shapes.go#L53), and `job.Done`
-its [`Done`](https://github.com/standards-lab/docinfer/blob/v0.3.0/job/job.go#L249), all at
-v0.3.0.
+[`Profile`](https://github.com/standards-lab/docinfer/blob/v0.7.0/shapes.go#L53), and `job.Done`
+its [`Done`](https://github.com/standards-lab/docinfer/blob/v0.7.0/job/job.go#L258), all at
+v0.7.0.
 
 A job covers one input and is the unit of retry. Its ID is a UUIDv7. `Job.SHA256` is the input
 content's SHA-256 in lowercase hex. `Name` is the document's file name, from Submit's `Name` or

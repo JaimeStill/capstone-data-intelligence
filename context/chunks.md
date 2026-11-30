@@ -2,9 +2,9 @@
 
 The chunks contract defines what Mikoshi stores from docinfer's chunks, which Bunrei's result
 batches deliver, and how Mikoshi reads them. docinfer's run-directory lines and Bunrei's result batches carry the same library
-shapes, those of [docinfer v0.3.0](https://github.com/standards-lab/docinfer/blob/v0.3.0/shapes.go),
+shapes, those of [docinfer v0.7.0](https://github.com/standards-lab/docinfer/blob/v0.7.0/shapes.go),
 which embed parts from [docproc
-v0.9.0](https://github.com/standards-lab/docproc/blob/v0.9.0/dispatch/stage.go). The contract maps
+v0.11.0](https://github.com/standards-lab/docproc/blob/v0.11.0/dispatch/stage.go). The contract maps
 them onto four records, each keyed by content. None carries a context, an item, or an input path:
 items join contexts by reference in Mikoshi, and a blob's SHA-256 leads to its chunks with no
 context in between.
@@ -14,7 +14,7 @@ context in between.
 ### Embedding space
 
 A space is keyed by its identity: docinfer's embeddings
-[`Identity`](https://github.com/standards-lab/docinfer/blob/v0.3.0/capability.go#L212) (the served
+[`Identity`](https://github.com/standards-lab/docinfer/blob/v0.7.0/capability.go#L222) (the served
 model and the settings of its document convention) plus the dimensions and the pgvector type:
 `vector`, `halfvec`, `bit`, or `sparsevec`. It holds three attributes that are not identity: the
 metric; the query prefix, from the query convention docinfer's `Profile` reports as
@@ -30,9 +30,9 @@ and activates a space is Mikoshi's.
 
 The chunker is not part of a space. docinfer keys an embedding by the embeddings identity and the
 chunk text's SHA-256
-([`embed.go:89`](https://github.com/standards-lab/docinfer/blob/v0.3.0/embed.go#L89)), and a
+([`embed.go:94`](https://github.com/standards-lab/docinfer/blob/v0.7.0/embed.go#L94)), and a
 chunking by the chunker identity and the source text's SHA-256
-([`embed.go:39`](https://github.com/standards-lab/docinfer/blob/v0.3.0/embed.go#L39)), so a
+([`embed.go:44`](https://github.com/standards-lab/docinfer/blob/v0.7.0/embed.go#L44)), so a
 re-chunk reuses the vectors of every chunk text that didn't change. A space that named its chunker
 would re-embed them all.
 
@@ -44,7 +44,7 @@ its index.
 
 A source occurrence is keyed by its input content's SHA-256 and its docproc part ID. A part ID
 names where the part occurs within its input, `/` for the input itself, and is stable across runs
-([`Part`](https://github.com/standards-lab/docproc/blob/v0.9.0/dispatch/stage.go#L241)). The
+([`Part`](https://github.com/standards-lab/docproc/blob/v0.11.0/dispatch/stage.go#L241)). The
 occurrence holds the part (its SHA-256, content type, parent, depth, and where it was found) and
 its sources, each with its kind (output, metadata, vision, or transcript), its text's SHA-256,
 and the identity of the stage that made it. The run-local input path is not stored.
@@ -94,31 +94,31 @@ Mikoshi's `ingest` writes embeddings; `hybrid-search` reads them.
 
 One mapping serves both inputs, since both carry the same shapes. A cmd/docinfer schema "2" chunk
 line,
-[`Line`](https://github.com/standards-lab/docinfer/blob/cmd/docinfer/v0.2.0/cmd/docinfer/internal/outdir/manifest.go#L116),
+[`Line`](https://github.com/standards-lab/docinfer/blob/cmd/docinfer/v0.5.0/cmd/docinfer/internal/outdir/manifest.go#L120),
 inlines the part and source a batch indexes, plus a run-local input path that is not stored; the
 manifest's
-[`inputs`](https://github.com/standards-lab/docinfer/blob/cmd/docinfer/v0.2.0/cmd/docinfer/internal/outdir/manifest.go#L63)
+[`inputs`](https://github.com/standards-lab/docinfer/blob/cmd/docinfer/v0.5.0/cmd/docinfer/internal/outdir/manifest.go#L63)
 map that path to the input content's SHA-256. `Line` is internal to cmd/docinfer, so no other
 module imports it; the contract relies on its JSON. A Bunrei result batch is a
-[`Batch`](https://github.com/standards-lab/docinfer/blob/v0.3.0/shapes.go#L117):
+[`Batch`](https://github.com/standards-lab/docinfer/blob/v0.7.0/shapes.go#L133):
 a chunk's `source` indexes its `sources`, and a source's `part` indexes its `parts`.
 
 ### Space and chunker
 
 From a pipeline's
-[`Profile`](https://github.com/standards-lab/docinfer/blob/v0.3.0/shapes.go#L53),
+[`Profile`](https://github.com/standards-lab/docinfer/blob/v0.7.0/shapes.go#L53),
 a space's identity and dimensions are `embeddings` and `dimensions`, and the query prefix is
 `embedding_query`'s `prefix`. From a run directory, the manifest's
-[`capabilities`](https://github.com/standards-lab/docinfer/blob/cmd/docinfer/v0.2.0/cmd/docinfer/internal/outdir/manifest.go#L74)
+[`capabilities`](https://github.com/standards-lab/docinfer/blob/cmd/docinfer/v0.5.0/cmd/docinfer/internal/outdir/manifest.go#L77)
 entry whose `capability` is `embeddings` gives the identity, and
-[`embedding_space`](https://github.com/standards-lab/docinfer/blob/cmd/docinfer/v0.2.0/cmd/docinfer/internal/outdir/manifest.go#L100)
+[`embedding_space`](https://github.com/standards-lab/docinfer/blob/cmd/docinfer/v0.5.0/cmd/docinfer/internal/outdir/manifest.go#L104)
 gives `dimensions`, absent until the run ends. A run directory records no query convention, so it
 cannot supply the query prefix; that comes from a `Profile` or from `store`'s registration. Neither
 input carries the metric, which `store` registers.
 
 docinfer builds the chunker identity from the `chunk` capability, the splitter's `Model`, and its
-[`Settings()`](https://github.com/standards-lab/docinfer/blob/v0.3.0/chunk/chunk.go#L59)
-([`run.go:222`](https://github.com/standards-lab/docinfer/blob/v0.3.0/run.go#L222)).
+[`Settings()`](https://github.com/standards-lab/docinfer/blob/v0.7.0/chunk/chunk.go#L59)
+([`run.go:331`](https://github.com/standards-lab/docinfer/blob/v0.7.0/run.go#L331)).
 `Profile.Chunker` and `embedding_space.chunker` carry those settings alone, but the settings'
 `model` member is that same `Model`. So either input supplies the full identity: capability
 `chunk`, the model from the settings' `model`, and the settings as given. A batch carries neither
@@ -128,21 +128,21 @@ the space nor the chunker; they come from the `Profile` of the pipeline that mad
 
 - Source occurrence: the input content's SHA-256 is a line's `input` through the manifest's
   `inputs`. A batch carries no input, since a
-  [`Source`](https://github.com/standards-lab/docinfer/blob/v0.3.0/shapes.go#L134)'s
+  [`Source`](https://github.com/standards-lab/docinfer/blob/v0.7.0/shapes.go#L150)'s
   `Origin` never marshals and the batch holds only the parts its chunks come from, so a batch alone
   cannot supply it. The part ID and the part are
-  [`Part`](https://github.com/standards-lab/docproc/blob/v0.9.0/dispatch/stage.go#L251)'s
+  [`Part`](https://github.com/standards-lab/docproc/blob/v0.11.0/dispatch/stage.go#L251)'s
   `id`, `sha256`, `content_type`, `parent`, `depth`, and `where`. Each source is a `Source`'s
   `kind`, `stage`, and text SHA-256: its `sha256`, or for an output, its `output`'s `sha256`.
 - Chunk: the source text's SHA-256 is its source's text SHA-256, as above, and the chunker
   identity is as "Space and chunker" gives it. The index is
-  [`Chunk`](https://github.com/standards-lab/docinfer/blob/v0.3.0/shapes.go#L148)'s
+  [`Chunk`](https://github.com/standards-lab/docinfer/blob/v0.7.0/shapes.go#L167)'s
   `index`, the text and span are
-  [`chunk.Chunk`](https://github.com/standards-lab/docinfer/blob/v0.3.0/chunk/chunk.go#L24)'s
+  [`chunk.Chunk`](https://github.com/standards-lab/docinfer/blob/v0.7.0/chunk/chunk.go#L24)'s
   `text` and `span`, and the text's SHA-256 is `digest`.
 - Embedding: the chunk text's SHA-256 is `digest`, and the space is as above. The vector is
   `vector`, decoded by
-  [`DecodeVector`](https://github.com/standards-lab/docinfer/blob/v0.3.0/shapes.go#L161),
+  [`DecodeVector`](https://github.com/standards-lab/docinfer/blob/v0.7.0/shapes.go#L180),
   and absent on a refused or failed chunk; the error is `error`.
 
 ## Ownership
@@ -157,7 +157,7 @@ A change to the contract reaches:
 - `.mikoshi`: `store`, `contexts`, `ingest`, `hybrid-search`, `lineage`, `pgvector-types`, and
   `space-switch`.
 - `.foundation` [`events`](events.md) and `.bunrei` `api`, because Bunrei's result batches carry
-  docinfer's [`Batch`](https://github.com/standards-lab/docinfer/blob/v0.3.0/shapes.go#L117) (its
+  docinfer's [`Batch`](https://github.com/standards-lab/docinfer/blob/v0.7.0/shapes.go#L133) (its
   parts, sources, and chunks).
 - `.foundation` [`protocol`](protocol.md), because it and [`events`](events.md) between them carry
   what a batch alone lacks: the input content's SHA-256, and the processing profile that names the

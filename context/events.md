@@ -4,8 +4,8 @@ The event protocol is the events Bunrei and Mikoshi publish: their envelope and 
 Bunrei's job events, and the manifest that proves a job's results arrived whole. It states only
 what Bunrei, Mikoshi, and the browser rely on. The envelope is go-core's
 [`event`](https://github.com/standards-lab/go-core/blob/v0.13.0/event/doc.go) at v0.13.0, and the
-data are the shapes of [docproc v0.10.0](https://github.com/standards-lab/docproc/blob/v0.10.0/dispatch/shapes.go)
-and [docinfer v0.3.0](https://github.com/standards-lab/docinfer/blob/v0.3.0/shapes.go), linked
+data are the shapes of [docproc v0.11.0](https://github.com/standards-lab/docproc/blob/v0.11.0/dispatch/shapes.go)
+and [docinfer v0.7.0](https://github.com/standards-lab/docinfer/blob/v0.7.0/shapes.go), linked
 where a type carries one. [`protocol.md`](protocol.md) holds the Queries and Commands and the
 `Manifest` type.
 
@@ -46,7 +46,7 @@ On every event of a job, `correlationid` is the job's ID, which Bunrei mints. Ea
 - `queued` and `cancel_requested`, which Commands cause, carry no `causationid`.
 
 docproc yields a part's own event after its outputs, warnings, and the parts found in it
-([`dispatch.Event`](https://github.com/standards-lab/docproc/blob/v0.10.0/dispatch/dispatch.go#L82)),
+([`dispatch.Event`](https://github.com/standards-lab/docproc/blob/v0.11.0/dispatch/dispatch.go#L82)),
 so a `causationid` can name a later event, and a consumer resolves it by ID, never by order.
 
 ## The job sequence
@@ -65,12 +65,12 @@ Each type is `bunrei.job.` followed by its name below. Bunrei's own data are typ
 |---|---|---|---|
 | `queued` | the job's profile, file name, media type, size, SHA-256, and extraction | `bunrei` | `client` |
 | `started` | the attempt, the replica, and the resolved docinfer `Profile` | `bunrei` | `client` |
-| `part` | a part's own [`dispatch.Event`](https://github.com/standards-lab/docproc/blob/v0.10.0/dispatch/dispatch.go#L82) | `docproc` | `dispatch` |
-| `output` | an output's `dispatch.Event`, its [`Output`](https://github.com/standards-lab/docproc/blob/v0.10.0/dispatch/stage.go#L231) set | `docproc` | `dispatch` |
+| `part` | a part's own [`dispatch.Event`](https://github.com/standards-lab/docproc/blob/v0.11.0/dispatch/dispatch.go#L82) | `docproc` | `dispatch` |
+| `output` | an output's `dispatch.Event`, its [`Output`](https://github.com/standards-lab/docproc/blob/v0.11.0/dispatch/stage.go#L231) set | `docproc` | `dispatch` |
 | `warning` | a warning's `dispatch.Event`, its `Warning` set | `docproc` | `dispatch` |
-| `inference` | [`docinfer.Inference`](https://github.com/standards-lab/docinfer/blob/v0.3.0/shapes.go#L87) | `docinfer` | `docinfer` |
-| `batch` | [`docinfer.Batch`](https://github.com/standards-lab/docinfer/blob/v0.3.0/shapes.go#L117) | `docinfer` | `docinfer` |
-| `checkpoint` | [`job.Checkpoint`](https://github.com/standards-lab/docinfer/blob/v0.3.0/job/job.go#L242) | `docinfer` | docinfer's `job` |
+| `inference` | [`docinfer.Inference`](https://github.com/standards-lab/docinfer/blob/v0.7.0/shapes.go#L100) | `docinfer` | `docinfer` |
+| `batch` | [`docinfer.Batch`](https://github.com/standards-lab/docinfer/blob/v0.7.0/shapes.go#L133) | `docinfer` | `docinfer` |
+| `checkpoint` | [`job.Checkpoint`](https://github.com/standards-lab/docinfer/blob/v0.7.0/job/job.go#L251) | `docinfer` | docinfer's `job` |
 | `cancel_requested` | none | `bunrei` | `client` |
 | `completed` | the `Manifest` | `bunrei` | `client` |
 | `attempt.failed` | the attempt and its error | `bunrei` | `client` |
@@ -78,16 +78,16 @@ Each type is `bunrei.job.` followed by its name below. Bunrei's own data are typ
 | `cancelled` | none | `bunrei` | `client` |
 
 - **`started`** comes before every batch of its attempt. Its
-  [`Profile`](https://github.com/standards-lab/docinfer/blob/v0.3.0/shapes.go#L53) names the
+  [`Profile`](https://github.com/standards-lab/docinfer/blob/v0.7.0/shapes.go#L53) names the
   embedding space and the chunker that a batch lacks ([`chunks.md`](chunks.md), "Space and
   chunker").
 - **Bunrei carries docinfer's updates** with their JSON unchanged. docinfer's
-  [`job.Done`](https://github.com/standards-lab/docinfer/blob/v0.3.0/job/job.go#L249) is no event:
+  [`job.Done`](https://github.com/standards-lab/docinfer/blob/v0.7.0/job/job.go#L258) is no event:
   it goes into its attempt's manifest entry.
 - **`inference` also carries document and timeline extractions** once docinfer's next minor
   lands ([`protocol.md`](protocol.md), "Profiles and extraction").
 - **Extraction deltas are not events.** docinfer's
-  [`Progress`](https://github.com/standards-lab/docinfer/blob/v0.3.0/shapes.go#L111) stays inside
+  [`Progress`](https://github.com/standards-lab/docinfer/blob/v0.7.0/shapes.go#L127) stays inside
   the request that asked for it, and live views read events.
 - **Terminal events.** `completed`, `failed`, and `cancelled` end a job; `attempt.failed` ends an
   attempt that has deliveries left.
@@ -95,13 +95,13 @@ Each type is `bunrei.job.` followed by its name below. Bunrei's own data are typ
 ## Metadata outputs
 
 A metadata record is a `bunrei.job.output` whose output's `media_type` is one of docproc's four
-[`metadata`](https://github.com/standards-lab/docproc/blob/v0.10.0/metadata/doc.go) media types
-([`MediaOfficeMetadata` and the rest](https://github.com/standards-lab/docproc/blob/v0.10.0/dispatch/shapes.go#L221)),
-[`MediaMail`](https://github.com/standards-lab/docproc/blob/v0.10.0/dispatch/shapes.go#L207), or
-[`MediaOneNote`](https://github.com/standards-lab/docproc/blob/v0.10.0/dispatch/shapes.go#L210).
+[`metadata`](https://github.com/standards-lab/docproc/blob/v0.11.0/metadata/doc.go) media types
+([`MediaOfficeMetadata` and the rest](https://github.com/standards-lab/docproc/blob/v0.11.0/dispatch/shapes.go#L221)),
+[`MediaMail`](https://github.com/standards-lab/docproc/blob/v0.11.0/dispatch/shapes.go#L207), or
+[`MediaOneNote`](https://github.com/standards-lab/docproc/blob/v0.11.0/dispatch/shapes.go#L210).
 The event carries the record's SHA-256, never its content, which GetOutput streams. A mail
-message's output carries [`in_reply_to`](https://github.com/standards-lab/docproc/blob/v0.10.0/dispatch/shapes.go#L173) and
-[`references`](https://github.com/standards-lab/docproc/blob/v0.10.0/dispatch/shapes.go#L176) in
+message's output carries [`in_reply_to`](https://github.com/standards-lab/docproc/blob/v0.11.0/dispatch/shapes.go#L173) and
+[`references`](https://github.com/standards-lab/docproc/blob/v0.11.0/dispatch/shapes.go#L176) in
 its `meta` when the message has them.
 
 ## Data schema
@@ -109,9 +109,9 @@ its `meta` when the message has them.
 `dataschema` is a URN on the wire version of the package that produces the data:
 
 - `urn:standards-lab:docproc:dispatch:1` for docproc's, under
-  [`dispatch.Version`](https://github.com/standards-lab/docproc/blob/v0.10.0/dispatch/shapes.go#L23).
+  [`dispatch.Version`](https://github.com/standards-lab/docproc/blob/v0.11.0/dispatch/shapes.go#L23).
 - `urn:standards-lab:docinfer:1` for docinfer's and its `job` package's, under
-  [`docinfer.Version`](https://github.com/standards-lab/docinfer/blob/v0.3.0/shapes.go#L21).
+  [`docinfer.Version`](https://github.com/standards-lab/docinfer/blob/v0.7.0/shapes.go#L21).
 - `urn:standards-lab:bunrei:client:1` for Bunrei's own, under the wire version its `client`
   module declares.
 
@@ -124,14 +124,14 @@ A `bunrei.job.batch` carries docinfer's `Batch` and two extensions, so a fold ov
 yields the manifest:
 
 - `batchdigest`, the batch's
-  [`Digest()`](https://github.com/standards-lab/docinfer/blob/v0.3.0/shapes.go#L125).
+  [`Digest()`](https://github.com/standards-lab/docinfer/blob/v0.7.0/shapes.go#L141).
 - `batchchunks`, its chunk count, as a plain decimal.
 
 A batch is identified by its job and `jobsequence`, which no attempt reuses.
 
 A batch's marshalled JSON is capped by a Bunrei setting, 768 KiB by default, leaving the headers
 256 KiB under NATS's 1 MB `max_payload`. A chunk that alone passes the cap is a batch of one
-([`run.go:179`](https://github.com/standards-lab/docinfer/blob/v0.3.0/run.go#L179)).
+([`run.go:282`](https://github.com/standards-lab/docinfer/blob/v0.7.0/run.go#L282)).
 
 ## The manifest
 
