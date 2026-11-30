@@ -17,7 +17,7 @@ test_an_ingest_that_completes_passes_and_deletes_the_item() {
   MIKOSHI_INGEST="pending running running completed" run_ingest
   assert_equal "status" "$status" 0
   assert_equal "err" "$err" ""
-  assert_equal "states" "$(sed 's/ingest-live-[^ ]*\.json/<name>/' <<<"$out")" \
+  assert_equal "states" "$(printf '%s\n' "$out" | sed 's/ingest-live-[^ ]*\.json/<name>/')" \
     "item 00000000-0000-0000-0002-000000000001: <name> created, ingest pending
 item 00000000-0000-0000-0002-000000000001: ingest running
 item 00000000-0000-0000-0002-000000000001: ingest completed

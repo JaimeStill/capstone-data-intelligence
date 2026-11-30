@@ -8,7 +8,8 @@
 #
 # Prerequisites, none of which it starts:
 # - the root's compose stack with Bunrei, through `mise run stack:bunrei`;
-# - Mikoshi running on the host against that stack, with MIKOSHI_BUNREI_BASE_URL naming Bunrei;
+# - Mikoshi running on the host against that stack, with MIKOSHI_BUNREI_BASE_URL naming
+#   Bunrei's /api root;
 # - BUNREI_URL naming Bunrei, http://127.0.0.1:8081 unless set;
 # - MIKOSHI_URL naming Mikoshi, http://localhost:8080 unless set;
 # - curl and jq on PATH.

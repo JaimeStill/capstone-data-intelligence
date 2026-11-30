@@ -36,7 +36,7 @@ description = "Run tree load, a second tree load, tree reset, and tree load agai
 run = "bash scripts/dataset-live.sh"
 
 [tasks."ingest:live"]
-description = "Create a JSON record unique to the run through the Mikoshi at MIKOSHI_URL and wait up to INGEST_TIMEOUT seconds, 300 unless set, for its ingest to end, passing only when it ends completed, then delete the record; needs Bunrei answering /readyz at BUNREI_URL, through mise run stack:bunrei, and a host-run Mikoshi with MIKOSHI_BUNREI_BASE_URL naming Bunrei, and mise run check never runs it"
+description = "Create a JSON record unique to the run through the Mikoshi at MIKOSHI_URL and wait up to INGEST_TIMEOUT seconds, 300 unless set, for its ingest to end, passing only when it ends completed, then delete the record; needs Bunrei answering /readyz at BUNREI_URL, through mise run stack:bunrei, and a host-run Mikoshi with MIKOSHI_BUNREI_BASE_URL naming Bunrei's /api root, and mise run check never runs it"
 run = "bash scripts/ingest-live.sh"
 
 [tasks.currency]
