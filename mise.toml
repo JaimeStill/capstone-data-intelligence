@@ -36,11 +36,11 @@ description = "Run tree load, a second tree load, tree reset, and tree load agai
 run = "bash scripts/dataset-live.sh"
 
 [tasks.currency]
-description = "Report every mise tool, PEP 723 script package, action pin, image tag, Dockerfile FROM tag, and Dockerfile source ARG behind its latest, a held one with its reason; writes nothing"
+description = "Report every mise tool, PEP 723 script package, action pin, image tag, Dockerfile FROM tag, Dockerfile source ARG, and compose git build context commit behind its latest (the commit against its repository's main head), a held one with its reason; writes nothing"
 run = "bash scripts/currency.sh report"
 
 [tasks.upgrade]
-description = "Bump the mise tools, PEP 723 script packages, action pins, image tags, Dockerfile FROM tags, and Dockerfile source ARGs to their latest, but a held one; rewrites mise.toml, the scripts and their locks, the workflows, and the compose files"
+description = "Bump the mise tools, PEP 723 script packages, action pins, image tags, Dockerfile FROM tags, Dockerfile source ARGs, and compose git build context commits to their latest, but a held one; rewrites mise.toml, the scripts and their locks, the workflows, and the compose files"
 run = "bash scripts/currency.sh upgrade"
 
 [tasks."stack:up"]
