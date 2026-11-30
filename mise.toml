@@ -1,21 +1,30 @@
-# The root's tools, its check, and its currency tasks.
+# The root's tools, its secret source, its check, and its currency tasks.
 # See architecture/principles/rolling-currency.md
+# See architecture/principles/development-secrets.md
+min_version = "2026.10.4"
+
 [settings]
+experimental = true
 task.run_auto_install = false
 
 [tools]
+"aqua:FiloSottile/age" = "1.3.2"
 "aqua:google/go-containerregistry" = "0.22.1"
 "github:standards-lab/claude-plugins" = { version = "0.25.0", version_prefix = "marathon/v" }
+fnox = "1.50.0"
 jq = "1.8.2"
 shellcheck = "0.11.0"
 uv = "0.13.10"
+yq = "4.54.3"
 
 [env]
 GO_MODULES = ""
 PEP723_SCRIPTS = "lib/generate.py"
 
+[secrets.fnox]
+
 [tasks.check]
-description = "Validate the compose stack when one exists, shellcheck every tracked sh or bash script, run lint-context and lint-references, run the shell tests, then check dataset/dataset.json when it exists; writes nothing"
+description = "Validate the compose stack when one exists, shellcheck every tracked sh or bash script, run lint-context and lint-references, lint the fnox secrets without a key, run the shell tests, then check dataset/dataset.json when it exists; writes nothing"
 run = "bash scripts/check.sh"
 
 [tasks.dataset]
