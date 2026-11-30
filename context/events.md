@@ -183,9 +183,7 @@ Mikoshi emits these types, each with its command: `mikoshi.context.created` (cre
   `id` as `causationid`, joining Mikoshi's lineage to the job's.
 - **`mikoshi.content.ingested`** follows a `completed` whose manifest the committed batches
   match, its data carrying any media `duration`. Any other end raises
-  `mikoshi.content.ingest.ended` with its `outcome`: `incomplete` on a mismatch, keeping committed
-  chunks; `failed` on Bunrei's `failed`, no matching space, or a follow's final failed attempt;
-  `cancelled` on Bunrei's `cancelled` or the blob's deletion mid-job.
+  `mikoshi.content.ingest.ended` with its `outcome`: `incomplete`, `failed`, or `cancelled`.
 - **At `mikoshi.database.reset`** a consumer drops its copy of Mikoshi's data; the stream stays.
 
 ## The browser's transport
@@ -198,8 +196,8 @@ whose cursor is the stream sequence, so any replica resumes any read.
 This settles evidence 15 against NATS over WebSocket through web-app-sdk's
 [`natsSequence`](https://github.com/standards-lab/web-app-sdk/blob/v0.1.0/dist/events/nats.d.ts#L36),
 which [spike-html-apps built](https://github.com/JaimeStill/spike-html-apps/blob/2883d78767970d5e33bc8607c2d3503311ae4168/context/README.md#nats-over-websocket-for-spike-ai-pipeline)
-on one static NATS token in the browser and its own WebSocket listener. `.mikoshi`
-`signal-flow` measures the relay's extra hop.
+on a static NATS token in the browser and its own WebSocket listener: the relay keeps Mikoshi's
+HTTP auth and port, and makes no browser a NATS client. `signal-flow` measures its extra hop.
 
 ## What the note leaves out
 
