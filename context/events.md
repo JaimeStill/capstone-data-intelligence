@@ -21,8 +21,7 @@ Every event is a CloudEvents 1.0 event in binary content mode, a go-core
 - `subject`, on a job's event, is the job's ID.
 - `datacontenttype`, on an event with data, is `application/json`.
 
-Consumers de-duplicate on `source` and `id`. Bunrei's job appends also carry `Nats-Msg-Id`, so the
-broker drops a retried append.
+Consumers de-duplicate on `source` and `id`.
 
 ## Lineage and layer
 
@@ -48,8 +47,7 @@ On every event of a job, `correlationid` is the job's ID, which Bunrei mints. Ea
 
 docproc yields a part's own event after its outputs, warnings, and the parts found in it
 ([`dispatch.Event`](https://github.com/standards-lab/docproc/blob/v0.10.0/dispatch/dispatch.go#L82)),
-so a `causationid` can name a later event. Bunrei mints a part's event ID when its attempt first
-sees the part, and a consumer resolves a `causationid` by ID, never by order.
+so a `causationid` can name a later event, and a consumer resolves it by ID, never by order.
 
 ## The job sequence
 
@@ -131,11 +129,8 @@ yields the manifest:
 
 A batch is identified by its job and `jobsequence`, which no attempt reuses.
 
-The cap on a batch's marshalled JSON is a Bunrei setting, 768 KiB by default, which Bunrei passes
-to docinfer as
-[`Config.BatchBytes`](https://github.com/standards-lab/docinfer/blob/v0.3.0/pipeline.go#L28). The
-cap plus the event's headers stays under NATS's 1 MB `max_payload`, so the headers have 256 KiB. A
-chunk that alone takes a batch past the cap is a batch of one
+A batch's marshalled JSON is capped by a Bunrei setting, 768 KiB by default, leaving the headers
+256 KiB under NATS's 1 MB `max_payload`. A chunk that alone passes the cap is a batch of one
 ([`run.go:179`](https://github.com/standards-lab/docinfer/blob/v0.3.0/run.go#L179)).
 
 ## The manifest
@@ -157,9 +152,9 @@ digest covers the chunks' digests, so it proves which chunk texts arrived, not t
 ## Mikoshi's events
 
 Mikoshi's commands emit their events as `standards-lab/context/messaging.md`, "Which commands emit
-events", gives. An item's event has its id as `subject`, the reset the state it resets to, a
-chat turn's the context of its session, a decision its session, and the others the context they
-changed.
+events", gives. An item's event has its id as `subject`, a content event its content's hex
+SHA-256, the reset the state it resets to, a chat turn's the context of its session, a
+decision its session, and the others the context they changed.
 
 Mikoshi emits these types, each with its command: `mikoshi.context.created` (create),
 `mikoshi.context.renamed` (rename), `mikoshi.context.moved` (move, optionally renaming),
@@ -167,8 +162,9 @@ Mikoshi emits these types, each with its command: `mikoshi.context.created` (cre
 `mikoshi.context.item.removed` (add or remove a reference), `mikoshi.item.created` and
 `mikoshi.item.deleted` (create or delete an item), `mikoshi.database.reset` (the admin reset),
 `mikoshi.chat.turn.committed` (an answer's committed model call), `mikoshi.chat.rule.added` and
-`mikoshi.chat.rule.removed` (add or remove a tool rule), and `mikoshi.chat.interaction.decided`
-(decide pending calls).
+`mikoshi.chat.rule.removed` (add or remove a tool rule), `mikoshi.chat.interaction.decided`
+(decide pending calls), `mikoshi.content.batch.committed` (a committed batch),
+`mikoshi.content.ingested` (a whole ingest), and `mikoshi.content.ingest.ended` (any other end).
 
 - **A delete is one event**, on the named context or item; descendants and references raise
   none.
@@ -180,8 +176,16 @@ Mikoshi emits these types, each with its command: `mikoshi.context.created` (cre
   analyses** rerun on changing events whose `subject` lies in their context's subtree. A chat
   turn is activity, so they ignore it; `signal-flow`, `event-relay`, and the chat's `history` tool
   read it.
-- **A committed batch's event**, written in the batch's transaction, has the `id` of its
-  `bunrei.job.batch` as `causationid`, joining Mikoshi's lineage to the job's.
+- **Content, a SHA-256 and profile, is the unit of ingest**, which items may share. A consumer
+  resolves a content event to the items whose SHA-256 is its `subject`, as the chat's `history`
+  scope and standing analyses do for items in scope; `signal-flow` and `items-client` read it.
+- **`mikoshi.content.batch.committed`**, in the batch's transaction, has its `bunrei.job.batch`'s
+  `id` as `causationid`, joining Mikoshi's lineage to the job's.
+- **`mikoshi.content.ingested`** follows a `completed` whose manifest the committed batches
+  match, its data carrying any media `duration`. Any other end raises
+  `mikoshi.content.ingest.ended` with its `outcome`: `incomplete` on a mismatch, keeping committed
+  chunks; `failed` on Bunrei's `failed`, no matching space, or a follow's final failed attempt;
+  `cancelled` on Bunrei's `cancelled` or the blob's deletion mid-job.
 - **At `mikoshi.database.reset`** a consumer drops its copy of Mikoshi's data; the stream stays.
 
 ## The browser's transport
@@ -193,15 +197,9 @@ whose cursor is the stream sequence, so any replica resumes any read.
 
 This settles evidence 15 against NATS over WebSocket through web-app-sdk's
 [`natsSequence`](https://github.com/standards-lab/web-app-sdk/blob/v0.1.0/dist/events/nats.d.ts#L36),
-as [spike-html-apps built it](https://github.com/JaimeStill/spike-html-apps/blob/2883d78767970d5e33bc8607c2d3503311ae4168/context/README.md#nats-over-websocket-for-spike-ai-pipeline):
-
-| | Mikoshi's SSE relay | NATS over WebSocket |
-|---|---|---|
-| Ordering and resume | the stream sequence as cursor | the same |
-| Auth | Mikoshi's HTTP auth | one static NATS token in the browser; the spike calls real auth a gap |
-| Ports | none beyond HTTP's | a WebSocket listener (4223) and its origin check |
-| Native-tier use | none | browsers as NATS clients |
-| Latency | unmeasured, one hop more; `.mikoshi` `signal-flow` measures it | unmeasured |
+which [spike-html-apps built](https://github.com/JaimeStill/spike-html-apps/blob/2883d78767970d5e33bc8607c2d3503311ae4168/context/README.md#nats-over-websocket-for-spike-ai-pipeline)
+on one static NATS token in the browser and its own WebSocket listener. `.mikoshi`
+`signal-flow` measures the relay's extra hop.
 
 ## What the note leaves out
 
@@ -215,5 +213,5 @@ executable proof. A protocol change reaches:
 - `.bunrei`: `state`, `jobs`, `event-stream`, and `document-extraction`.
 - `.mikoshi`: `items`, `event-extensions`, `context-events`, `ingest`, `context-chat`,
   `analyses`, `bound-analyses`, `subagent-orchestration`, `context-history`,
-  `standing-analyses`, `lineage`, `signal-flow`, and `event-relay`.
+  `standing-analyses`, `lineage`, `signal-flow`, `event-relay`, and `items-client`.
 - `.showcase`: `presentation`.
