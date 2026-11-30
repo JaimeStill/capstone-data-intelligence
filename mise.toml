@@ -1,21 +1,30 @@
-# The root's tools, its check, and its currency tasks.
+# The root's tools, its secret source, its check, and its currency tasks.
 # See architecture/principles/rolling-currency.md
+# See architecture/principles/development-secrets.md
+min_version = "2026.10.4"
+
 [settings]
+experimental = true
 task.run_auto_install = false
 
 [tools]
+"aqua:FiloSottile/age" = "1.3.2"
 "aqua:google/go-containerregistry" = "0.22.1"
 "github:standards-lab/claude-plugins" = { version = "0.25.0", version_prefix = "marathon/v" }
+fnox = "1.50.0"
 jq = "1.8.2"
 shellcheck = "0.11.0"
 uv = "0.13.10"
+yq = "4.54.3"
 
 [env]
 GO_MODULES = ""
 PEP723_SCRIPTS = "lib/generate.py"
 
+[secrets.fnox]
+
 [tasks.check]
-description = "Validate the compose stack when one exists, shellcheck every tracked sh or bash script, run lint-context and lint-references, run the shell tests, then check dataset/dataset.json when it exists; writes nothing"
+description = "Validate the compose stack when one exists, shellcheck every tracked sh or bash script, run lint-context and lint-references, lint the fnox secrets without a key, run the shell tests, then check dataset/dataset.json when it exists; writes nothing"
 run = "bash scripts/check.sh"
 
 [tasks.dataset]
@@ -26,25 +35,34 @@ run = "bin/dataset"
 description = "Run tree load, a second tree load, tree reset, and tree load against the Mikoshi at MIKOSHI_URL, asserting each step's counts and the tree it leaves; needs the stack up and Mikoshi running against its PostgreSQL on 5442, and mise run check never runs it"
 run = "bash scripts/dataset-live.sh"
 
+[tasks."ingest:live"]
+description = "Create a JSON record unique to the run through the Mikoshi at MIKOSHI_URL and wait up to INGEST_TIMEOUT seconds, 300 unless set, for its ingest to end, passing only when it ends completed, then delete the record; needs Bunrei answering /readyz at BUNREI_URL, through mise run stack:bunrei, and a host-run Mikoshi with MIKOSHI_BUNREI_BASE_URL naming Bunrei's /api root, and mise run check never runs it"
+run = "bash scripts/ingest-live.sh"
+
 [tasks.currency]
-description = "Report every mise tool, PEP 723 script package, action pin, image tag, Dockerfile FROM tag, and Dockerfile source ARG behind its latest, a held one with its reason; writes nothing"
+description = "Report every mise tool, PEP 723 script package, action pin, image tag, Dockerfile FROM tag, Dockerfile source ARG, and compose git build context commit behind its latest (the commit against its repository's main head), a held one with its reason; writes nothing"
 run = "bash scripts/currency.sh report"
 
 [tasks.upgrade]
-description = "Bump the mise tools, PEP 723 script packages, action pins, image tags, Dockerfile FROM tags, and Dockerfile source ARGs to their latest, but a held one; rewrites mise.toml, the scripts and their locks, the workflows, and the compose files"
+description = "Bump the mise tools, PEP 723 script packages, action pins, image tags, Dockerfile FROM tags, Dockerfile source ARGs, and compose git build context commits to their latest, but a held one; rewrites mise.toml, the scripts and their locks, the workflows, and the compose files"
 run = "bash scripts/currency.sh upgrade"
 
 [tasks."stack:up"]
 description = "Build and start the compose stack and wait until every service is healthy; print the stack's logs if it fails"
 run = "docker compose up -d --build --wait || { docker compose logs; exit 1; }"
 
+[tasks."stack:bunrei"]
+description = "Build and start the compose stack with Bunrei, its bunrei profile, granted AI_GATEWAY_TOKEN, the key Bunrei sends the model gateway, and wait until every service is healthy; print the stack's logs if it fails"
+secrets = ["AI_GATEWAY_TOKEN"]
+run = "docker compose --profile bunrei up -d --build --wait || { docker compose --profile bunrei logs; exit 1; }"
+
 [tasks."stack:down"]
-description = "Stop the compose stack, keeping its volumes"
-run = "docker compose down"
+description = "Stop the compose stack under every profile, Bunrei included, keeping its volumes"
+run = "docker compose --profile '*' down"
 
 [tasks."stack:reset"]
-description = "Stop the compose stack and drop its volumes"
-run = "docker compose down -v"
+description = "Stop the compose stack under every profile, Bunrei included, and drop its volumes"
+run = "docker compose --profile '*' down -v"
 
 [tasks."stack:smoke"]
 description = "Prove each service of the running compose stack does its job, using only its container's own tools"

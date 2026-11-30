@@ -1,22 +1,27 @@
 #!/usr/bin/env bash
-# The harness the tree tests source in place of tests/lib.sh, which it sources: a curl stub that
-# emulates Mikoshi's contexts API over a JSON state file of contexts, with its root, its children
-# reads in pages of at most 100 by cursor, its create, and its delete confirmed by the descendant
-# count, beside a fixture definition and helpers that seed and read the state.
+# The harness the tree and live tests source in place of tests/lib.sh, which it sources: a curl
+# stub that emulates Mikoshi's contexts API over a JSON state file of contexts, with its root, its
+# children reads in pages of at most 100 by cursor, its create, and its delete confirmed by the
+# descendant count; its /readyz; its record items, whose ingest moves through the states
+# MIKOSHI_INGEST lists, one a read; and Bunrei's /readyz at BUNREI_URL, answering BUNREI_READY.
+# Beside it sit a fixture definition and helpers that seed and read the state.
 # shellcheck source=tests/lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 root=00000000-0000-0000-0000-000000000000
 
-# Writes the fixture definition (definition), the stub's state (state) holding the root alone, and
-# the curl stub, with MIKOSHI_URL naming the stub's address.
+# Writes the fixture definition (definition), the stub's state (state) holding the root alone and
+# no items, and the curl stub, with MIKOSHI_URL and BUNREI_URL naming the stub's addresses, Bunrei
+# ready, and every record's ingest pending then completed.
 write_fixture() {
   definition=$tmp/fixture/dataset.json
   state=$tmp/mikoshi.json
   mkdir -p "$tmp/fixture"
   export MIKOSHI_URL=http://mikoshi.test:8080 MIKOSHI_STATE=$state
+  export BUNREI_URL=http://bunrei.test:8081 BUNREI_READY=200 MIKOSHI_INGEST=completed
   jq -n --arg root "$root" '{contexts: [{id: $root, parent_id: null, name: "root",
-    kind: "explicit", filter: null, created_at: "2026-01-01T00:00:00Z"}]}' >"$state"
+    kind: "explicit", filter: null, created_at: "2026-01-01T00:00:00Z"}], items: [],
+    records: []}' >"$state"
   jq -n '{
     contexts: [
       {name: "tour", contexts: [{name: "docs"}, {name: "scan"}]},
@@ -35,17 +40,23 @@ write_fixture() {
   }' >"$definition"
   write_stub curl "root=$root
 $(cat <<'STUB'
-method=GET data='' url=''
+method=GET data='' url='' disposition=''
 while (($#)); do
   case $1 in
     -X) method=$2; shift ;;
     --data-raw) data=$2; shift ;;
-    -H | -w) shift ;;
+    -H) [[ $2 == Content-Disposition:* ]] && disposition=$2; shift ;;
+    -w) shift ;;
     -*) ;;
     *) url=$1 ;;
   esac
   shift
 done
+if [[ $url == "$BUNREI_URL"/readyz ]]; then
+  printf '{"status":"checked"}\n%s' "$BUNREI_READY"
+  exit 0
+fi
+[[ -z ${MIKOSHI_DOWN:-} ]] || exit 7
 route=${url#"$MIKOSHI_URL"}
 path=${route%%\?*}
 query=${route#"$path"}
@@ -63,7 +74,44 @@ param() {
 known() {
   jq -e --arg id "$1" 'any(.contexts[]; .id == $id)' "$MIKOSHI_STATE" >/dev/null
 }
+item() {
+  jq -c --arg id "$1" 'first(.items[] | select(.id == $id)) | del(.next)' "$MIKOSHI_STATE"
+}
 case "$method $path" in
+  "GET /readyz")
+    reply 200 '{"status":"ready","checks":[]}'
+    ;;
+  "POST /api/items")
+    name=$(sed -n 's/^Content-Disposition: attachment; filename="\(.*\)"$/\1/p' <<<"$disposition")
+    [[ -n $name ]] || problem 400 "a record requires a Content-Disposition file name"
+    jq -e . <<<"$data" >/dev/null 2>&1 || problem 400 "the body is not JSON"
+    count=$(jq '.records | length' "$MIKOSHI_STATE")
+    id=$(printf '00000000-0000-0000-0002-%012d' "$((count + 1))")
+    jq --arg id "$id" --arg name "$name" --arg data "$data" --arg next "$MIKOSHI_INGEST" '
+      .records += [$data] | .items += [{id: $id, type: "record", name: $name,
+      media_type: "application/json", ingest: "pending", contexts: [],
+      next: ($next | split(" "))}]' "$MIKOSHI_STATE" >"$MIKOSHI_STATE.new"
+    mv "$MIKOSHI_STATE.new" "$MIKOSHI_STATE"
+    reply 201 "$(item "$id")"
+    ;;
+  "GET /api/items/"*)
+    id=${path#/api/items/}
+    jq -e --arg id "$id" 'any(.items[]; .id == $id)' "$MIKOSHI_STATE" >/dev/null ||
+      problem 404 "no item"
+    jq --arg id "$id" '.items |= map(if .id == $id and (.next | length) > 0
+      then .ingest = .next[0] | .next = .next[1:] else . end)' "$MIKOSHI_STATE" \
+      >"$MIKOSHI_STATE.new"
+    mv "$MIKOSHI_STATE.new" "$MIKOSHI_STATE"
+    reply 200 "$(item "$id")"
+    ;;
+  "DELETE /api/items/"*)
+    id=${path#/api/items/}
+    jq -e --arg id "$id" 'any(.items[]; .id == $id)' "$MIKOSHI_STATE" >/dev/null ||
+      problem 404 "no item"
+    jq --arg id "$id" '.items |= map(select(.id != $id))' "$MIKOSHI_STATE" >"$MIKOSHI_STATE.new"
+    mv "$MIKOSHI_STATE.new" "$MIKOSHI_STATE"
+    reply 204 ""
+    ;;
   "GET /api/contexts/"*/children)
     id=${path#/api/contexts/}
     id=${id%/children}

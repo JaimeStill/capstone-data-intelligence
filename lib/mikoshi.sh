@@ -1,22 +1,25 @@
 #!/usr/bin/env bash
-# Mikoshi's contexts API as the dataset suite calls it, sourced by lib/dataset.sh: every call goes
-# to the Mikoshi at MIKOSHI_URL, http://localhost:8080 unless set, through curl, with no
-# credentials.
+# Mikoshi's contexts and items APIs as the root's scripts call them, sourced by lib/dataset.sh and
+# scripts/ingest-live.sh: every call goes to the Mikoshi at MIKOSHI_URL, http://localhost:8080
+# unless set, through curl, with no credentials.
 
 # Prints the id of the root of Mikoshi's context tree, under which the top-level contexts sit.
 mikoshi_root() {
   echo 00000000-0000-0000-0000-000000000000
 }
 
-# Sends a request to Mikoshi: mikoshi_send <method> <path> [JSON body], the path under
+# Sends a request to Mikoshi: mikoshi_send <method> <path> [JSON body [header...]], the path under
 # MIKOSHI_URL. Prints the response's status on the first line and its body after it, whatever the
 # status; prints that Mikoshi is unreachable at MIKOSHI_URL and fails when no response comes.
 mikoshi_send() {
-  local method=$1 path=$2 url response
+  local method=$1 path=$2 url response header
   local -a args=(-s -X "$method" -w '\n%{http_code}')
   url=${MIKOSHI_URL:-http://localhost:8080}
   if (($# > 2)); then
     args+=(-H 'Content-Type: application/json' --data-raw "$3")
+    for header in "${@:4}"; do
+      args+=(-H "$header")
+    done
   fi
   if ! response=$(curl "${args[@]}" "$url$path"); then
     echo "cannot reach Mikoshi at $url; start it, or set MIKOSHI_URL to its address"
@@ -40,9 +43,9 @@ mikoshi_answer() {
   return 1
 }
 
-# Calls Mikoshi: mikoshi_call <method> <path> [JSON body], the path under MIKOSHI_URL. Prints the
-# response body and succeeds on a 2xx status; otherwise prints the reason, the status with the
-# problem's detail, or that Mikoshi is unreachable at MIKOSHI_URL, and fails.
+# Calls Mikoshi: mikoshi_call <method> <path> [JSON body [header...]], the path under
+# MIKOSHI_URL. Prints the response body and succeeds on a 2xx status; otherwise prints the reason,
+# the status with the problem's detail, or that Mikoshi is unreachable at MIKOSHI_URL, and fails.
 mikoshi_call() {
   local response
   if ! response=$(mikoshi_send "$@"); then
@@ -114,4 +117,10 @@ mikoshi_delete() {
     return 1
   }
   echo 0
+}
+
+# Creates a record item: mikoshi_record <name> <JSON content>, named by its Content-Disposition.
+# Prints the item as created, or mikoshi_call's reason and fails.
+mikoshi_record() {
+  mikoshi_call POST /api/items "$2" "Content-Disposition: attachment; filename=\"$1\""
 }
