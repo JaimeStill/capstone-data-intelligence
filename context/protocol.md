@@ -12,84 +12,59 @@ upload, and the [`events`](events.md) note the job's events.
 Queries and Commands go over HTTP, served through go-web-sdk's base module. NATS carries only
 Events, which [`events`](events.md) covers. A refusal is an RFC 9457 problem, go-web-sdk's
 [`Problem`](https://github.com/standards-lab/go-web-sdk/blob/v0.20.0/problem.go#L24).
-go-web-sdk mints no type URIs, so Bunrei names its own, and `.bunrei` `api` chooses them.
+go-web-sdk mints no type URIs. Bunrei's own refusals take the types under
+`urn:standards-lab:bunrei:problem:`, which the `client` module's
+[package documentation](https://github.com/JaimeStill/capstone-bunrei/blob/client/v0.4.0/client/doc.go)
+lists with their sentinels; the upload keeps go-web-sdk's and the draft's types
+([`upload.md`](upload.md)).
 
 ## The client module
 
-Bunrei's nested `client` module holds these types and a Go `Client` with one method per Query and
-Command, each taking a `context.Context`. Bunrei imports none of its callers.
+Bunrei's nested `client` module holds the types Bunrei and its callers exchange, and a Go `Client`
+with one method per Query and Command, each taking a `context.Context`. Bunrei imports none of its
+callers.
 
-```go
-package client // capstone-bunrei/client
+The
+[package documentation](https://github.com/JaimeStill/capstone-bunrei/blob/client/v0.4.0/client/doc.go)
+at `client/v0.4.0` lists the module's types, its Commands and Queries with their routes, the job's
+event types and extension attributes, and the problem types. Its
+[changelog](https://github.com/JaimeStill/capstone-bunrei/blob/client/v0.4.0/client/CHANGELOG.md)
+lists what each `client` tag added and the docinfer, docproc, and go-web-sdk versions it requires.
+The types' JSON is their wire shape at the client's wire version, `1`, which Bunrei's events name
+as `urn:standards-lab:bunrei:client:1`.
 
-// Commands
-type Submit struct {
-    ID         string // the caller's idempotency ID
-    Profile    string // a versioned processing profile
-    Name, MIME string // the document's file name and media type
-    Content    []byte // at most the small-document limit
-    Extraction *docinfer.Extract
-}
-type CompleteUpload struct { Upload, Profile string; Extraction *docinfer.Extract }
-type CancelJob struct { Job string }
-
-// Queries
-type GetJob struct { Job string }       // -> Job
-type GetOutput struct { SHA256 string } // -> the content, streamed
-type ListProfiles struct{}              // -> []Profile
-
-type Profile struct { Name string; Resolved docinfer.Profile }
-type Job struct {
-    ID, Profile, Name string; Size int64; SHA256 string
-    State    State  // queued, running, completed, failed, cancelled
-    Attempt  int    // the work queue's delivery, from 1
-    Sequence uint64 // the job's last event
-    Manifest *Manifest
-    Error    string
-}
-type Manifest struct {
-    Batches  int
-    Chunks   int
-    Digest   string
-    Attempts []Attempt // one per attempt, in order
-}
-type Attempt struct{ Done *job.Done }
-```
-
-`docinfer.Extract` is docinfer's
-[`Extract`](https://github.com/standards-lab/docinfer/blob/v0.7.0/capability.go#L147),
-`docinfer.Profile` its
-[`Profile`](https://github.com/standards-lab/docinfer/blob/v0.7.0/shapes.go#L53), and `job.Done`
-its [`Done`](https://github.com/standards-lab/docinfer/blob/v0.7.0/job/job.go#L258), all at
-v0.7.0.
+The module carries docinfer's
+[`Extract`](https://github.com/standards-lab/docinfer/blob/v0.7.0/capability.go#L147) as each
+extract, its [`Profile`](https://github.com/standards-lab/docinfer/blob/v0.7.0/shapes.go#L53) as
+a profile's resolved pipeline, and its
+[`Done`](https://github.com/standards-lab/docinfer/blob/v0.7.0/job/job.go#L258) as an attempt's
+entry in the manifest, all at v0.7.0.
 
 A job covers one input and is the unit of retry. Its ID is a UUIDv7. `Job.SHA256` is the input
 content's SHA-256 in lowercase hex. `Name` is the document's file name, from Submit's `Name` or
 the upload's `Content-Disposition`. `Manifest` is set once the job completes.
 [`events.md`](events.md), "The manifest", defines what it counts and how a consumer checks it.
 
-The module also holds the prompt override Queries and Commands. `.bunrei` `prompts` chooses their
-shapes.
+The module also holds the prompt override Commands and Queries, which the package documentation
+lists and Bunrei's
+[prompt overrides](https://github.com/JaimeStill/capstone-bunrei/blob/5b7a01c9c941dae4508aef9c88d3e9db9a02c0a9/docs/prompt-overrides.md)
+page describes.
 
 ## Commands
 
-- **Submit** takes a whole document, its file name and media type, a profile, an optional
-  extraction, and the caller's idempotency ID. It returns the job, queued, once the input is
+- **Submit** takes a whole document, its file name and media type, a profile, the optional
+  extracts, and the caller's idempotency ID. It returns the job, queued, once the input is
   durable. A retried Submit with the same ID returns the first job. A document past the
   small-document limit is refused with a 413 problem and goes through the upload instead. A
   structured record is Submit content with the media type `application/json`; it has no Command
   of its own.
-- **CompleteUpload** takes a completed upload, a profile, and an optional extraction, and returns
+- **CompleteUpload** takes a completed upload, a profile, and the optional extracts, and returns
   the job, queued. It is Bunrei's one upload Command. The [`upload`](upload.md) note covers the
   upload itself, including its offset, which a client reads from the upload's own HEAD.
 - **CancelJob** takes a job's ID and requests its cancellation. It returns nothing but an error;
   the outcome is read through GetJob. The job ends `cancelled` unless it has already ended.
-- **CreatePromptOverride** takes a profile, a stage, and a prompt, and stores them as an
-  override.
-- **ActivatePromptOverride** makes an override the active one for its profile and stage,
-  replacing any override active there before.
-- **DeactivatePromptOverride** deactivates an override, so its profile and stage return to the
-  profile's default prompt.
+- The prompt override Commands store, change, delete, activate, and deactivate overrides
+  ("Profiles and extraction").
 
 ## Queries
 
@@ -97,9 +72,8 @@ shapes.
 - **GetOutput** takes the SHA-256 of an output a job's event names and streams that content. An
   event carries an output's SHA-256, never the content.
 - **ListProfiles** returns each profile Bunrei serves, with its resolved docinfer `Profile`.
-- **ListPromptOverrides** returns the stored prompt overrides, each with its profile, stage, and
-  whether it is active.
-- **GetPromptOverride** returns one stored prompt override.
+- The prompt override Queries read the stored overrides and the prompt a profile sends for a
+  stage now.
 
 ## Settings
 
@@ -112,23 +86,26 @@ performance tunes.
 A request names a versioned processing profile from Bunrei's configuration, never a model. Each
 profile resolves to a docinfer pipeline, and ListProfiles returns that pipeline's `Profile`.
 
-A profile's vision and transcription prompts in Bunrei's configuration are defaults. An active
-prompt override replaces each one, per profile and per stage: the stages are `vision` and
-`transcription`, and each pair has at most one active override. Only the prompts are
-overridable, not the sampling. Each attempt of a job uses the prompts active when that attempt
-starts, so a profile's name doesn't fix its prompts. A consumer that needs the prompts an attempt
-ran reads the resolved `Profile` in that attempt's `bunrei.job.started`
-([`events.md`](events.md), "Bunrei's job types").
+A stage's prompt is its instructions, a blank line, and its specification. A profile's vision
+and transcription instructions in Bunrei's configuration are defaults, and an active prompt
+override replaces them, per profile and per stage: the stages are `vision` and `transcription`,
+and each pair has at most one active override. The specification is fixed per profile and stage
+in configuration, and no override replaces it, nor the sampling
+([configuration](https://github.com/JaimeStill/capstone-bunrei/blob/5b7a01c9c941dae4508aef9c88d3e9db9a02c0a9/docs/configuration.md#profiles)).
+Each attempt of a job uses the overrides active when that attempt starts, so a profile's name
+doesn't fix its prompts. Once an attempt's start has resolved an override, the override no longer
+changes: its Update and Delete are refused with a 409
+([prompt overrides](https://github.com/JaimeStill/capstone-bunrei/blob/5b7a01c9c941dae4508aef9c88d3e9db9a02c0a9/docs/prompt-overrides.md#resolution-at-attempt-start)).
+A consumer that needs the prompts an attempt ran reads the resolved `Profile` in that attempt's
+`bunrei.job.started` ([`events.md`](events.md), "Bunrei's job types").
 
-The extraction spec is docinfer's `Extract`, and it is optional. It is the caller's, per
-request, and no prompt override replaces it. Bunrei refuses one that marshals past 256 KiB, so
-the queued event that carries it stays within NATS's 1 MB `max_payload`.
-
-The extraction runs per source: once on each output text, image description, and transcript,
-never on metadata. `.bunrei` `document-extraction` plans two more scopes at docinfer's next
-minor: once over a job's whole text, and once over a video's timeline, which orders its frames'
-descriptions and its transcript by source time. `.bunrei` `api` and `.mikoshi` `ingest` read the
-shapes these scopes produce.
+Submit and CompleteUpload each take three optional extracts, each a docinfer `Extract`: one runs
+per source, once on each output text, image description, and transcript, never on metadata; one
+runs once over the document's whole text; and one runs over a video's timeline, which orders its
+frames' descriptions and its transcript by source time. The extracts are the caller's, per
+request, and no prompt override replaces them. Bunrei refuses extracts that together marshal past
+256 KiB, so the `queued` event that carries them stays within NATS's 1 MB `max_payload`.
+`.bunrei` `api` and `.mikoshi` `ingest` read the shapes these scopes produce.
 
 ## What a batch lacks
 
@@ -140,16 +117,18 @@ names the space and the chunker, from each attempt's `bunrei.job.started`
 
 ## What the protocol leaves out
 
-Bunrei's routes and wire encoding, its stores, the implementation, and the version numbers of
-the releases are left to the tasks that build them. Live sources, read as they arrive, are not
-part of the protocol.
+Bunrei's routes and wire encoding, its stores, and the implementation are Bunrei's own; the
+`client`
+[changelog](https://github.com/JaimeStill/capstone-bunrei/blob/client/v0.4.0/client/CHANGELOG.md)
+carries the release versions. Live sources, read as they arrive, are not part of the protocol.
 
 ## Ownership
 
-`.bunrei` `api` builds the `client` module and Bunrei's routes against this note, and its client
-tests are the note's executable proof. Bunrei's chunk store over its blob storage is Bunrei's own,
-and go-web-sdk's `uploadtest` proves it ([`upload.md`](upload.md), "Ownership"). A change to the
-protocol reaches:
+`.bunrei` `state` created the `client` module with the job types, and `.bunrei` `api` completed
+and released it and built Bunrei's routes against this note; its client tests are the note's
+executable proof. Bunrei keeps an upload as PostgreSQL rows over chunks in blob storage, a store
+of its own, and go-web-sdk's `uploadtest` proves it ([`upload.md`](upload.md), "Ownership"). A
+change to the protocol reaches:
 
 - `.bunrei`: `document-extraction`, `api`, and `prompts`.
 - `.mikoshi`: `upload`, `browser-upload`, `items`, and `ingest`.
