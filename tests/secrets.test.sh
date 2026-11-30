@@ -17,8 +17,6 @@ type = "age"
 laptop = "age1e264848005cx7h3cpzhlqcy0w5xq45gcmq7schraf7f53u5rlfqsjgpx0g"
 '
 
-# Writes the fixture repository at $fixture with the fnox.toml given, defaulting to the providers
-# alone, and a .gitignore listing both local override files, and adds both to the index.
 write_fixture() {
   fixture=$tmp/fixture
   mkdir -p "$fixture"
@@ -29,7 +27,6 @@ write_fixture() {
   export MISE_DATA_DIR=$mise_data MISE_TRUSTED_CONFIG_PATHS=$repo
 }
 
-# Runs the secrets step from the fixture's subdirectory, as run does.
 run_secrets() {
   mkdir -p "$fixture/sub"
   run bash -c 'cd "$1" && bash "$2"' bash "$fixture/sub" "$repo/scripts/check/secrets.sh"

@@ -11,8 +11,6 @@ pinned=1111111111111111111111111111111111111111
 head=2222222222222222222222222222222222222222
 real_git=$(command -v git)
 
-# Writes the fixture project's compose file, building from $url at the commit given, and the
-# mise and git stubs, git ls-remote printing the body given for main's head.
 write_fixture() {
   project=$tmp/project
   mkdir -p "$project/compose"
@@ -23,7 +21,6 @@ write_fixture() {
   write_stub git "if [ \"\$1\" = ls-remote ]; then $2; else exec $real_git \"\$@\"; fi"
 }
 
-# Runs the currency script in the fixture project with the mode and HOLDS given, as run does.
 run_currency() {
   run env MISE_PROJECT_ROOT="$project" GO_MODULES= PEP723_SCRIPTS= HOLDS="${2:-}" \
     bash "$repo/scripts/currency.sh" "$1"
