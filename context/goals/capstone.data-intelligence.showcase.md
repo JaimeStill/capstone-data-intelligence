@@ -8,10 +8,11 @@
 
 1. [x] bunrei-notes
 2. [x] event-sequence-notes
-3. [ ] demo-load
-4. [ ] presentation
-5. [ ] services
-6. [ ] acceptance
+3. [x] bunrei-service
+4. [ ] demo-load
+5. [ ] presentation
+6. [ ] mikoshi-service
+7. [ ] acceptance
 
 ## Decisions
 
@@ -25,7 +26,20 @@
 - event-sequence-notes: web-app-sdk's docs are linked at the commit its release tag was built
   from (`2e26e68` for v0.3.0), since release tags hold no `docs/`; the pin moves with the tag.
   Rejected: `main`, which can describe a contract the pinned `sseSequence` doesn't speak.
+- bunrei-service: Bunrei's image builds from a git context pinned to a capstone-bunrei commit,
+  which currency reports against `main`'s head. Rejected: a context floating on `main` (rolling
+  currency: every version explicit, every commit reproducible).
+- bunrei-service: the root holds its own bulk Torii key, consumer `capstone-data-intelligence`.
+  Rejected: a copy of Bunrei's `bunrei` key.
+- bunrei-service: falsified: the brief's `MIKOSHI_BUNREI_BASE_URL=http://127.0.0.1:8081`. Mikoshi
+  needs Bunrei's `/api` root, `http://127.0.0.1:8081/api`; the bare port left ingest `pending`.
+- bunrei-service: the ingest proof is the root's live script through a host-run Mikoshi. Rejected:
+  Mikoshi's own live Bunrei test, which runs against Mikoshi's stack, not the root's.
+- demo-load: the load skips the live files; files upload through a draft-16 Go command on
+  go-web-sdk's `upload.Client` (rejected: draft-16 in bash and curl); `tree reset` also deletes
+  the items matching definition entries.
 
 ## Pending edits
 
-- none
+- coordinator · roadmap/shared-secrets-lint.toml: add capstone-bunrei, capstone-mikoshi, and
+  capstone-data-intelligence to its repos, which each carry a copy of the secrets lint.
