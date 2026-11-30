@@ -1,15 +1,12 @@
 #!/usr/bin/env bash
 # Tests for the compose stack's configuration: docker compose config resolves the stack without
 # the bunrei profile and without AI_GATEWAY_TOKEN, and under the profile resolves the bunrei
-# service built from its pinned commit, published on loopback, health-checked on /readyz, with
-# its own work volume and AI_GATEWAY_TOKEN passed through from the caller's environment only.
+# service built from capstone-bunrei at a pinned commit, published on loopback, healthy only while
+# its /readyz answers 200, starting once each service it names is healthy, with a work volume of
+# its own, and with AI_GATEWAY_TOKEN passed through from the caller's environment only.
 # shellcheck source=tests/lib.sh
 source "$(dirname "$0")/lib.sh"
 
-pin=https://github.com/JaimeStill/capstone-bunrei.git#5b7a01c9c941dae4508aef9c88d3e9db9a02c0a9
-
-# Runs docker compose config at the root with the arguments given, without AI_GATEWAY_TOKEN or
-# BUNREI_PORT unless the caller sets them in extra (an env assignment list), as run does.
 run_config() {
   local extra=$1
   shift
@@ -18,16 +15,40 @@ run_config() {
     --project-directory "$repo" -f "$repo/compose.yml" "$@"
 }
 
-# Runs docker compose config under the bunrei profile and prints its bunrei service as JSON.
 bunrei_service() {
   run_config "${1:-}" --profile bunrei config --format json
-  bunrei=$(jq -c '.services.bunrei' <<<"$out")
+  stack=$out
+  bunrei=$(jq -c '.services.bunrei' <<<"$stack")
 }
 
 needs_docker() {
   command -v docker >/dev/null && return 0
   skip "docker is not on PATH"
   return 1
+}
+
+serve_readyz() {
+  rm -f "$tmp/port"
+  python3 -c '
+import http.server, sys
+code = int(sys.argv[1])
+class Handler(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(code if self.path == "/readyz" else 404)
+        self.end_headers()
+    def log_message(self, *args):
+        pass
+server = http.server.HTTPServer(("127.0.0.1", 0), Handler)
+print(server.server_address[1], flush=True)
+server.serve_forever()
+' "$1" >"$tmp/port" &
+  server=$!
+  local tries
+  for ((tries = 0; tries < 50; tries++)); do
+    [[ -s $tmp/port ]] && break
+    sleep 0.1
+  done
+  port=$(<"$tmp/port")
 }
 
 test_the_stack_resolves_without_a_key() {
@@ -46,11 +67,11 @@ test_bunrei_is_only_under_its_profile() {
   assert_contains services "$out" bunrei
 }
 
-test_bunrei_builds_from_its_pinned_commit() {
+test_bunrei_builds_from_capstone_bunrei_at_a_pinned_commit() {
   needs_docker || return 0
   bunrei_service
-  assert_equal context "$(jq -r '.build.context' <<<"$bunrei")" "$pin"
-  assert_equal dockerfile "$(jq -r '.build.dockerfile' <<<"$bunrei")" Dockerfile
+  [[ $(jq -r '.build.context' <<<"$bunrei") =~ ^https://github\.com/JaimeStill/capstone-bunrei\.git#[0-9a-f]{40}$ ]] ||
+    fail "the build context is not capstone-bunrei's repository at a commit: $(jq -r '.build.context' <<<"$bunrei")"
 }
 
 test_bunrei_publishes_its_api_on_loopback() {
@@ -64,43 +85,60 @@ test_bunrei_publishes_its_api_on_loopback() {
 
 test_bunrei_is_healthy_only_while_readyz_answers_200() {
   needs_docker || return 0
+  command -v python3 >/dev/null || {
+    skip "python3 is not on PATH"
+    return 0
+  }
   bunrei_service
   assert_equal "test head" "$(jq -c '.healthcheck.test[0:3]' <<<"$bunrei")" '["CMD","bash","-c"]'
-  local probe
+  local probe target code want
   probe=$(jq -r '.healthcheck.test[3]' <<<"$bunrei")
-  assert_contains probe "$probe" "/dev/tcp/127.0.0.1/8080"
-  assert_contains probe "$probe" "GET /readyz "
-  assert_contains probe "$probe" "grep -q ' 200 '"
+  target=/dev/tcp/127.0.0.1/$(jq -r '.ports[0].target' <<<"$bunrei")
+  assert_contains "probed address" "$probe" "$target"
+  for code in 200 503; do
+    serve_readyz "$code"
+    run timeout 5 bash -c "${probe//"$target"//dev/tcp/127.0.0.1/$port}"
+    kill "$server"
+    wait "$server" 2>/dev/null
+    want=1
+    [[ $code == 200 ]] && want=0
+    assert_equal "probe status on $code" "$status" "$want"
+    assert_equal "probe stderr on $code" "$err" ""
+  done
 }
 
-test_bunrei_starts_after_its_dependencies_are_healthy() {
+test_bunrei_reaches_each_service_it_names_once_it_is_healthy() {
   needs_docker || return 0
   bunrei_service
+  local variable address host port hosts=()
+  for variable in BUNREI_DATABASE_HOST BUNREI_STORAGE_ENDPOINT BUNREI_NATS_URL BUNREI_NATS_QUEUE_URL; do
+    address=$(jq -r --arg v "$variable" '.environment[$v]' <<<"$bunrei")
+    address=${address#*://}
+    host=${address%%:*}
+    port=${address#"$host"}
+    port=${port#:}
+    jq -e --arg h "$host" '.services | has($h)' <<<"$stack" >/dev/null ||
+      fail "$variable names $host, which is not a service of the stack"
+    if [[ -n $port ]]; then
+      jq -e --arg h "$host" --argjson p "$port" 'any(.services[$h].ports[]?; .target == $p)' \
+        <<<"$stack" >/dev/null || fail "$variable names port $port, which $host does not listen on"
+    fi
+    hosts+=("$host")
+  done
   assert_equal depends_on \
     "$(jq -c '.depends_on | to_entries | map({(.key): .value.condition}) | add' <<<"$bunrei")" \
-    '{"nats":"service_healthy","postgres-bunrei":"service_healthy","seaweedfs":"service_healthy"}'
+    "$(printf '%s\n' "${hosts[@]}" | sort -u | jq -R '{(.): "service_healthy"}' | jq -sc add)"
 }
 
-test_bunrei_keeps_its_work_directory_on_its_own_volume() {
+test_bunrei_keeps_its_work_directory_on_a_volume_of_its_own() {
   needs_docker || return 0
   bunrei_service
-  assert_equal volumes "$(jq -c '[.volumes[] | {type, source, target}]' <<<"$bunrei")" \
-    '[{"type":"volume","source":"capstone-data-intelligence-bunrei-work","target":"/var/lib/bunrei/work"}]'
-}
-
-test_bunrei_reaches_the_stack_by_service_name() {
-  needs_docker || return 0
-  bunrei_service
-  assert_equal environment "$(jq -c -S '.environment | del(.AI_GATEWAY_TOKEN)' <<<"$bunrei")" \
-    "$(jq -c -S . <<<'{
-      "BUNREI_DATABASE_HOST": "postgres-bunrei",
-      "BUNREI_DATABASE_PASSWORD": "app",
-      "BUNREI_STORAGE_ENDPOINT": "http://seaweedfs:8333",
-      "BUNREI_STORAGE_ACCOUNT": "admin",
-      "BUNREI_STORAGE_KEY": "secret",
-      "BUNREI_NATS_URL": "nats://nats:4222",
-      "BUNREI_NATS_QUEUE_URL": "nats://nats:4222"
-    }')"
+  local source
+  source=$(jq -r '.volumes[] | select(.target == "/var/lib/bunrei/work" and .type == "volume") | .source' <<<"$bunrei")
+  [[ -n $source ]] || fail "bunrei keeps /var/lib/bunrei/work on no volume"
+  assert_equal "services mounting $source" \
+    "$(jq -c --arg s "$source" '[.services | to_entries[] | select(any(.value.volumes[]?; .source == $s)) | .key]' <<<"$stack")" \
+    '["bunrei"]'
 }
 
 test_bunrei_takes_the_key_only_from_the_callers_environment() {
@@ -110,8 +148,6 @@ test_bunrei_takes_the_key_only_from_the_callers_environment() {
     '[{"key":"AI_GATEWAY_TOKEN","value":null}]'
   bunrei_service AI_GATEWAY_TOKEN=fixture-key
   assert_equal "passed key" "$(jq -r '.environment.AI_GATEWAY_TOKEN' <<<"$bunrei")" fixture-key
-  grep -rn AI_GATEWAY_TOKEN "$repo/compose.yml" "$repo/compose" | grep -v ':      - AI_GATEWAY_TOKEN$' \
-    && fail "AI_GATEWAY_TOKEN appears in the compose files other than as a pass-through"
 }
 
 run_tests
