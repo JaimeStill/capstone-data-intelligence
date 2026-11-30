@@ -67,11 +67,12 @@ run", says how to run Mikoshi for it. `mise run check` never runs it.
 
 ## What `.showcase` `demo-load` adds
 
-The suite builds only the context tree. `.showcase` `demo-load`, which waits on `.mikoshi`
-`items` and `ingest`, is planned to load the files as items, the authored records, and the
-references into that tree, and to review the share, tour, and authored lists again. A record
-loads without its `annotates` link, since a Mikoshi record keeps no link to the files it
-annotates.
+The suite builds only the context tree. `.showcase` `demo-load`, which follows
+`bunrei-service`, is planned to load the files as items, the authored records, and the
+references into that tree, and to review the share, tour, and authored lists again. It loads
+through a host-run Mikoshi whose ingest reaches the stack's Bunrei, as [`stack.md`](stack.md),
+"Where the services run", describes. A record loads without its `annotates` link, since a Mikoshi
+record keeps no link to the files it annotates.
 
 ## Assumptions
 
