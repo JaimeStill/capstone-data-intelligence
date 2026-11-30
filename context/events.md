@@ -99,7 +99,8 @@ A metadata record is a `bunrei.job.output` whose output's `media_type` is one of
 ([`MediaOfficeMetadata` and the rest](https://github.com/standards-lab/docproc/blob/v0.11.0/dispatch/shapes.go#L221)),
 [`MediaMail`](https://github.com/standards-lab/docproc/blob/v0.11.0/dispatch/shapes.go#L207), or
 [`MediaOneNote`](https://github.com/standards-lab/docproc/blob/v0.11.0/dispatch/shapes.go#L210).
-A mail message's output carries [`in_reply_to`](https://github.com/standards-lab/docproc/blob/v0.11.0/dispatch/shapes.go#L173) and
+A mail message's output carries
+[`in_reply_to`](https://github.com/standards-lab/docproc/blob/v0.11.0/dispatch/shapes.go#L173) and
 [`references`](https://github.com/standards-lab/docproc/blob/v0.11.0/dispatch/shapes.go#L176) in
 its `meta` when the message has them.
 
@@ -126,7 +127,8 @@ yields the manifest: `batchdigest`, the batch's
 
 A batch's marshalled JSON is capped by Bunrei's `batch_bytes`
 ([configuration](https://github.com/JaimeStill/capstone-bunrei/blob/5b7a01c9c941dae4508aef9c88d3e9db9a02c0a9/docs/configuration.md#profiles)),
-at most 768 KiB, leaving the headers 256 KiB under NATS's 1 MB `max_payload`. A chunk that alone passes the cap is a batch of one
+at most 768 KiB, leaving the headers 256 KiB under NATS's 1 MB `max_payload`. A chunk that alone
+passes the cap is a batch of one
 ([`run.go:282`](https://github.com/standards-lab/docinfer/blob/v0.7.0/run.go#L282)).
 
 ## The manifest
@@ -201,9 +203,8 @@ Stream names, retentions, consumers, and the relay's routes are left to their ta
 
 ## Ownership
 
-`.bunrei` `state` created the `client` module with the job types, and `.bunrei` `api` completed
-and released it. `.bunrei` `event-stream` and `.mikoshi` `ingest` build against this note, and
-their tests are its executable proof. A protocol change reaches:
+`.bunrei` `event-stream` and `.mikoshi` `ingest` build against this note, and their tests are its
+executable proof. A protocol change reaches:
 
 - `.bunrei`: `state`, `api`, `jobs`, `event-stream`, and `document-extraction`.
 - `.mikoshi`: `items`, `event-extensions`, `context-events`, `ingest`, `context-chat`,

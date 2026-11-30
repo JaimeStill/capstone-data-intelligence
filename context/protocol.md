@@ -30,8 +30,8 @@ at `client/v0.4.0` lists the module's types, its Commands and Queries with their
 event types and extension attributes, and the problem types. Its
 [changelog](https://github.com/JaimeStill/capstone-bunrei/blob/client/v0.4.0/client/CHANGELOG.md)
 lists what each `client` tag added and the docinfer, docproc, and go-web-sdk versions it requires.
-The types' JSON is their wire shape at the client's wire version, `1`, which Bunrei's events name
-as `urn:standards-lab:bunrei:client:1`.
+The types' JSON is their wire shape at the client's wire version, which Bunrei's events name
+([`events.md`](events.md), "Data schema").
 
 The module carries docinfer's
 [`Extract`](https://github.com/standards-lab/docinfer/blob/v0.7.0/capability.go#L147) as each
