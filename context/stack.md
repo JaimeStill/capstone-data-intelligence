@@ -1,8 +1,9 @@
 # The compose stack
 
 The compose stack is the development infrastructure Bunrei and Mikoshi run against: NATS with
-JetStream, a PostgreSQL server with pgvector for each service, and a SeaweedFS S3 gateway. It
-gives each service a server to reach and nothing more; each service creates what it keeps there.
+JetStream, one PostgreSQL server with pgvector holding a database for each service, and a
+SeaweedFS S3 gateway. It gives each service a server to reach and nothing more; each service
+creates what it keeps there.
 [`compose.yml`](../compose.yml) includes one `compose/<service>.yml` per service, and each
 service's `compose/<service>/Dockerfile` holds its pins and settings.
 
@@ -13,27 +14,31 @@ Each service publishes one port on 127.0.0.1, and an environment variable overri
 | Service | Host port | Override | Reached from the host at |
 |---|---|---|---|
 | `nats` | 4226 | `NATS_PORT` | `nats://127.0.0.1:4226` |
-| `postgres-bunrei` | 5439 | `POSTGRES_BUNREI_PORT` | `postgres://app:app@127.0.0.1:5439/app` |
-| `postgres-mikoshi` | 5442 | `POSTGRES_MIKOSHI_PORT` | `postgres://app:app@127.0.0.1:5442/app` |
+| `postgres` | 5439 | `POSTGRES_PORT` | `postgres://bunrei:bunrei@127.0.0.1:5439/bunrei`, `postgres://mikoshi:mikoshi@127.0.0.1:5439/mikoshi` |
 | `seaweedfs` | 8335 | `SEAWEEDFS_S3_PORT` | `http://127.0.0.1:8335` |
 | `bunrei` | 8081 | `BUNREI_PORT` | `http://127.0.0.1:8081` |
 
-NATS takes no credentials. Both PostgreSQL servers take user `app`, password `app`, database
-`app`, and the S3 gateway takes access key `admin`, secret `secret`. These credentials are
-published development values, committed in the clear as
-`architecture/principles/development-secrets.md`, "What is not a secret", allows.
+NATS takes no credentials. The PostgreSQL server holds database `bunrei`, owned by role `bunrei`
+with password `bunrei`, and database `mikoshi`, owned by role `mikoshi` with password `mikoshi`;
+[`databases.sql`](../compose/postgres/databases.sql) creates both roles and databases when the
+server starts on an empty volume. Role `mikoshi` is a superuser, since Mikoshi's migrations
+create the `vector` extension and pgvector does not mark it trusted; role `bunrei` is not. The
+server's own superuser is `postgres`, password `postgres`. The S3 gateway takes access key
+`admin`, secret `secret`. These credentials are published development values, committed in the
+clear as `architecture/principles/development-secrets.md`, "What is not a secret", allows.
 
-Each service keeps its data in a named volume: JetStream's file storage, each server's data
-directory, SeaweedFS's store, and Bunrei's work directory.
+Each service keeps its data in a named volume: JetStream's file storage, the PostgreSQL server's
+data directory, SeaweedFS's store, and Bunrei's work directory.
 
 ## Bunrei
 
 [`compose/bunrei.yml`](../compose/bunrei.yml) runs Bunrei under the compose profile `bunrei`, so
 `stack:up` leaves it out. It builds from capstone-bunrei's own Dockerfile through a git build
 context pinned to one full commit SHA, the one place that pin lives. It reaches `nats`,
-`postgres-bunrei`, and `seaweedfs` by service name with the published credentials above, starts
-once each is healthy, and keeps `/var/lib/bunrei/work` on its own volume. It reports healthy while
-`/readyz` answers 200, probed with the image's bash, since the image has no curl.
+`postgres`, and `seaweedfs` by service name with the published credentials above, connecting to
+database `bunrei` as role `bunrei`, starts once each is healthy, and keeps `/var/lib/bunrei/work`
+on its own volume. It reports healthy while `/readyz` answers 200, probed with the image's bash,
+since the image has no curl.
 
 Bunrei receives `AI_GATEWAY_TOKEN` only from the environment that starts it, and only
 `stack:bunrei` is granted it. The root's [`fnox.toml`](../fnox.toml) holds the root's key, which
@@ -74,8 +79,8 @@ The stack creates nothing a service keeps, and exposes only the ports in the tab
   the health check; neither the host nor the other containers reach it.
 - NATS opens no WebSocket listener; the browser reads Mikoshi's SSE relay
   ([`events.md`](events.md), "The browser's transport").
-- Both PostgreSQL servers have pgvector built in, and the stack creates the `vector` extension in
-  neither: each service creates it in its own database.
+- The PostgreSQL server has pgvector built in, and the stack creates the `vector` extension in
+  neither database: Mikoshi creates it in its own, and Bunrei uses none.
 
 ## Torii
 
@@ -99,8 +104,10 @@ overrides of its local overlay:
 
 | Variable | Value | What it reaches |
 |---|---|---|
-| `MIKOSHI_DATABASE_PORT` | `5442` | `postgres-mikoshi`; the overlay names its host, database, and user |
-| `MIKOSHI_DATABASE_PASSWORD` | `app` | `postgres-mikoshi`'s password, or set it in a `secrets.json` |
+| `MIKOSHI_DATABASE_PORT` | `5439` | `postgres`; the overlay names its host |
+| `MIKOSHI_DATABASE_NAME` | `mikoshi` | `postgres`'s database `mikoshi` |
+| `MIKOSHI_DATABASE_USER` | `mikoshi` | the role that owns database `mikoshi` |
+| `MIKOSHI_DATABASE_PASSWORD` | `mikoshi` | that role's password, or set it in a `secrets.json` |
 | `MIKOSHI_NATS_URL` | `nats://127.0.0.1:4226` | `nats`, for Mikoshi's own streams |
 | `MIKOSHI_INGEST_NATS_QUEUE_URL` | `nats://127.0.0.1:4226` | `nats`, for ingest's follow queue |
 | `MIKOSHI_STORAGE_ENDPOINT` | `http://127.0.0.1:8335` | `seaweedfs`; the overlay names the access key `admin` |
@@ -115,7 +122,7 @@ Bunrei's root without `/api`, Bunrei answers each submission with 404 and the in
 - The server embeds the web client, so `client:build` runs first; Mikoshi's `mise run serve`
   runs both. Ingest needs no model key of Mikoshi's own.
 - Mikoshi runs its migrations, the `vector` extension's included, at startup. Once it has,
-  `stack:smoke` fails on `postgres-mikoshi` with `extension "vector" already exists`, and
+  `stack:smoke` fails on database `mikoshi` with `extension "vector" already exists`, and
   `stack:reset` clears it.
 - It serves on 127.0.0.1:8080, which the default `MIKOSHI_URL` of `ingest:live` and of the dataset
   suite reaches.

@@ -1,5 +1,5 @@
-# The development stack's PostgreSQL 19 with pgvector built from source, run by Bunrei's and
-# Mikoshi's servers alike.
+# The development stack's PostgreSQL 19 with pgvector built from source, one server holding
+# Bunrei's and Mikoshi's databases, each created with its role on an empty data directory.
 # See context/stack.md
 # See architecture/standards/go-elemental/principles/database-extensions.md
 FROM postgres:19.0-alpine
@@ -16,9 +16,9 @@ RUN apk add --no-cache --virtual .build-deps build-base \
     && rm -rf /usr/src/pgvector \
     && apk del .build-deps
 
-ENV POSTGRES_USER=app \
-    POSTGRES_PASSWORD=app \
-    POSTGRES_DB=app
+ENV POSTGRES_PASSWORD=postgres
+
+COPY databases.sql /docker-entrypoint-initdb.d/databases.sql
 
 HEALTHCHECK --start-period=30s --start-interval=1s --interval=5s --timeout=3s --retries=5 \
-    CMD ["pg_isready", "-h", "127.0.0.1", "-U", "app", "-d", "app"]
+    CMD ["pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "postgres"]

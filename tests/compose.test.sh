@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Tests for the compose stack's configuration: docker compose config resolves the stack without
-# the bunrei profile and without AI_GATEWAY_TOKEN, and under the profile resolves the bunrei
+# the bunrei profile and without AI_GATEWAY_TOKEN, with one PostgreSQL server on loopback whose
+# init script creates a database for Bunrei and one for Mikoshi, each owned by its role, and under
+# the profile resolves the bunrei
 # service built from capstone-bunrei at a pinned commit, published on loopback, healthy only while
 # its /readyz answers 200, starting once each service it names is healthy, with a work volume of
 # its own, and with AI_GATEWAY_TOKEN passed through from the caller's environment only.
@@ -11,7 +13,7 @@ run_config() {
   local extra=$1
   shift
   # shellcheck disable=SC2086 # extra is a list of env assignments, split on purpose.
-  run env -u AI_GATEWAY_TOKEN -u BUNREI_PORT $extra docker compose \
+  run env -u AI_GATEWAY_TOKEN -u BUNREI_PORT -u POSTGRES_PORT $extra docker compose \
     --project-directory "$repo" -f "$repo/compose.yml" "$@"
 }
 
@@ -56,6 +58,47 @@ test_the_stack_resolves_without_a_key() {
   run_config "" config -q
   assert_equal status "$status" 0
   assert_equal stderr "$err" ""
+}
+
+test_postgres_is_one_server_on_loopback() {
+  needs_docker || return 0
+  bunrei_service
+  assert_equal "services built from compose/postgres" \
+    "$(jq -c --arg c "$repo/compose/postgres" '[.services | to_entries[] | select(.value.build.context? == $c) | .key]' <<<"$stack")" \
+    '["postgres"]'
+  assert_equal ports "$(jq -c '[.services.postgres.ports[] | {host_ip, published, target}]' <<<"$stack")" \
+    '[{"host_ip":"127.0.0.1","published":"5439","target":5432}]'
+  bunrei_service POSTGRES_PORT=9439
+  assert_equal "overridden port" "$(jq -r '.services.postgres.ports[0].published' <<<"$stack")" 9439
+}
+
+test_postgres_creates_a_database_owned_by_a_role_for_each_service() {
+  local script=$repo/compose/postgres/databases.sql database
+  grep -qx 'COPY databases.sql /docker-entrypoint-initdb.d/databases.sql' "$repo/compose/postgres/Dockerfile" ||
+    fail "the Dockerfile does not copy databases.sql into /docker-entrypoint-initdb.d"
+  assert_equal "databases created" "$(grep -o '^CREATE DATABASE [a-z]*' "$script" | sort | tr '\n' ' ')" \
+    "CREATE DATABASE bunrei CREATE DATABASE mikoshi "
+  for database in bunrei mikoshi; do
+    grep -Eqx "CREATE ROLE $database LOGIN( SUPERUSER)? PASSWORD '$database';" "$script" ||
+      fail "$database: no login role $database with password $database"
+    grep -qx "CREATE DATABASE $database OWNER $database;" "$script" ||
+      fail "$database: not owned by the role $database"
+  done
+}
+
+test_bunrei_connects_to_its_own_database_on_the_shared_server() {
+  needs_docker || return 0
+  bunrei_service
+  local name user password
+  name=$(jq -r '.environment.BUNREI_DATABASE_NAME' <<<"$bunrei")
+  user=$(jq -r '.environment.BUNREI_DATABASE_USER' <<<"$bunrei")
+  password=$(jq -r '.environment.BUNREI_DATABASE_PASSWORD' <<<"$bunrei")
+  assert_equal host "$(jq -r '.environment.BUNREI_DATABASE_HOST' <<<"$bunrei")" postgres
+  assert_equal database "$name" bunrei
+  grep -qx "CREATE DATABASE $name OWNER $user;" "$repo/compose/postgres/databases.sql" ||
+    fail "database $name is not created owned by $user"
+  grep -Eqx "CREATE ROLE $user LOGIN( SUPERUSER)? PASSWORD '$password';" "$repo/compose/postgres/databases.sql" ||
+    fail "role $user is not created with the password Bunrei presents"
 }
 
 test_bunrei_is_only_under_its_profile() {

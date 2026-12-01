@@ -11,13 +11,15 @@ services:
     depends_on:
       nats:
         condition: service_healthy
-      postgres-bunrei:
+      postgres:
         condition: service_healthy
       seaweedfs:
         condition: service_healthy
     environment:
-      - BUNREI_DATABASE_HOST=postgres-bunrei
-      - BUNREI_DATABASE_PASSWORD=app
+      - BUNREI_DATABASE_HOST=postgres
+      - BUNREI_DATABASE_NAME=bunrei
+      - BUNREI_DATABASE_USER=bunrei
+      - BUNREI_DATABASE_PASSWORD=bunrei
       - BUNREI_STORAGE_ENDPOINT=http://seaweedfs:8333
       - BUNREI_STORAGE_ACCOUNT=admin
       - BUNREI_STORAGE_KEY=secret
