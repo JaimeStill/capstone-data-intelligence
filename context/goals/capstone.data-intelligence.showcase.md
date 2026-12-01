@@ -86,7 +86,8 @@ editor —
 - plan: slices 1–4 build first; BUILD escalates before slice 5 to merge capstone-bunrei and
   push `image/v0.1.0` ahead of SHIP (the one-way door).
 - escalation, before slice 5: merge capstone-bunrei and push `image/v0.1.0` ahead of SHIP? yes.
-  The architect makes the package public by hand after the first push (GHCR starts it private).
+- capstone-bunrei: #22 merged (f4395d4), main green; `image/v0.1.0` released, package public,
+  anonymous pull of `0.1.0` returns 200.
 
 ## Decisions
 
