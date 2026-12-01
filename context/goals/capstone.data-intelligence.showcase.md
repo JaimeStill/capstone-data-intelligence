@@ -81,7 +81,8 @@ capstone-bunrei `image/v0.1.0`.
 
 ## Progress
 
-slices 0/5 committed · standards — · spec — · editor —
+slices 4/5 committed (bunrei a029109, 13fa7ad; root cac368d, 8048eb3) · standards — · spec — ·
+editor —
 - plan: slices 1–4 build first; BUILD escalates before slice 5 to merge capstone-bunrei and
   push `image/v0.1.0` ahead of SHIP (the one-way door).
 
