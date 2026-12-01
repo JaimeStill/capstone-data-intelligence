@@ -1,8 +1,8 @@
 # goal · capstone.data-intelligence.showcase
 
-- **State:** idle
-- **Task:** none
-- **Branch:** none
+- **State:** building
+- **Task:** bunrei-image
+- **Branch:** bunrei-image
 
 ## Tasks
 
@@ -54,9 +54,11 @@ also runs two PostgreSQL servers for two databases.
 - `ingest:live` against the running stack.
 
 **Slices**
-1. capstone-bunrei upgrade: the currency command exits 0 (go-messaging v0.9.0, age, mise-action,
-   seaweedfs 4.56), and the check passes.
-2. Root upgrade: currency exits 0 (age, claude-plugins, uv), and the check passes.
+1. capstone-bunrei upgrade: the currency command exits 0 (go-messaging v0.9.0 with postgres
+   v0.7.0, age 1.4.0, claude-plugins 0.26.0, mise-action v5.5.0, seaweedfs 4.56), and the check
+   passes.
+2. Root upgrade: currency exits 0 (age 1.4.0, claude-plugins 0.26.0, uv 0.13.12), and the check
+   passes.
 3. The image release: tag routing in `release.yml`, the image changelog, and pinned actions. The
    check passes.
 4. Root shared PostgreSQL: one server with two databases, and the tests, scripts, and stack note
@@ -76,6 +78,12 @@ One-way: the `image/v0.1.0` tag and the public GHCR package. Everything else is 
 **Release**
 
 capstone-bunrei `image/v0.1.0`.
+
+## Progress
+
+slices 0/5 committed · standards — · spec — · editor —
+- plan: slices 1–4 build first; BUILD escalates before slice 5 to merge capstone-bunrei and
+  push `image/v0.1.0` ahead of SHIP (the one-way door).
 
 ## Decisions
 
