@@ -1,17 +1,15 @@
 #!/usr/bin/env bash
 # currency reports, or upgrades, every pin that trails its latest release: the mise tools, each Go
 # module's go directive and direct requirements, each PEP 723 script's package pins, which its
-# `uv lock --script` lock follows, the workflows' action pins, the image lines of
-# the compose files and workflows, each compose Dockerfile's FROM tag, and each compose
-# Dockerfile's `ARG <NAME>_VERSION` whose `ADD` fetches a GitHub repository at
-# `v${<NAME>_VERSION}`, compared with that repository's highest semver tag, and each compose
-# build context of the form `<git url>#<40-hex commit>`, compared with that repository's `main`
-# head as `git ls-remote <git url> refs/heads/main` reads it. Both modes run the same
-# scans. report prints one line for each trailing pin, a pin the HOLDS list names as held with its
-# reason, and exits 1 when any it reports is not held; it reads the network and writes nothing.
-# upgrade moves every trailing pin but a held one, printing one line for each. The actions it
-# scans are those of the project root's workflows and, when the repository nests the project in a
-# subdirectory, of the git top-level's. A scan command that fails fails currency.
+# `uv lock --script` lock follows, the workflows' action pins, the image lines of the compose files
+# and workflows, each compose Dockerfile's FROM tag, and each compose Dockerfile's
+# `ARG <NAME>_VERSION` whose `ADD` fetches a GitHub repository at `v${<NAME>_VERSION}`, compared
+# with that repository's highest semver tag. Both modes run the same scans. report prints one line
+# for each trailing pin, a pin the HOLDS list names as held with its reason, and exits 1 when any
+# it reports is not held; it reads the network and writes nothing. upgrade moves every trailing pin
+# but a held one, printing one line for each. The actions it scans are those of the project root's
+# workflows and, when the repository nests the project in a subdirectory, of the git top-level's.
+# A scan command that fails fails currency.
 # Run it through `mise run currency` or `mise run upgrade`.
 #
 # usage: scripts/currency.sh <report|upgrade>
@@ -166,26 +164,6 @@ outdated_dockerfile_args() {
 	done
 }
 
-outdated_build_contexts() {
-	local file refs ref url pinned heads latest
-	for file in "${compose_files[@]}"; do
-		refs=$(matches '^ *\(context\|build\): *["'"'"']\{0,1\}[^ #"'"'"']*#[0-9a-f]\{40\}\b' "$file" |
-			sed -E "s/^ *(context|build): *[\"']?//" | sort -u) || return
-		for ref in $refs; do
-			url=${ref%#*}
-			pinned=${ref##*#}
-			heads=$(GIT_TERMINAL_PROMPT=0 git ls-remote "$url" refs/heads/main) || return
-			latest=$(cut -f1 <<<"$heads")
-			if [ -z "$latest" ]; then
-				echo "currency: $url has no main branch" >&2
-				return 1
-			fi
-			if [ "$pinned" != "$latest" ]; then
-				echo "$url $pinned $latest $file"
-			fi
-		done
-	done
-}
 
 stale=0
 trailing() {
@@ -259,13 +237,6 @@ report_dockerfile_args() {
 	done <<<"$scanned"
 }
 
-report_build_contexts() {
-	local scanned name pinned latest file
-	scanned=$(outdated_build_contexts) || return
-	while read -r name pinned latest file; do
-		if [ -n "$name" ]; then trailing "$file" "$name" "$pinned" "$latest"; fi
-	done <<<"$scanned"
-}
 
 upgrade_mise_tools() {
 	local scanned name pinned latest
@@ -386,18 +357,6 @@ upgrade_dockerfile_args() {
 	done <<<"$scanned"
 }
 
-upgrade_build_contexts() {
-	local scanned name pinned latest file key
-	scanned=$(outdated_build_contexts) || return
-	while read -r name pinned latest file; do
-		if [ -z "$name" ] || [ -n "$(held "$name" "$pinned")" ]; then
-			continue
-		fi
-		echo "upgrade: $file: $name $pinned -> $latest"
-		key=$(escape_regex "$name#$pinned") || return
-		sed -i -E "s|^( *(context\\|build): *[\"']?)$key([\"']?( \\|\$))|\\1$name#$latest\\3|" "$file"
-	done <<<"$scanned"
-}
 
 root=$(pwd -P)
 top=$(git rev-parse --show-toplevel 2>/dev/null || echo "$root")
@@ -416,7 +375,6 @@ if [ "$action" = report ]; then
 	report_image_lines
 	report_dockerfile_bases
 	report_dockerfile_args
-	report_build_contexts
 	exit "$stale"
 fi
 upgrade_mise_tools
@@ -426,4 +384,3 @@ upgrade_actions
 upgrade_image_lines
 upgrade_dockerfile_bases
 upgrade_dockerfile_args
-upgrade_build_contexts
