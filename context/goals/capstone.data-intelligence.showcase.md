@@ -1,8 +1,8 @@
 # goal · capstone.data-intelligence.showcase
 
-- **State:** idle
-- **Task:** none
-- **Branch:** none
+- **State:** building
+- **Task:** ingest-fixes
+- **Branch:** ingest-fixes
 
 ## Tasks
 
@@ -129,6 +129,10 @@
 - go-ai `v0.7.0`
 - docinfer `v0.8.0`
 - capstone-bunrei `image/v0.1.1`
+
+## Progress
+
+slices 0/12 committed · standards — · spec — · editor —
 
 ## Decisions
 
