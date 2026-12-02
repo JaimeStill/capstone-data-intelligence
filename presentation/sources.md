@@ -22,11 +22,17 @@ the progress page, 2 December; context/protocol.md and context/events.md.
 
 ## The client
 
-the workbench's web/package.json; the progress page, 2 December.
+the workbench's web/package.json; the four packages' package.json files (only web-components
+declares lit); Lit joining the OpenJS Foundation as an Impact Project, moving from a solely
+Google-owned project: https://lit.dev/blog/2025-10-14-openjs/ (14 October 2025).
 
 ## The model gateway: one door for every model
 
-ai-hosting docs/gateway.md, "Priority"; resources.md, "Model routing".
+ai-hosting docs/gateway.md, "Priority"; resources.md, "Model routing". go-ai at v0.7.0 in both
+services' go.mod: the workbench builds its agent and embedding clients on it directly; the
+document processor builds one client per model alias and hands them to docinfer, whose README
+says it calls go-ai directly. agentgateway is hosted by the Agentic AI Foundation, part of the
+Linux Foundation: https://agentgateway.dev/ and https://aaif.io/projects/.
 
 ## The chat agent
 

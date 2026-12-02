@@ -126,19 +126,13 @@ The model gateway: one door for every model
 
 <!-- font_size: 2 -->
 
-One open standard for every model call, so local and cloud models are interchangeable.
+Every model call goes straight from our model client library, go-ai, to the gateway in one open standard, so local and cloud models are interchangeable.
 
 <!-- font_size: 1 -->
 
 <!-- new_lines: 1 -->
 
-![image:width:92%](assets/gateway.png)
-
-<!-- new_lines: 1 -->
-
-<!-- alignment: center -->
-
-Under full bulk load on the agent model, an interactive request began answering in 0.5–2.5 s while bulk waited 16.6–21.9 s.
+![image:width:100%](assets/gateway.png)
 
 <!-- end_slide -->
 

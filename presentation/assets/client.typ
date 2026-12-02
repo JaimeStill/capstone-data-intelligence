@@ -1,6 +1,7 @@
 // client: the web client's stack. The workbench's client is composed from four in-house packages
 // straight on the browser's own standards rather than a framework; Lit, the one third-party
-// runtime library, is a dependency of Components and the client alone.
+// runtime library, born at Google and now an OpenJS Foundation project, is a dependency of
+// Components and the client alone.
 #import "design/sv2.typ": *
 #show: canvas
 
@@ -30,7 +31,7 @@
   scope((<sdk>, <cmp>, <fnd>, <ico>), ref: <pkgs>, accent: role.std),
 
   sys((1, 3), palette.ink-muted, "\u{F121}", "Lit 3",
-    fn: "third-party · runtime",
+    fn: [born at Google · now an \ OpenJS Foundation project],
     body: [used by Components \ and the client],
     ref: <lit>, w: PW, size: S),
 
