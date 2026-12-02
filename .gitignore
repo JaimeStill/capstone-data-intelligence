@@ -1,5 +1,6 @@
 .claude/plans/
 .agent/state/
+.agent/research/
 mise.local.toml
 
 .env
