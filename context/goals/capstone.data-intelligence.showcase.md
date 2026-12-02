@@ -107,6 +107,8 @@ slices 2/3 committed · standards — · spec — · editor —
   avoid their dev runtimes on loopback; behavior 7 and slice 3 take it.
 - escalation, after slice 2: standards-review capstone-mikoshi, merge it, and push `image/v0.1.0`
   ahead of SHIP? yes.
+- capstone-mikoshi: standards a6f5f7c, 560dea4; #34 merged (8c73a5c), main green with the image
+  job; `image/v0.1.0` released, package public, anonymous pull of `0.1.0` returns 200.
 
 ## Decisions
 
