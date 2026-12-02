@@ -111,13 +111,13 @@ The client
 
 <!-- font_size: 2 -->
 
-Browser standards, not a framework, so there's nothing to migrate when frameworks churn.
+Browser standards, not a framework: less technical debt, a smaller supply-chain surface, and full control over how applications look and behave as the standards evolve.
 
 <!-- font_size: 1 -->
 
 <!-- new_lines: 1 -->
 
-![image:width:80%](assets/client.png)
+![image:width:100%](assets/client.png)
 
 <!-- end_slide -->
 
