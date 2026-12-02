@@ -12,7 +12,7 @@ Bunrei, the model gateway is Torii.
 
 auth out of scope by design (context/presentation.md, "The rules").
 
-## The argument
+## The strategy
 
 the orientation brief's line on layered boundaries (history.md, section 6).
 

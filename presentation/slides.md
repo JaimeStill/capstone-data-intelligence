@@ -68,7 +68,7 @@ A tech demo, not a product
 
 <!-- end_slide -->
 
-The argument
+The strategy
 ===
 
 <!-- new_lines: 1 -->
@@ -81,7 +81,7 @@ The argument
 
 <!-- new_lines: 1 -->
 
-![image:width:95%](assets/thesis.png)
+![image:width:100%](assets/thesis.png)
 
 <!-- end_slide -->
 
