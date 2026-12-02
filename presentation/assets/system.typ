@@ -1,4 +1,4 @@
-// system: the capstone in one picture. The web client calls the workspace; the workspace calls the
+// system: the capstone in one picture. The web client calls the workbench; the workbench calls the
 // document processor over HTTP and follows its job events on a durable event stream; both services
 // call every model through the model gateway, and each owns its data in its own database.
 #import "design/sv2.typ": *
@@ -14,10 +14,10 @@
     body: [agent · vision · audio · embedding], ref: <gw>, w: 230pt * S, size: S),
 
   sys((0, 1), role.client, "\u{F0AC}", "Web client",
-    fn: "the UI, served by the workspace",
+    fn: "the UI, served by the workbench",
     body: [• context tree · upload \
       • search · chat], ref: <web>, w: 150pt * S, size: S),
-  sys((1, 1), role.std, "\u{F1C0}", "The workspace",
+  sys((1, 1), role.std, "\u{F1C0}", "The workbench",
     fn: "where the knowledge lives",
     body: [• contexts over files and records \
       • hybrid search · chat agent \

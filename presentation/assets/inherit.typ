@@ -1,4 +1,4 @@
-// inherit: what one capability builds, the next inherits. The workspace and the document
+// inherit: what one capability builds, the next inherits. The workbench and the document
 // processor, generated from the service template and running, pushed their gaps down into one
 // library per concern, released by tag, 64 releases of them; a new capability starts with all of
 // them at once, pinned.
@@ -32,7 +32,7 @@
 
   node((0.6, 0), name: <built>, shape: "rect", fill: none, stroke: none, inset: 0pt,
     grid(columns: (1.95 * W, 1.95 * W), column-gutter: G,
-      built("\u{F1C0}", "The workspace"),
+      built("\u{F1C0}", "The workbench"),
       built("\u{F0C5}", "The document processor"))),
   node((2.6, 0), name: <new>,
     block(width: 1.75 * W, align(left, grid(columns: (auto, auto), column-gutter: tokens.gap-cell,

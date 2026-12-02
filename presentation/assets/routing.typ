@@ -23,7 +23,7 @@
   planned((0, 0), role.client, e-plan, "\u{F086}", "Athena · chat", "interactive key: served first", <ac>),
   planned((0, 1), role.client, e-plan, "\u{F1B3}", "Athena · ingest", "bulk key: served after", <ai>),
   sys((0, 2), role.std, "\u{F1C0}", "The capstone's services",
-    fn: "the workspace · the document processor", ref: <cap>, w: C, size: S),
+    fn: "the workbench · the document processor", ref: <cap>, w: C, size: S),
 
   sys((1, 1), role.gateway, "\u{F0E8}", "The model gateway",
     fn: "one keyed endpoint",

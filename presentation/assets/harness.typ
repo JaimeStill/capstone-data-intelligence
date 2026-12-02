@@ -1,5 +1,5 @@
-// harness: from agent loop to agent harness, a direction. The workspace's chat, running, and the
-// next capability, with its own tools, both use the agent loop, graduating out of the workspace;
+// harness: from agent loop to agent harness, a direction. The workbench's chat, running, and the
+// next capability, with its own tools, both use the agent loop, graduating out of the workbench;
 // the loop calls models through one client and the model gateway, and it is the design input to an
 // agent harness, where the spike has answered that Go can drive an external harness and a planned
 // experiment settles where it lives; the factory's own agents run on an external harness today.
@@ -27,13 +27,13 @@
   spacing: (1.2 * tokens.space-between-shapes, 1.4 * tokens.space-between-shapes),
   mark-scale: 130%,
 
-  card((0, 0), role.std, tokens.stroke-default + role.std, "\u{F1C0}", "Workspace chat",
+  card((0, 0), role.std, tokens.stroke-default + role.std, "\u{F1C0}", "Workbench chat",
     "running", none, <mik>),
   card((2, 0), role.gateway, e-wait, "\u{F067}", "The next capability",
     "its own tools", none, <nx>, w: 1.3 * C),
 
   card((1, 1), role.gateway, e-wait, "\u{F021}", "Agent loop",
-    "graduating: in the workspace today, a library next",
+    "graduating: in the workbench today, a library next",
     [• tools under allow · ask · deny rules \
       • approvals recorded, then resumed \
       • sessions behind a store interface \

@@ -1,6 +1,6 @@
-// athena-chat: Athena's chat on the agent loop. The workspace's chat runs on the loop today, and a
+// athena-chat: Athena's chat on the agent loop. The workbench's chat runs on the loop today, and a
 // proposed Athena chat brings its retrieval and document generators as tools; the loop, graduating
-// out of the workspace, sits outside either application, so what the layer evolves over time
+// out of the workbench, sits outside either application, so what the layer evolves over time
 // reaches both, and it calls every model through one client and the model gateway.
 #import "design/sv2.typ": *
 #show: canvas
@@ -26,7 +26,7 @@
   spacing: (1.6 * tokens.space-between-shapes, 1.2 * tokens.space-between-shapes),
   mark-scale: 130%,
 
-  card((0, 0), role.std, tokens.stroke-default + role.std, "\u{F1C0}", "Workspace chat",
+  card((0, 0), role.std, tokens.stroke-default + role.std, "\u{F1C0}", "Workbench chat",
     "running", [tools: search, read, \ and sub-agents], <mik>),
   card((0, 1), role.client, e-plan, "\u{F233}", "Athena chat",
     "a new surface · proposed", [tools: its retrieval \ and document generators], <ath>),

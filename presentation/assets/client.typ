@@ -1,4 +1,4 @@
-// client: the web client's stack. The workspace's client is composed from four in-house packages,
+// client: the web client's stack. The workbench's client is composed from four in-house packages,
 // with Lit as the one third-party runtime library, straight on the browser's own standards rather
 // than a framework.
 #import "design/sv2.typ": *
@@ -10,8 +10,8 @@
   spacing: (0.9 * tokens.space-between-shapes, 2.0 * tokens.space-between-shapes),
   mark-scale: 130%,
 
-  sys((1.5, 0), role.client, "\u{F0AC}", "The workspace's web client",
-    fn: "served by the workspace itself · the address selects the context",
+  sys((1.5, 0), role.client, "\u{F0AC}", "The workbench's web client",
+    fn: "served by the workbench itself · the address selects the context",
     body: [context tree · items · upload · item view · search · chat],
     ref: <app>, w: 400pt * S, size: S),
 

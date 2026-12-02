@@ -1,6 +1,6 @@
 // libraries: two thin services over a shared library stack. Each service's own code is the top
 // row; the client stack, the processing and model libraries, and the platform libraries beneath
-// are shared. The workspace's agent loop is drawn as graduating, not yet a library.
+// are shared. The workbench's agent loop is drawn as graduating, not yet a library.
 #import "design/sv2.typ": *
 #show: canvas
 
@@ -19,7 +19,7 @@
   spacing: (G, 1.7 * tokens.space-between-shapes),
   mark-scale: 130%,
 
-  sys((0.5, 0), role.gateway, "\u{F1C0}", "The workspace",
+  sys((0.5, 0), role.gateway, "\u{F1C0}", "The workbench",
     fn: "its own domains only",
     body: [contexts · items · search · chat], ref: <mik>, w: 2 * W, size: S),
   sys((2.5, 0), role.gateway, "\u{F0C5}", "The document processor",
@@ -30,7 +30,7 @@
     fn: "four packages", ref: <web>, w: W, size: S),
   node((1, 1), name: <loop>, block(width: W + 20pt * S, stack(dir: ttb, spacing: 5pt * S,
       text(size: tokens.size-title * S, weight: tokens.weight-bold, fill: role.gateway, "Agent loop"),
-      text(size: tokens.size-label * S, fill: palette.ink-muted, style: "italic", "graduating, in the workspace"))),
+      text(size: tokens.size-label * S, fill: palette.ink-muted, style: "italic", "graduating, in the workbench"))),
     shape: "rect", fill: none, stroke: e-wait, inset: tokens.pad-inside-shape * S,
     corner-radius: tokens.radius-shape),
   sys((2, 1), role.engine, "\u{F0EB}", "Model stages",

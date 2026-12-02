@@ -18,7 +18,7 @@
     fn: "one concern each, released by tag",
     body: [composition · messaging · the model client · processing], ref: <lib>, w: W, size: S),
   sys((1, 2), role.gateway, "\u{F233}", "Services",
-    fn: "the workspace · the document processor",
+    fn: "the workbench · the document processor",
     body: [built on published versions, never a local copy], ref: <svc>, w: W, size: S),
   sys((1, 3), role.client, "\u{F1B3}", "Integration root",
     fn: "contracts · the stack · the dataset",

@@ -1,5 +1,5 @@
 // consumers: the document processor as a shared ingest service. It never knows its caller, so the
-// workspace, running, and Athena, proposed, each submit files through its client module and follow
+// workbench, running, and Athena, proposed, each submit files through its client module and follow
 // its job events, while each keeps its own data and its own rules about who sees it.
 #import "design/sv2.typ": *
 #show: canvas
@@ -22,7 +22,7 @@
   spacing: (2.4 * tokens.space-between-shapes, 4 * tokens.space-between-shapes),
   mark-scale: 130%,
 
-  consumer((0, 0), role.std, tokens.stroke-default + role.std, "\u{F1C0}", "The workspace",
+  consumer((0, 0), role.std, tokens.stroke-default + role.std, "\u{F1C0}", "The workbench",
     "the first consumer · running", [its contexts, search, and chat], <mik>),
   consumer((1, 0), role.client, e-plan, "\u{F233}", "Athena",
     "a second consumer · proposed", [its own data, access rules, \ and search], <ath>),

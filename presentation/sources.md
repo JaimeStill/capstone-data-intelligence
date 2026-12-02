@@ -1,0 +1,105 @@
+# The deck's sources
+
+The source behind each number and dated claim on the slides of [`slides.md`](slides.md), one
+entry per content slide, headed by the slide's title, so the deck's claims stay traceable.
+
+## Codenames
+
+In the repositories and the demo's URLs: the workbench is Mikoshi, the document processor is
+Bunrei, the model gateway is Torii.
+
+## A tech demo, not a product
+
+auth out of scope by design (context/presentation.md, "The rules").
+
+## The argument
+
+the orientation brief's line on layered boundaries (history.md, section 6).
+
+## The illustration: getting the data out of the files
+
+the progress page's opening, 2 December.
+
+## The system
+
+the progress page, 2 December; context/protocol.md and context/events.md.
+
+## The client
+
+the workbench's web/package.json; the progress page, 2 December.
+
+## The model gateway: one door for every model
+
+ai-hosting docs/gateway.md, "Priority"; resources.md, "Model routing".
+
+## The chat agent
+
+resources.md, "Agent artifacts"; the progress page, "Hybrid search".
+
+## Built so a job survives a killed replica
+
+the document processor's docs/events.md; context/events.md; resources.md, "What the capstone can show".
+
+## The libraries
+
+history.md, section 4 (release tags from 27 November to 2 December).
+
+## The groundwork came first
+
+history.md, sections 1, 6, and 7 (30 June to 27 November).
+
+## Spikes graduate into libraries and standards
+
+history.md, sections 1 and 2; the rule is quoted from the architecture's overview.
+
+## Lessons learned became the workflow
+
+history.md, section 3.
+
+## Layers are the edges of an agent's work
+
+history.md, sections 3 (item 15) and 5.
+
+## The capstone repositories: under a week
+
+history.md, sections 4 and 7 (created 07:27; the foundation goal done by 15:12; first service PR 1 h 47 min after the repository; the workbench at 27 of 38 tasks on 2 December).
+
+## One task, six repositories, two hours
+
+history.md, section 5 (2 December: approved 08:03, merged 10:03).
+
+## Two shapes of one capability
+
+the Athena dossier (patterns only); history.md, section 7.
+
+## Every model call through one door
+
+the Athena dossier; ai-hosting docs/gateway.md, "Priority".
+
+## Ingest as a service anyone can call
+
+context/athena.md, as suggestions to Athena; history.md, section 3 (item 15).
+
+## Chat that can act
+
+the Athena dossier; resources.md, "Agent artifacts".
+
+## An adoption path that strengthens Athena
+
+the Athena dossier; context/athena.md; history.md, section 4.
+
+## What one capability builds, the next inherits
+
+history.md, sections 4 and 7.
+
+## From agent loop to agent harness
+
+resources.md, "Agent artifacts"; history.md, section 5.
+
+## Every fact has one owner
+
+context/stack.md; context/protocol.md; context/events.md; history.md, section 7.
+
+## The argument, and where it leads
+
+history.md, sections 4, 6, and 7; resources.md, "Model routing".

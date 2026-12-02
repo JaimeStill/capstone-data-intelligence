@@ -14,11 +14,12 @@ rasterized, since the presenter shows raster images only.
   audience's own systems: "Intelligent" gave way to "Elemental Architecture". A section title
   avoids contest framing too: "Monolithic vs Elemental" became "From Monolithic to Elemental".
 - **Role names on slides, never codenames.** A system is the model gateway or the document
-  processor, on slides, figures, and the file names a slide shows. One speaker note keeps the
-  mapping for questions.
+  processor, on slides, figures, and the file names a slide shows. The deck's sources file keeps
+  the mapping for questions.
+- **Speak in the audience's terms:** no project jargon (codenames, "capstone") on a slide.
 - **No claim goes past its evidence.** A direction is labelled a direction and anchored in built
   work. A feature that waits on hardware or on graduation says so. A number names its source in
-  the speaker note.
+  the deck's sources file.
 - **Another team's material appears as patterns only**, never its internals. The talk is never a
   competition with the system it proposes to change, and a proposal to that team says a review
   with them comes first.
@@ -72,16 +73,15 @@ rasterized, since the presenter shows raster images only.
 - **No line wraps.** A line that wraps is shortened, or its row is split into independent rows.
 - **A live snippet has a captured fallback**: a recorded run of every snippet sits beside the
   deck, refreshed when the snippets change.
-- **Every content slide carries a speaker note**, paced to a word budget at about 130 to 150
-  spoken words a minute. A divider carries one line, except one a live demonstration fills.
+- **No speaker notes:** the slides carry the talk, and `presentation/sources.md` keeps each
+  claim's source.
 - **Close on questions or references.** References are full URLs, grouped by topic, at a size
   that reads from the back of the room.
 
 ## Tooling
 
 - **`render`, `present`, and `export` are distinct tasks.** Neither `present` nor `export`
-  renders; they show what `render` last wrote. `present` publishes the speaker notes, and `notes`
-  shows them in a second terminal, following the slide.
+  renders; they show what `render` last wrote.
 - **Export on a fixed grid** from a config file, so the export runs without a terminal and is the
   same everywhere. A self-contained HTML file is the shared form.
 - **Check overflow by eye on a PDF export.** The presenter's overflow validation doesn't fire in

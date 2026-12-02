@@ -13,9 +13,11 @@ deck in five parts: Orientation, Anatomy of an Elemental System, Agentic Softwar
 Monolithic to Elemental, an unnumbered Demonstrations divider that `demonstrations` fills, and
 Part 5, Where Elemental Architecture Leads, then Questions. Each figure is a Typst and Fletcher
 diagram in `presentation/assets/`, drawn on the deck's copy of open-inference-stack's SV-2 design
-in `presentation/assets/design/`. The mise tasks `render`,
-`present`, `notes`, and `export` draw the figures, present the deck, show its speaker notes in a
-second terminal, and export it to HTML; the root's [`mise.toml`](../mise.toml) describes each.
+in `presentation/assets/design/`. The deck has no speaker notes:
+[`presentation/sources.md`](../presentation/sources.md) keeps the source behind each slide's
+claims, and the mapping from role names to codenames. The mise tasks `render`, `present`, and
+`export` draw the figures, present the deck, and export it to HTML; the root's
+[`mise.toml`](../mise.toml) describes each.
 
 ## The rules
 
@@ -30,7 +32,7 @@ The general rules are in [`presentations.md`](presentations.md); these are the d
   - "under a week" means the capstone repositories, on the groundwork before them.
 - The talk isn't a competition with Athena. Auth was left out of the capstone on purpose, and
   Athena's strategy stands.
-- Athena appears at the level of patterns only. No slide or speaker note cites its file paths,
+- Athena appears at the level of patterns only. No slide or source entry cites its file paths,
   internal metrics, contributor figures, or security internals: this repository is public and
   Athena's is not.
 - Technical detail stays light throughout.

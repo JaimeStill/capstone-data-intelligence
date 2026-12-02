@@ -1,4 +1,4 @@
-// ownership: every fact has one owner. On the left, the capstone today: the workspace and the
+// ownership: every fact has one owner. On the left, the capstone today: the workbench and the
 // document processor each own their facts in their own database, and only commands, queries, and
 // events, through the event stream, cross between them. On the right, the direction one level up:
 // the same rule for every domain, each platform owning its facts on one shared event stream, and
@@ -30,7 +30,7 @@
   mark-scale: 130%,
 
   scope-header((1, -2), "In the capstone today", ref: <lh>, size: S),
-  sys((0, 0), role.std, "\u{F1C0}", "The workspace",
+  sys((0, 0), role.std, "\u{F1C0}", "The workbench",
     fn: "owns contexts, items, chat", body: owndb(role.std), ref: <mik>, w: C, size: S),
   sys((2, 0), role.engine, "\u{F0C5}", "The document processor",
     fn: "owns jobs and their results", body: owndb(role.engine), ref: <bun>, w: 1.2 * C, size: S),
