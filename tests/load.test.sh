@@ -225,12 +225,8 @@ test_a_second_load_of_the_real_dataset_creates_nothing() {
 test_a_file_already_uploaded_is_matched_by_name_and_sha256() {
   write_fixture
   write_dataset
-  sha=$(printf 'fm-5-0\n' | sha256sum | cut -d' ' -f1)
-  jq --arg sha "$sha" '.items += [{id: "c0000000-0000-0000-0000-000000000001", type: "file",
-    name: "fm-5-0.pdf", sha256: $sha, ingest: "completed", contexts: []},
-    {id: "c0000000-0000-0000-0000-000000000002", type: "file", name: "fm-2-0.pdf",
-    sha256: $sha, ingest: "completed", contexts: []}]' "$state" >"$state.new"
-  mv "$state.new" "$state"
+  seed_item c0000000-0000-0000-0000-000000000001 file fm-5-0.pdf "$(sha_of fm-5-0)"
+  seed_item c0000000-0000-0000-0000-000000000002 file fm-2-0.pdf "$(sha_of fm-5-0)"
   run_dataset tree load "$dataset"
   assert_equal "status" "$status" 0
   assert_contains "fm-5-0" "$out" "file fm-5-0: exists"
@@ -245,22 +241,25 @@ test_a_file_already_uploaded_is_matched_by_name_and_sha256() {
 test_a_file_missing_from_the_cache_is_refused_before_any_call() {
   write_fixture
   write_dataset
-  rm "$DATASET_CACHE/$(printf 'fm-5-0\n' | sha256sum | cut -d' ' -f1)"
+  rm "$DATASET_CACHE/$(sha_of fm-5-0)"
   cp "$state" "$tmp/before.json"
   run_dataset tree load "$dataset"
   assert_equal "status" "$status" 1
   assert_equal "out" "$out" ""
-  assert_equal "err" "$err" "dataset: $dataset: file fm-5-0: fm-5-0.pdf is not in the cache at $DATASET_CACHE/$(printf 'fm-5-0\n' | sha256sum | cut -d' ' -f1); run \`dataset source fetch\`"
+  assert_equal "err" "$err" "dataset: $dataset: file fm-5-0: fm-5-0.pdf is not in the cache at $DATASET_CACHE/$(sha_of fm-5-0); run \`dataset source fetch\`"
   assert_equal "calls" "$(calls)" ""
   assert_equal "state" "$(cat "$state")" "$(cat "$tmp/before.json")"
 }
 
-test_a_missing_live_file_is_not_needed() {
+test_a_live_file_missing_from_the_cache_is_not_needed() {
   write_fixture
   write_dataset
+  rm -f "$DATASET_CACHE/$(sha_of ghost-tape-no-10)" "$DATASET_CACHE/$(sha_of opord-26-03-v2)"
   run_dataset tree load "$dataset"
   assert_equal "status" "$status" 0
-  assert_equal "live files cached" "$(find "$DATASET_CACHE" -type f | wc -l)" 35
+  assert_equal "err" "$err" ""
+  assert_equal "summary" "$(tail -n 1 <<<"$out")" \
+    "$(load_summary "$dataset" 18 0 0 0 43 0 48 0 0)"
 }
 
 test_a_reference_into_a_context_that_differs_is_reported_and_not_placed() {

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Tests for dataset tree reset (lib/tree.sh, lib/mikoshi.sh), against a fixture definition and a
 # stand-in copy of the real dataset/dataset.json, through tests/mikoshi.sh's curl stub of
-# Mikoshi's contexts API.
+# Mikoshi's contexts and items APIs.
 # shellcheck source=tests/mikoshi.sh
 source "$(dirname "$0")/mikoshi.sh"
 
@@ -115,18 +115,6 @@ test_the_root_is_never_targeted() {
   assert_equal "calls" "$(calls)" ""
 }
 
-sha_of() {
-  printf '%s\n' "$1" | sha256sum | cut -d' ' -f1
-}
-
-# Adds an item to the stub's state: seed_item <id> <type> <name> <sha256> [context id...].
-seed_item() {
-  jq --arg id "$1" --arg type "$2" --arg name "$3" --arg sha "$4" \
-    --args '.items += [{id: $id, type: $type, name: $name, sha256: $sha, ingest: "completed",
-    contexts: $ARGS.positional}]' "${@:5}" <"$state" >"$state.new"
-  mv "$state.new" "$state"
-}
-
 test_the_real_dataset_resets_after_its_load() {
   write_fixture
   write_dataset
@@ -237,8 +225,7 @@ test_an_item_delete_mikoshi_refuses_stops_the_reset() {
   write_fixture
   write_dataset
   run_dataset tree load "$dataset"
-  sed -i 's/^  "DELETE \/api\/items\/"\*)$/&\n    problem 503 "the database is unreachable"/' "$stubs/curl"
-  run_dataset tree reset "$dataset"
+  MIKOSHI_FAIL='DELETE /api/items/*' run_dataset tree reset "$dataset"
   assert_equal "status" "$status" 1
   assert_equal "out" "$out" ""
   assert_equal "err" "$err" "dataset: $dataset: file eurlex-2011-833-en: DELETE /api/items/$(jq -r \

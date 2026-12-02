@@ -5,12 +5,13 @@
 # descendant count, which withdraws the subtree's references; its /readyz; its items read in pages
 # in creation order; its record items, whose sha256 is the posted bytes', and whose ingest moves
 # through the states MIKOSHI_INGEST lists, one a read, or those MIKOSHI_INGEST_BY_NAME, a JSON
-# object, lists under the item's name; its references; its item delete, which
-# takes the item's references with it; and Bunrei's /readyz at
-# BUNREI_URL, answering BUNREI_READY. An uploader stub, which DATASET_UPLOAD names, emulates
-# cmd/dataset-upload over the same state: it answers with the file item of the same name and
-# sha256, or creates one, its ingest moving as a record's does. Beside them sit a fixture definition, a stand-in copy of the real
-# dataset, and helpers that seed and read the state.
+# object, lists under the item's name; its references; its item delete, which takes the item's
+# references with it; and Bunrei's /readyz at BUNREI_URL, answering BUNREI_READY. A request whose
+# "<method> <path>" matches the pattern MIKOSHI_FAIL names answers 503, and one matching
+# MIKOSHI_IGNORE answers 204 and changes nothing. An uploader stub, which DATASET_UPLOAD names,
+# emulates cmd/dataset-upload over the same state: it answers with the file item of the same name
+# and sha256, or creates one, its ingest moving as a record's does. Beside them sit a fixture
+# definition, a stand-in copy of the real dataset, and helpers that seed and read the state.
 # shellcheck source=tests/lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
@@ -87,6 +88,9 @@ known() {
 item() {
   jq -c --arg id "$1" 'first(.items[] | select(.id == $id)) | del(.next)' "$MIKOSHI_STATE"
 }
+[[ -z ${MIKOSHI_FAIL:-} || "$method $path" != $MIKOSHI_FAIL ]] ||
+  problem 503 "the database is unreachable"
+[[ -z ${MIKOSHI_IGNORE:-} || "$method $path" != $MIKOSHI_IGNORE ]] || reply 204 ""
 case "$method $path" in
   "GET /readyz")
     reply 200 '{"status":"ready","checks":[]}'
@@ -297,6 +301,20 @@ seed() {
   jq --arg id "$1" --arg parent "$2" --arg name "$3" --arg kind "$kind" --argjson filter "$filter" \
     '.contexts += [{id: $id, parent_id: $parent, name: $name, kind: $kind, filter: $filter,
     created_at: "2026-01-01T00:00:00Z"}]' "$state" >"$state.new"
+  mv "$state.new" "$state"
+}
+
+# Prints the sha256 of the stand-in content write_dataset gives the file with the id given.
+sha_of() {
+  printf '%s\n' "$1" | sha256sum | cut -d' ' -f1
+}
+
+# Adds an item to the stub's state, its ingest completed:
+# seed_item <id> <type> <name> <sha256> [context id...].
+seed_item() {
+  jq --arg id "$1" --arg type "$2" --arg name "$3" --arg sha "$4" \
+    --args '.items += [{id: $id, type: $type, name: $name, sha256: $sha, ingest: "completed",
+    contexts: $ARGS.positional}]' "${@:5}" <"$state" >"$state.new"
   mv "$state.new" "$state"
 }
 

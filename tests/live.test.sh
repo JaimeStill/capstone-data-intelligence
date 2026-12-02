@@ -98,10 +98,8 @@ dataset-live: record tdy-travel-request (item 00000000-0000-0000-0002-0000000000
 test_a_reference_the_last_load_did_not_place_fails_the_read_back() {
   write_fixture
   write_dataset
-  # shellcheck disable=SC2016 # The $path is the stub's variable, not the shell's.
-  sed -i 's|  "PUT /api/contexts/"\*/items/\*)|&\n    [[ $path == */00000000-0000-0000-0002-000000000016 ]] \&\& reply 204 ""|' \
-    "$stubs/curl"
-  run_live "$dataset"
+  MIKOSHI_IGNORE='PUT /api/contexts/*/items/00000000-0000-0000-0002-000000000016' \
+    run_live "$dataset"
   assert_equal "status" "$status" 1
   assert_contains "last load" "$out" "$(load_summary "$dataset" 18 0 0 0 43 0 48 0 0)"
   assert_equal "err" "$err" \
@@ -111,10 +109,8 @@ test_a_reference_the_last_load_did_not_place_fails_the_read_back() {
 test_a_live_files_item_is_reset_with_the_rest() {
   write_fixture
   write_dataset
-  jq --arg sha "$(printf 'ghost-tape-no-10\n' | sha256sum | cut -d' ' -f1)" '.items += [{
-    id: "c0000000-0000-0000-0000-000000000001", type: "file", name: "ghost-tape-no-10.ogg",
-    sha256: $sha, ingest: "completed", contexts: []}]' "$state" >"$state.new"
-  mv "$state.new" "$state"
+  seed_item c0000000-0000-0000-0000-000000000001 file ghost-tape-no-10.ogg \
+    "$(sha_of ghost-tape-no-10)"
   run_live "$dataset"
   assert_equal "status" "$status" 0
   assert_contains "reset" "$out" "$dataset: items 44 deleted; contexts 3 deleted, 0 absent"
@@ -124,8 +120,7 @@ test_a_live_files_item_is_reset_with_the_rest() {
 test_a_reset_that_leaves_the_items_fails_the_last_load() {
   write_fixture
   write_dataset
-  sed -i "s/'.items |= map(select(.id != \$id))'/'.'/" "$stubs/curl"
-  run_live "$dataset"
+  MIKOSHI_IGNORE='DELETE /api/items/*' run_live "$dataset"
   assert_equal "status" "$status" 1
   assert_contains "reset" "$out" "$dataset: items 43 deleted; contexts 3 deleted, 0 absent"
   assert_equal "err" "$err" "dataset-live: dataset tree load summary is [$(load_summary "$dataset" \
