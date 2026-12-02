@@ -8,9 +8,9 @@ This note holds the rules the deck is written to, its sources, and what the live
 
 ## The deck
 
-[`presentation/slides.md`](../presentation/slides.md) is a presenterm deck in five parts:
-Orientation, Elemental Architecture, Agentic Software Factory, Monolithic vs Elemental, and
-Demonstrations, then a closing. Part 5 is a divider that `demonstrations` fills. Each figure is a
+[`presentation/slides.md`](../presentation/slides.md), "Elemental Architecture", is a presenterm
+deck in five parts: Orientation, Anatomy of an Elemental System, Agentic Software Factory, From
+Monolithic to Elemental, and Demonstrations, then a closing. Part 5 is a divider that `demonstrations` fills. Each figure is a
 Typst and Fletcher diagram in `presentation/assets/`, drawn on the deck's copy of
 open-inference-stack's SV-2 design in `presentation/assets/design/`. The mise tasks `render`,
 `present`, and `export` draw the figures, present the deck, and export it to HTML; the root's

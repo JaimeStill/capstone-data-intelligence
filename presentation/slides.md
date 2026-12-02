@@ -17,7 +17,7 @@ theme:
         percent: 4
     footer:
       style: template
-      center: "Data Intelligence"
+      center: "Elemental Architecture"
       right: "{current_slide} / {total_slides}"
 ---
 
@@ -27,11 +27,11 @@ theme:
 
 <!-- alignment: center -->
 
-<span style="color: green">Data Intelligence</span>
+<span style="color: green">Elemental Architecture</span>
 
 <!-- font_size: 2 -->
 
-Standardize, interoperate, and found an agentic software factory
+How standardized layers build an agentic software factory
 
 <!-- new_lines: 1 -->
 
@@ -157,7 +157,7 @@ speaker_note: |
 
 <!-- font_size: 3 -->
 
-<span style="color: green">Elemental Architecture</span>
+<span style="color: green">Anatomy of an Elemental System</span>
 
 <!-- font_size: 1 -->
 
@@ -554,7 +554,7 @@ speaker_note: |
 
 <!-- font_size: 3 -->
 
-<span style="color: green">Monolithic vs Elemental</span>
+<span style="color: green">From Monolithic to Elemental</span>
 
 <!-- font_size: 1 -->
 
