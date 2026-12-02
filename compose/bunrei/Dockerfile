@@ -12,5 +12,5 @@ ENV BUNREI_DATABASE_HOST=postgres \
     BUNREI_NATS_URL=nats://nats:4222 \
     BUNREI_NATS_QUEUE_URL=nats://nats:4222
 
-HEALTHCHECK --start-period=120s --start-interval=2s --interval=10s --timeout=5s --retries=5 \
+HEALTHCHECK --start-period=30s --start-interval=1s --interval=5s --timeout=3s --retries=5 \
     CMD ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /readyz HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && head -n 1 <&3 | grep -q ' 200 '"]
