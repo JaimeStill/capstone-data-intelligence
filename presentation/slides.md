@@ -71,15 +71,7 @@ A tech demo, not a product
 The strategy
 ===
 
-<!-- new_lines: 1 -->
-
-<!-- font_size: 2 -->
-
-Standardize at the level with the **greatest impact**. Build capabilities that **interoperate** against those standards. That is the foundation of an **agentic software factory**.
-
-<!-- font_size: 1 -->
-
-<!-- new_lines: 1 -->
+<!-- new_lines: 2 -->
 
 ![image:width:100%](assets/thesis.png)
 

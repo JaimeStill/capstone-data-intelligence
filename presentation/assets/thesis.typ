@@ -4,33 +4,33 @@
 #show: canvas
 
 #let S = 2.0
-#let W = 250pt * S
-#let step(a, b, label) = edge(a, b, "-|>", corner: "-|",
+#let W = 300pt * S
+#let step(a, b, label) = edge(a, b, "-|>", corner: "|-",
   stroke: e-req,
   label: ilabel(label, fill: palette.ink-muted, size: S),
-  label-side: right, label-pos: 0.3,
+  label-side: left, label-pos: 0.35,
   label-fill: palette.surface, label-sep: tokens.label-sep)
 #diagram(
-  spacing: (1.1 * tokens.space-between-shapes, 1.6 * tokens.space-between-shapes),
+  spacing: (-0.32 * W, 2.2 * tokens.space-between-shapes),
   mark-scale: 160%,
 
   sys((0, 2), role.std, "\u{F0E3}", "Standardize",
     fn: "at the level with the greatest impact",
-    body: [• principles that hold everywhere \
-      • contracts every side builds to \
-      • one interface to each shared resource],
+    body: [• clearly defined principles and references \
+      • layered infrastructure on open standards \
+      • segregated dependencies, easy to replace],
     ref: <std>, w: W, size: S),
   sys((1, 1), role.client, "\u{F1E6}", "Interoperate",
-    fn: "capabilities built against the standards",
-    body: [• one component per concern \
-      • capabilities composed of components \
-      • only contracts cross a boundary],
+    fn: "each layer owns one cohesive purpose",
+    body: [• internal state and operations, kept inside \
+      • a public interface is the only contract \
+      • the same at every scale: library, service, system],
     ref: <cap>, w: W, size: S),
   sys((2, 0), role.gateway, "\u{F0AD}", "Agentic software factory",
-    fn: "on that foundation",
-    body: [• small units, clear edges \
-      • an agent works within one edge \
-      • a change lands where it belongs],
+    fn: "scoped around this foundation",
+    body: [• one boundary, one focused context \
+      • start at a layer, traverse as needed \
+      • clear signal flow to triage and evolve],
     ref: <fac>, w: W, size: S),
 
   step(<std>, <cap>, "enables"),
