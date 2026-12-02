@@ -57,9 +57,14 @@ description = "Render every diagram of the deck, compiling each presentation/ass
 run = "bash scripts/render.sh"
 
 [tasks.present]
-description = "Present presentation/slides.md with presenterm, showing the diagrams mise run render last wrote; writes nothing"
+description = "Present presentation/slides.md with presenterm, showing the diagrams mise run render last wrote and publishing its speaker notes to mise run notes; writes nothing"
 dir = "{{config_root}}/presentation"
-run = "presenterm slides.md"
+run = "presenterm --publish-speaker-notes slides.md"
+
+[tasks.notes]
+description = "Show the speaker notes of presentation/slides.md with presenterm, following the slide mise run present shows; run it in a second terminal; writes nothing"
+dir = "{{config_root}}/presentation"
+run = "presenterm --listen-speaker-notes slides.md"
 
 [tasks.export]
 description = "Export presentation/slides.md with presenterm on the fixed grid of presentation/export.yaml, parsing every slide, with the diagrams mise run render last wrote; writes presentation/slides.html, self-contained"

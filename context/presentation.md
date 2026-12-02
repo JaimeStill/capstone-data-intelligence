@@ -13,8 +13,8 @@ deck in five parts: Orientation, Anatomy of an Elemental System, Agentic Softwar
 Monolithic to Elemental, and Demonstrations, then a closing. Part 5 is a divider that `demonstrations` fills. Each figure is a
 Typst and Fletcher diagram in `presentation/assets/`, drawn on the deck's copy of
 open-inference-stack's SV-2 design in `presentation/assets/design/`. The mise tasks `render`,
-`present`, and `export` draw the figures, present the deck, and export it to HTML; the root's
-[`mise.toml`](../mise.toml) describes each.
+`present`, `notes`, and `export` draw the figures, present the deck, show its speaker notes in a
+second terminal, and export it to HTML; the root's [`mise.toml`](../mise.toml) describes each.
 
 ## The rules
 
