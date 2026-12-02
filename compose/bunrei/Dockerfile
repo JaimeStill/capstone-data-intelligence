@@ -1,6 +1,4 @@
-# The development stack's Bunrei, from capstone-bunrei's published image, reaching the stack's
-# services by name with their published credentials, and ready while its /readyz answers 200,
-# probed with the image's bash since the image has no curl.
+# The development stack's Bunrei, from capstone-bunrei's published image.
 # See context/stack.md
 FROM ghcr.io/jaimestill/capstone-bunrei:0.1.0
 
