@@ -1,6 +1,6 @@
 # goal · capstone.data-intelligence.showcase
 
-- **State:** building
+- **State:** brief ready
 - **Task:** ingest-fixes
 - **Branch:** ingest-fixes
 
