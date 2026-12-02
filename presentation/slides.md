@@ -464,6 +464,168 @@ Part 4
 
 <!-- end_slide -->
 
+Two shapes of one capability
+===
+
+<!-- font_size: 2 -->
+
+In a monolith, ingest, search, and chat share one codebase and one release. Elemental puts each concern at its own layer, and Athena can take them up one at a time.
+
+<!-- font_size: 1 -->
+
+<!-- new_lines: 1 -->
+
+![image:width:88%](assets/shapes.png)
+
+<!--
+speaker_note: |
+  Athena appears here as a shape, not as code (Athena dossier (local)).
+  Athena is already moving this way: it has a versioned public API, and its ingest runs as its own
+  process. This part is about making it stronger, not about replacing it.
+  There is no measured comparison against a monolith; the case rests on the architecture and the
+  Athena mapping (history.md, section 7).
+-->
+
+<!-- end_slide -->
+
+An adoption path that strengthens Athena
+===
+
+<!-- font_size: 2 -->
+
+Six steps, each shipping and reversible on its own. Auth stays Athena's, and so does its strategy.
+
+<!-- font_size: 1 -->
+
+<!-- new_lines: 1 -->
+
+![image:width:88%](assets/adoption.png)
+
+<!--
+speaker_note: |
+  The order is from the Athena dossier (local): the cheapest, most reversible step first, the web
+  client last.
+  Steps 2 and 3 follow context/athena.md, written as suggestions to Athena: it may not adopt them,
+  and a design review with the Athena team is planned.
+  Auth was left out of the capstone on purpose (context/presentation.md, "The rules"). Any agent
+  search tool has to carry Athena's permission-aware retrieval with it.
+-->
+
+<!-- end_slide -->
+
+Every model call through one door
+===
+
+<!-- font_size: 2 -->
+
+Athena's chat and ingest become two keyed consumers of Torii: chat is served first while ingest runs, and the GPU layout leaves the application.
+
+<!-- font_size: 1 -->
+
+<!-- new_lines: 1 -->
+
+![image:width:95%](assets/routing.png)
+
+<!-- new_lines: 1 -->
+
+<!-- alignment: center -->
+
+Athena's model client already speaks the protocol Torii serves: step one needs keys and an address, not code.
+
+<!--
+speaker_note: |
+  Athena today keeps its model routing inside each process (Athena dossier (local)).
+  Torii's priority is measured: an interactive first token in 0.5–2.5 s under full bulk load, against
+  16.6–21.9 s for bulk (ai-hosting docs/gateway.md, "Priority").
+  Where Athena leads today: it routes OCR and rerank, which Torii has no alias for, edits its routing
+  at runtime, and fails over across several cloud vendors. Those stay until Torii covers them.
+  A second host per alias waits on hardware; don't say it runs.
+-->
+
+<!-- end_slide -->
+
+Ingest as a service anyone can call
+===
+
+<!-- font_size: 2 -->
+
+Bunrei never knows its caller. Athena would be its second consumer, beside Mikoshi, and keep its own data and access rules.
+
+<!-- font_size: 1 -->
+
+<!-- new_lines: 1 -->
+
+![image:width:95%](assets/consumers.png)
+
+<!-- new_lines: 1 -->
+
+<!-- alignment: center -->
+
+A new embedding model moves blue/green: the new space fills beside the one in use, and takes over when it is ready.
+
+<!--
+speaker_note: |
+  Source: context/athena.md, which maps Bunrei's fields onto Athena's chunks and moves its embedding
+  model to multilingual-e5-large, as suggestions.
+  Two trade-offs are recorded there: dropping the document-name header from embedded text costs
+  some retrieval accuracy, expected back through a metadata source; and dropping the OCR tier loses
+  its confidence gate.
+  "Everything that crosses Bunrei's boundary lives in client" became an architecture principle
+  (history.md, section 3, item 15).
+-->
+
+<!-- end_slide -->
+
+Chat that can act, in any capability
+===
+
+<!-- font_size: 2 -->
+
+The agent loop sits outside any one application: tools, approvals, sessions, and sub-agents. It is where an agent harness starts.
+
+<!-- font_size: 1 -->
+
+<!-- new_lines: 1 -->
+
+![image:width:95%](assets/harness.png)
+
+<!--
+speaker_note: |
+  Athena's chat today answers through a fixed retrieval chain (Athena dossier (local)). On the loop,
+  its retrieval becomes the search tool and its document generators become tools; today's chat
+  stays until the new surface reaches parity.
+  The loop lives in Mikoshi's sdk/agent, its imports held to go-ai and the standard library. It is
+  graduating; it is not a library yet (history.md, section 5).
+  spike-harness-driver found Go can drive Pi, Claude Code, or OpenCode; experiment.harness is
+  planned and takes Mikoshi's loop as its design input (resources.md, "Agent artifacts").
+-->
+
+<!-- end_slide -->
+
+What one capability builds, the next inherits
+===
+
+<!-- font_size: 2 -->
+
+Each concern is a library, released by tag. Athena takes them up as it touches each package; a new capability starts with them.
+
+<!-- font_size: 1 -->
+
+<!-- new_lines: 1 -->
+
+![image:width:88%](assets/inherit.png)
+
+<!--
+speaker_note: |
+  Bunrei and Mikoshi were both generated from go-web-sdk-template (history.md, section 4).
+  Bunrei requires 19 workspace modules and one third-party module directly.
+  Limits: the libraries are v0.x, Web Elemental is a draft, and hybrid search is still a pattern in
+  Mikoshi, not a library (Athena dossier (local); history.md, section 7).
+  For any existing application, the web client is the largest step, and it goes last.
+-->
+
+<!-- end_slide -->
+
 <!-- jump_to_middle -->
 
 <!-- alignment: center -->
