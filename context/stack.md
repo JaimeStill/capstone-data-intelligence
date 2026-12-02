@@ -54,29 +54,22 @@ the root's key, which ai-hosting's `hosting key issue` issued to the consumer
 [`compose/mikoshi.yml`](../compose/mikoshi.yml) runs Mikoshi under the compose profile `mikoshi`,
 so `stack:up` and `stack:bunrei` leave it out.
 [`compose/mikoshi/Dockerfile`](../compose/mikoshi/Dockerfile) pins capstone-mikoshi's published
-image, `ghcr.io/jaimestill/capstone-mikoshi:0.1.0`, in its `FROM`, and sets Mikoshi's settings as
-`MIKOSHI_*` variables over the image's base configuration, with `MIKOSHI_ENV` unset, so the build
-compiles nothing. The image embeds the web client, which Mikoshi serves at `/`.
-
-| Variable | Value |
-|---|---|
-| `MIKOSHI_DATABASE_HOST` | `postgres` |
-| `MIKOSHI_DATABASE_NAME`, `_USER`, `_PASSWORD` | `mikoshi` each |
-| `MIKOSHI_STORAGE_ENDPOINT`, `_ACCOUNT`, `_KEY` | `http://seaweedfs:8333`, `admin`, `secret` |
-| `MIKOSHI_NATS_URL`, `MIKOSHI_INGEST_NATS_QUEUE_URL`, `MIKOSHI_BUNREI_NATS_URL` | `nats://nats:4222` |
-| `MIKOSHI_BUNREI_BASE_URL` | `http://bunrei:8080/api`, Bunrei's API root |
-| `MIKOSHI_EMBEDDING_BASE_URL`, `_MODEL` | `http://gb10-2:3000/embedding/v1`, `embedding` |
-| `MIKOSHI_AGENT_BASE_URL` | `http://gb10-2:3000/agent/v1` |
+image, `ghcr.io/jaimestill/capstone-mikoshi:0.1.0`, in its `FROM`, so the build compiles nothing.
+Its `MIKOSHI_*` variables, set over the image's base configuration with `MIKOSHI_ENV` unset, point
+Mikoshi at `nats`, `postgres`, and `seaweedfs` by service name with the published credentials
+above, at Bunrei's API root `http://bunrei:8080/api`, and at Torii's `embedding` and `agent`
+aliases. Mikoshi connects to database `mikoshi` as role `mikoshi`. The image embeds the web
+client, which Mikoshi serves at `/`.
 
 Mikoshi starts once Bunrei, `nats`, `postgres`, and `seaweedfs` are healthy, and reports healthy
 while `/readyz` answers 200, probed with the image's bash as Bunrei's is. Compose passes
 `AI_GATEWAY_TOKEN` to it as `MIKOSHI_EMBEDDING_TOKEN` and `MIKOSHI_AGENT_TOKEN`, so search and
-chat use the root's bulk-class key; either of the two that the caller exports itself takes its
-place.
+chat present the root's bulk-class key. A `MIKOSHI_EMBEDDING_TOKEN` or `MIKOSHI_AGENT_TOKEN` that
+the caller exports overrides that token.
 
-Mikoshi runs its migrations, the `vector` extension's included, at startup. Once it has,
-`stack:smoke` fails on database `mikoshi` with `extension "vector" already exists`, and
-`stack:reset` clears it; run `stack:smoke` before `stack:mikoshi`.
+Mikoshi's migrations, which run at startup, create the `vector` extension in database `mikoshi`.
+From then on `stack:smoke` fails there with `extension "vector" already exists` until
+`stack:reset` drops the volumes, so run `stack:smoke` before `stack:mikoshi`.
 
 ## Tasks
 
@@ -151,5 +144,5 @@ The overlay already reads Bunrei's job stream on `nats://127.0.0.1:4226`. When
 `MIKOSHI_BUNREI_BASE_URL` is unset, ingest is off and every item stays `pending`. When it names
 Bunrei's root without `/api`, Bunrei answers each submission with 404 and the ingest never leaves
 `pending`. The server embeds the web client, so `client:build` runs first; Mikoshi's
-`mise run serve` runs both. It serves on 127.0.0.1:8080, so `ingest:live` and `dataset:live`
-reach it with `MIKOSHI_URL=http://127.0.0.1:8080`.
+`mise run serve` runs both. The host-run Mikoshi serves on 127.0.0.1:8080, so `ingest:live` and
+`dataset:live` reach it with `MIKOSHI_URL=http://127.0.0.1:8080`.

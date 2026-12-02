@@ -67,12 +67,12 @@ load, load, reset, and load against the stack's Mikoshi, which `mise run stack:m
 
 ## What `.showcase` `demo-load` adds
 
-The suite builds only the context tree. `.showcase` `demo-load`, which follows
-`bunrei-service`, is planned to load the files as items, the authored records, and the
-references into that tree, and to review the share, tour, and authored lists again. It loads
-through the stack's Mikoshi, whose ingest reaches the stack's Bunrei, as [`stack.md`](stack.md),
-"Mikoshi", describes. A record loads without its `annotates` link, since a Mikoshi
-record keeps no link to the files it annotates.
+The suite builds only the context tree. `.showcase` `demo-load`, which follows `mikoshi-image`,
+is planned to load the files as items, the authored records, and the references into that tree,
+and to review the share, tour, and authored lists again. It loads through the Mikoshi that
+`stack:mikoshi` starts, whose ingest reaches the stack's Bunrei ([`stack.md`](stack.md),
+"Mikoshi"). A record loads without its `annotates` link, since a Mikoshi record keeps no link to
+the files it annotates.
 
 ## Assumptions
 
