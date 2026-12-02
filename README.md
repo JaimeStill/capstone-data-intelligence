@@ -8,7 +8,8 @@ The integration root of the data-intelligence capstone. It holds:
 - the contracts the two services build against;
 - the acceptance run over docs-corpus v0.2.0;
 - the demo dataset;
-- the presentation.
+- the presentation, a presenterm deck in `presentation/` with Typst diagrams, which
+  `mise run present` shows.
 
 Its working context is [`context/README.md`](context/README.md). The stack's services, ports, and
 tasks are in [`context/stack.md`](context/stack.md), and the demo dataset and its commands are in

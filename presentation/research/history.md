@@ -205,7 +205,8 @@ Bunrei and Mikoshi were generated from go-web-sdk-template.
 - 46 workflow releases: marathon went from v0.1.0 to v0.26.0 in five months.
 - 297 library and tool releases before the capstone began, and 64 more in its six days.
 - Three repositories, 834 commits, 84 merged PRs, and 7 releases since 11-27 07:27.
-- Six shared contracts, the compose stack, and a demo dataset in 7 h 45 min on day one.
+- The foundation's six tasks, three shared contracts, the compose stack, a mapping onto Athena, and a
+  demo dataset among them, in 7 h 45 min on day one.
 - One fix across four libraries, a service image, and the integration root in two hours.
 - 1,855 CI runs, 98% green, and 672 merged PRs since 09-01, with a median PR CI of 1.3 minutes
   (`context/ci-economy.md`).
