@@ -100,11 +100,13 @@ capstone-mikoshi `image/v0.1.0`.
 
 ## Progress
 
-slices 0/3 committed · standards — · spec — · editor —
+slices 2/3 committed · standards — · spec — · editor —
 - plan: slices 1–2 build first; BUILD escalates after slice 2 to merge capstone-mikoshi and
   push `image/v0.1.0` ahead of SHIP (the one-way door).
 - redirect, during slice 1: the root stack publishes Bunrei on 3000 and Mikoshi on 5000, to
   avoid their dev runtimes on loopback; behavior 7 and slice 3 take it.
+- escalation, after slice 2: standards-review capstone-mikoshi, merge it, and push `image/v0.1.0`
+  ahead of SHIP? yes.
 
 ## Decisions
 
