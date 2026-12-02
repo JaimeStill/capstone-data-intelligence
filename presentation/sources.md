@@ -16,10 +16,6 @@ auth out of scope by design (context/presentation.md, "The rules").
 
 the orientation brief's line on layered boundaries (history.md, section 6).
 
-## The illustration: getting the data out of the files
-
-the progress page's opening, 2 December.
-
 ## The system
 
 the progress page, 2 December; context/protocol.md and context/events.md.

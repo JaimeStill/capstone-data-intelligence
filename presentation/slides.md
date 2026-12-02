@@ -77,21 +77,6 @@ The strategy
 
 <!-- end_slide -->
 
-The illustration: getting the data out of the files
-===
-
-<!-- new_lines: 2 -->
-
-<!-- font_size: 2 -->
-
-<!-- list_item_newlines: 2 -->
-
-* **The problem.** An organization's knowledge sits in binary files on a share: documents, scans, mail, images, audio, and video.
-* **The capability.** Two services turn those files into a searchable store, and a chat agent reasons over it within bounds a person sets.
-* **The tour.** Next, its layers one at a time, from the system as a whole down to the shared libraries.
-
-<!-- end_slide -->
-
 <!-- jump_to_middle -->
 
 <!-- alignment: center -->
