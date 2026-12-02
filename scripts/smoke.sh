@@ -2,9 +2,10 @@
 # smoke proves each service of the running compose stack does its job, using only the tools inside
 # the service's own container, and exits non-zero at the first proof that fails. nats creates a
 # JetStream stream on file storage and deletes it, speaking JetStream's API over the NATS text
-# protocol through the container's busybox nc. postgres-bunrei and postgres-mikoshi each create the
-# vector extension through the container's psql inside a transaction they roll back, then confirm
-# the server kept no vector extension. seaweedfs creates a bucket and puts an object through the
+# protocol through the container's busybox nc. postgres, through the container's psql, connects to
+# each of its databases, bunrei and mikoshi, as the role of the same name, confirms that role owns
+# it, and inside a transaction it rolls back creates a table and, in mikoshi, the vector extension,
+# then confirms the database kept neither. seaweedfs creates a bucket and puts an object through the
 # container's curl, signing each request with --aws-sigv4, recreates the service's container so
 # only its volume carries the object, reads the object back, and deletes both; a bucket left by an
 # earlier failed run is emptied and deleted first.
@@ -49,24 +50,36 @@ smoke_nats() {
 	echo "smoke: nats: JetStream created and deleted a file-storage stream"
 }
 
-psql_app() {
-	local service=$1
+psql_as() {
+	local database=$1
 	shift
-	docker compose exec -T "$service" psql -h 127.0.0.1 -U app -d app -v ON_ERROR_STOP=1 -qAt "$@"
+	docker compose exec -T postgres psql -h 127.0.0.1 -U "$database" -d "$database" \
+		-v ON_ERROR_STOP=1 -qAt "$@"
 }
 
 smoke_postgres() {
-	local service version kept
-	for service in postgres-bunrei postgres-mikoshi; do
-		version=$(psql_app "$service" -c 'BEGIN' -c 'CREATE EXTENSION vector' \
-			-c "SELECT extversion FROM pg_extension WHERE extname = 'vector'" -c 'ROLLBACK' 2>&1) ||
-			fail "$service: CREATE EXTENSION vector failed: $version"
-		kept=$(psql_app "$service" -c "SELECT count(*) FROM pg_extension WHERE extname = 'vector'" 2>&1) ||
-			fail "$service: extension query failed: $kept"
-		if [ "$kept" != 0 ]; then
-			fail "$service: the vector extension outlived its rollback: $kept"
+	local database owner created kept
+	for database in bunrei mikoshi; do
+		owner=$(psql_as "$database" \
+			-c 'SELECT pg_get_userbyid(datdba) FROM pg_database WHERE datname = current_database()' 2>&1) ||
+			fail "postgres: $database: connecting as $database failed: $owner"
+		if [ "$owner" != "$database" ]; then
+			fail "postgres: $database: owned by $owner, not $database"
 		fi
-		echo "smoke: $service: pgvector $version created and rolled back"
+		local vector=()
+		if [ "$database" = mikoshi ]; then
+			vector=(-c 'CREATE EXTENSION vector')
+		fi
+		created=$(psql_as "$database" -c 'BEGIN' -c 'CREATE TABLE smoke (id integer)' "${vector[@]}" \
+			-c "SELECT string_agg(extname || ' ' || extversion, ', ') FROM pg_extension WHERE extname = 'vector'" \
+			-c 'ROLLBACK' 2>&1) ||
+			fail "postgres: $database: creating as $database failed: $created"
+		kept=$(psql_as "$database" -c "SELECT to_regclass('smoke') IS NOT NULL OR EXISTS (SELECT FROM pg_extension WHERE extname = 'vector')" 2>&1) ||
+			fail "postgres: $database: catalog query failed: $kept"
+		if [ "$kept" != f ]; then
+			fail "postgres: $database: what it created outlived its rollback"
+		fi
+		echo "smoke: postgres: $database, owned by $database, created a table${created:+ and $created}, then rolled back"
 	done
 }
 

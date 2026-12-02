@@ -1,8 +1,9 @@
 # The compose stack
 
 The compose stack is the development infrastructure Bunrei and Mikoshi run against: NATS with
-JetStream, a PostgreSQL server with pgvector for each service, and a SeaweedFS S3 gateway. It
-gives each service a server to reach and nothing more; each service creates what it keeps there.
+JetStream, one PostgreSQL server with pgvector holding a database for each service, and a
+SeaweedFS S3 gateway. It gives each service a server to reach, and on PostgreSQL a role and an
+empty database, and nothing more; each service creates what it keeps there.
 [`compose.yml`](../compose.yml) includes one `compose/<service>.yml` per service, and each
 service's `compose/<service>/Dockerfile` holds its pins and settings.
 
@@ -13,27 +14,32 @@ Each service publishes one port on 127.0.0.1, and an environment variable overri
 | Service | Host port | Override | Reached from the host at |
 |---|---|---|---|
 | `nats` | 4226 | `NATS_PORT` | `nats://127.0.0.1:4226` |
-| `postgres-bunrei` | 5439 | `POSTGRES_BUNREI_PORT` | `postgres://app:app@127.0.0.1:5439/app` |
-| `postgres-mikoshi` | 5442 | `POSTGRES_MIKOSHI_PORT` | `postgres://app:app@127.0.0.1:5442/app` |
+| `postgres` | 5439 | `POSTGRES_PORT` | `postgres://bunrei:bunrei@127.0.0.1:5439/bunrei`, `postgres://mikoshi:mikoshi@127.0.0.1:5439/mikoshi` |
 | `seaweedfs` | 8335 | `SEAWEEDFS_S3_PORT` | `http://127.0.0.1:8335` |
 | `bunrei` | 8081 | `BUNREI_PORT` | `http://127.0.0.1:8081` |
 
-NATS takes no credentials. Both PostgreSQL servers take user `app`, password `app`, database
-`app`, and the S3 gateway takes access key `admin`, secret `secret`. These credentials are
-published development values, committed in the clear as
-`architecture/principles/development-secrets.md`, "What is not a secret", allows.
+NATS takes no credentials. The PostgreSQL server holds database `bunrei`, owned by role `bunrei`
+with password `bunrei`, and database `mikoshi`, owned by role `mikoshi` with password `mikoshi`;
+[`databases.sql`](../compose/postgres/databases.sql) creates both roles and databases when the
+server starts on an empty volume. Role `mikoshi` is a superuser, since Mikoshi's migrations
+create the `vector` extension and pgvector does not mark it trusted; role `bunrei` is not. The
+server's own superuser is `postgres`, password `postgres`. The S3 gateway takes access key
+`admin`, secret `secret`. These credentials are published development values, committed in the
+clear as `architecture/principles/development-secrets.md`, "What is not a secret", allows.
 
-Each service keeps its data in a named volume: JetStream's file storage, each server's data
-directory, SeaweedFS's store, and Bunrei's work directory.
+Each service keeps its data in a named volume: JetStream's file storage, the PostgreSQL server's
+data directory, SeaweedFS's store, and Bunrei's work directory.
 
 ## Bunrei
 
 [`compose/bunrei.yml`](../compose/bunrei.yml) runs Bunrei under the compose profile `bunrei`, so
-`stack:up` leaves it out. It builds from capstone-bunrei's own Dockerfile through a git build
-context pinned to one full commit SHA, the one place that pin lives. It reaches `nats`,
-`postgres-bunrei`, and `seaweedfs` by service name with the published credentials above, starts
-once each is healthy, and keeps `/var/lib/bunrei/work` on its own volume. It reports healthy while
-`/readyz` answers 200, probed with the image's bash, since the image has no curl.
+`stack:up` leaves it out. [`compose/bunrei/Dockerfile`](../compose/bunrei/Dockerfile) pins
+capstone-bunrei's published image, `ghcr.io/jaimestill/capstone-bunrei:0.1.0`, in its `FROM`, the
+only place that pin lives, and adds Bunrei's settings and a health check, so the build compiles
+nothing. Bunrei reaches `nats`, `postgres`, and `seaweedfs` by service name with the published
+credentials above, connecting to database `bunrei` as role `bunrei`. It starts once each of them
+is healthy, and keeps `/var/lib/bunrei/work` on its own volume. It reports healthy while `/readyz`
+answers 200, which the health check probes with the image's bash, since the image has no curl.
 
 Bunrei receives `AI_GATEWAY_TOKEN` only from the environment that starts it, and only
 `stack:bunrei` is granted it. The root's [`fnox.toml`](../fnox.toml) holds the root's key, which
@@ -46,7 +52,7 @@ key of their own the same way and supplies it as `architecture/principles/develo
 
 - `mise run stack:up` builds and starts the stack and waits until every service is healthy.
 - `mise run stack:bunrei` does the same with Bunrei, granted `AI_GATEWAY_TOKEN`; the first build
-  fetches capstone-bunrei from GitHub and takes a while.
+  pulls Bunrei's image from GitHub's container registry.
 - `mise run stack:down` stops it, Bunrei included, and keeps the volumes.
 - `mise run stack:reset` stops it, Bunrei included, and drops the volumes, so the next `stack:up`
   starts empty.
@@ -58,12 +64,14 @@ key of their own the same way and supplies it as `architecture/principles/develo
   deletes the record; [`ingest-live.sh`](../scripts/ingest-live.sh) says how.
 
 `mise run currency` reports every root pin that trails its latest release: the stack's Dockerfile
-`FROM` tags, pgvector's source version, and the root's mise tools. `mise run upgrade` moves those
-pins to their latest release.
+`FROM` tags, pgvector's source version, and the root's mise tools. It compares Bunrei's `FROM`
+tag with the image's tags on GitHub's container registry. `mise run upgrade` moves those pins to
+their latest release.
 
 ## What the stack creates and exposes
 
-The stack creates nothing a service keeps, and exposes only the ports in the table above.
+The stack creates only each service's PostgreSQL role and empty database, and exposes only the
+ports in the table above.
 
 - The stack creates no JetStream stream, S3 bucket, database schema, or extension: each service
   creates its own. The S3 gateway's bucket auto-creation is off, so a write never creates a
@@ -74,8 +82,8 @@ The stack creates nothing a service keeps, and exposes only the ports in the tab
   the health check; neither the host nor the other containers reach it.
 - NATS opens no WebSocket listener; the browser reads Mikoshi's SSE relay
   ([`events.md`](events.md), "The browser's transport").
-- Both PostgreSQL servers have pgvector built in, and the stack creates the `vector` extension in
-  neither: each service creates it in its own database.
+- The PostgreSQL server has pgvector built in, and the stack creates the `vector` extension in
+  neither database: Mikoshi creates it in its own, and Bunrei uses none.
 
 ## Torii
 
@@ -92,15 +100,17 @@ their service's key with ai-hosting's `hosting key issue`, into that repository'
 ## Where the services run
 
 Bunrei runs in the stack under `stack:bunrei`. Mikoshi runs on the host against these loopback
-ports until `.showcase` `services` brings it into the stack.
+ports until `.showcase` `mikoshi-service` brings it into the stack.
 
 Mikoshi runs from its checkout under `MIKOSHI_ENV=local`, which its `mise.toml` sets, with these
 overrides of its local overlay:
 
 | Variable | Value | What it reaches |
 |---|---|---|
-| `MIKOSHI_DATABASE_PORT` | `5442` | `postgres-mikoshi`; the overlay names its host, database, and user |
-| `MIKOSHI_DATABASE_PASSWORD` | `app` | `postgres-mikoshi`'s password, or set it in a `secrets.json` |
+| `MIKOSHI_DATABASE_PORT` | `5439` | `postgres`; the overlay names its host |
+| `MIKOSHI_DATABASE_NAME` | `mikoshi` | `postgres`'s database `mikoshi` |
+| `MIKOSHI_DATABASE_USER` | `mikoshi` | the role that owns database `mikoshi` |
+| `MIKOSHI_DATABASE_PASSWORD` | `mikoshi` | that role's password, or set it in a `secrets.json` |
 | `MIKOSHI_NATS_URL` | `nats://127.0.0.1:4226` | `nats`, for Mikoshi's own streams |
 | `MIKOSHI_INGEST_NATS_QUEUE_URL` | `nats://127.0.0.1:4226` | `nats`, for ingest's follow queue |
 | `MIKOSHI_STORAGE_ENDPOINT` | `http://127.0.0.1:8335` | `seaweedfs`; the overlay names the access key `admin` |
@@ -115,7 +125,7 @@ Bunrei's root without `/api`, Bunrei answers each submission with 404 and the in
 - The server embeds the web client, so `client:build` runs first; Mikoshi's `mise run serve`
   runs both. Ingest needs no model key of Mikoshi's own.
 - Mikoshi runs its migrations, the `vector` extension's included, at startup. Once it has,
-  `stack:smoke` fails on `postgres-mikoshi` with `extension "vector" already exists`, and
+  `stack:smoke` fails on database `mikoshi` with `extension "vector" already exists`, and
   `stack:reset` clears it.
 - It serves on 127.0.0.1:8080, which the default `MIKOSHI_URL` of `ingest:live` and of the dataset
   suite reaches.

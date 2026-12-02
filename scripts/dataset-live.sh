@@ -9,8 +9,8 @@
 # Run it through `mise run dataset:live`; `mise run check` never runs it.
 #
 # Prerequisites, none of which it starts:
-# - the root's compose stack, through `mise run stack:up`, for postgres-mikoshi on 127.0.0.1:5442;
-# - Mikoshi running on the host against that server;
+# - the root's compose stack, through `mise run stack:up`, for postgres on 127.0.0.1:5439;
+# - Mikoshi running on the host against that server's mikoshi database;
 # - MIKOSHI_URL naming that Mikoshi, http://localhost:8080 unless set;
 # - curl and jq on PATH.
 #

@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Tests for the compose stack's configuration: docker compose config resolves the stack without
-# the bunrei profile and without AI_GATEWAY_TOKEN, and under the profile resolves the bunrei
-# service built from capstone-bunrei at a pinned commit, published on loopback, healthy only while
-# its /readyz answers 200, starting once each service it names is healthy, with a work volume of
-# its own, and with AI_GATEWAY_TOKEN passed through from the caller's environment only.
+# the bunrei profile and without AI_GATEWAY_TOKEN, with one PostgreSQL server on loopback, and
+# under the profile resolves the bunrei service built from compose/bunrei, whose Dockerfile pins
+# capstone-bunrei's published image at an exact version, connecting to the database and role the
+# server's init script creates for it, published on loopback, healthy only while its /readyz
+# answers 200, starting once each service it names is healthy, with a work volume of its own, and
+# with AI_GATEWAY_TOKEN passed through from the caller's environment only.
 # shellcheck source=tests/lib.sh
 source "$(dirname "$0")/lib.sh"
 
@@ -11,7 +13,7 @@ run_config() {
   local extra=$1
   shift
   # shellcheck disable=SC2086 # extra is a list of env assignments, split on purpose.
-  run env -u AI_GATEWAY_TOKEN -u BUNREI_PORT $extra docker compose \
+  run env -u AI_GATEWAY_TOKEN -u BUNREI_PORT -u POSTGRES_PORT $extra docker compose \
     --project-directory "$repo" -f "$repo/compose.yml" "$@"
 }
 
@@ -19,6 +21,14 @@ bunrei_service() {
   run_config "${1:-}" --profile bunrei config --format json
   stack=$out
   bunrei=$(jq -c '.services.bunrei' <<<"$stack")
+}
+
+bunrei_dockerfile() {
+  sed -e ':a' -e '/\\$/{N;s/\\\n *//;ba}' "$repo/compose/bunrei/Dockerfile"
+}
+
+bunrei_env() {
+  bunrei_dockerfile | sed -n 's/^ENV  *//p' | tr ' ' '\n' | sed -n "s|^$1=||p"
 }
 
 needs_docker() {
@@ -58,6 +68,31 @@ test_the_stack_resolves_without_a_key() {
   assert_equal stderr "$err" ""
 }
 
+test_postgres_is_one_server_on_loopback() {
+  needs_docker || return 0
+  bunrei_service
+  assert_equal "services built from compose/postgres" \
+    "$(jq -c --arg c "$repo/compose/postgres" '[.services | to_entries[] | select(.value.build.context? == $c) | .key]' <<<"$stack")" \
+    '["postgres"]'
+  assert_equal ports "$(jq -c '[.services.postgres.ports[] | {host_ip, published, target}]' <<<"$stack")" \
+    '[{"host_ip":"127.0.0.1","published":"5439","target":5432}]'
+  bunrei_service POSTGRES_PORT=9439
+  assert_equal "overridden port" "$(jq -r '.services.postgres.ports[0].published' <<<"$stack")" 9439
+}
+
+test_bunrei_connects_to_its_own_database_on_the_shared_server() {
+  local name user password
+  name=$(bunrei_env BUNREI_DATABASE_NAME)
+  user=$(bunrei_env BUNREI_DATABASE_USER)
+  password=$(bunrei_env BUNREI_DATABASE_PASSWORD)
+  assert_equal host "$(bunrei_env BUNREI_DATABASE_HOST)" postgres
+  assert_equal database "$name" bunrei
+  grep -qx "CREATE DATABASE $name OWNER $user;" "$repo/compose/postgres/databases.sql" ||
+    fail "database $name is not created owned by $user"
+  grep -Eqx "CREATE ROLE $user LOGIN( SUPERUSER)? PASSWORD '$password';" "$repo/compose/postgres/databases.sql" ||
+    fail "role $user is not created with the password Bunrei presents"
+}
+
 test_bunrei_is_only_under_its_profile() {
   needs_docker || return 0
   run_config "" config --services
@@ -67,11 +102,14 @@ test_bunrei_is_only_under_its_profile() {
   assert_contains services "$out" bunrei
 }
 
-test_bunrei_builds_from_capstone_bunrei_at_a_pinned_commit() {
+test_bunrei_builds_from_the_published_image_at_an_exact_version() {
   needs_docker || return 0
   bunrei_service
-  [[ $(jq -r '.build.context' <<<"$bunrei") =~ ^https://github\.com/JaimeStill/capstone-bunrei\.git#[0-9a-f]{40}$ ]] ||
-    fail "the build context is not capstone-bunrei's repository at a commit: $(jq -r '.build.context' <<<"$bunrei")"
+  assert_equal "build context" "$(jq -r '.build.context' <<<"$bunrei")" "$repo/compose/bunrei"
+  local from
+  from=$(grep '^FROM ' "$repo/compose/bunrei/Dockerfile")
+  [[ $from =~ ^FROM\ ghcr\.io/jaimestill/capstone-bunrei:[0-9]+\.[0-9]+\.[0-9]+$ ]] ||
+    fail "the Dockerfile does not pin capstone-bunrei's published image at an exact version: $from"
 }
 
 test_bunrei_publishes_its_api_on_loopback() {
@@ -90,9 +128,11 @@ test_bunrei_is_healthy_only_while_readyz_answers_200() {
     return 0
   }
   bunrei_service
-  assert_equal "test head" "$(jq -c '.healthcheck.test[0:3]' <<<"$bunrei")" '["CMD","bash","-c"]'
-  local probe target code want
-  probe=$(jq -r '.healthcheck.test[3]' <<<"$bunrei")
+  assert_equal "compose healthcheck" "$(jq -c '.healthcheck' <<<"$bunrei")" null
+  local healthcheck probe target code want
+  healthcheck=$(bunrei_dockerfile | sed -n 's/^HEALTHCHECK .* CMD  *//p')
+  assert_equal "test head" "$(jq -c '.[0:2]' <<<"$healthcheck")" '["bash","-c"]'
+  probe=$(jq -r '.[2]' <<<"$healthcheck")
   target=/dev/tcp/127.0.0.1/$(jq -r '.ports[0].target' <<<"$bunrei")
   assert_contains "probed address" "$probe" "$target"
   for code in 200 503; do
@@ -112,7 +152,7 @@ test_bunrei_reaches_each_service_it_names_once_it_is_healthy() {
   bunrei_service
   local variable address host port hosts=()
   for variable in BUNREI_DATABASE_HOST BUNREI_STORAGE_ENDPOINT BUNREI_NATS_URL BUNREI_NATS_QUEUE_URL; do
-    address=$(jq -r --arg v "$variable" '.environment[$v]' <<<"$bunrei")
+    address=$(bunrei_env "$variable")
     address=${address#*://}
     host=${address%%:*}
     port=${address#"$host"}
