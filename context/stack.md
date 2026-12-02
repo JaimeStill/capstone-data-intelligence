@@ -35,7 +35,7 @@ data directory, SeaweedFS's store, and Bunrei's work directory. Mikoshi mounts n
 
 [`compose/bunrei.yml`](../compose/bunrei.yml) runs Bunrei under the compose profile `bunrei`, so
 `stack:up` leaves it out. [`compose/bunrei/Dockerfile`](../compose/bunrei/Dockerfile) pins
-capstone-bunrei's published image, `ghcr.io/jaimestill/capstone-bunrei:0.1.0`, in its `FROM`, the
+capstone-bunrei's published image, `ghcr.io/jaimestill/capstone-bunrei:0.1.1`, in its `FROM`, the
 only place that pin lives, and adds Bunrei's settings and a health check, so the build compiles
 nothing. Bunrei reaches `nats`, `postgres`, and `seaweedfs` by service name with the published
 credentials above, connecting to database `bunrei` as role `bunrei`. It starts once each of them

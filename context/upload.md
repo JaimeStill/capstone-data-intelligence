@@ -22,7 +22,9 @@ carries:
 - Upload-Length
   ([§4.3.1](https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-resumable-upload-16#section-4.3.1)),
   when the length is known.
-- Content-Type, the file's media type.
+- Content-Type, the file's media type, which is optional. Without it, the handler records
+  `application/octet-stream`, as go-web-sdk v0.21.0 takes it from
+  [RFC 9110 §8.3](https://www.rfc-editor.org/rfc/rfc9110#section-8.3).
 - Repr-Digest, the file's SHA-256 (see "Digests").
 - Content-Disposition, the file's name
   ([RFC 6266](https://www.rfc-editor.org/rfc/rfc6266)).
