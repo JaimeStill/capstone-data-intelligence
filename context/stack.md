@@ -2,8 +2,8 @@
 
 The compose stack is the development infrastructure Bunrei and Mikoshi run against: NATS with
 JetStream, one PostgreSQL server with pgvector holding a database for each service, and a
-SeaweedFS S3 gateway. It gives each service a server to reach and nothing more; each service
-creates what it keeps there.
+SeaweedFS S3 gateway. It gives each service a server to reach, and on PostgreSQL a role and an
+empty database, and nothing more; each service creates what it keeps there.
 [`compose.yml`](../compose.yml) includes one `compose/<service>.yml` per service, and each
 service's `compose/<service>/Dockerfile` holds its pins and settings.
 
@@ -33,13 +33,13 @@ data directory, SeaweedFS's store, and Bunrei's work directory.
 ## Bunrei
 
 [`compose/bunrei.yml`](../compose/bunrei.yml) runs Bunrei under the compose profile `bunrei`, so
-`stack:up` leaves it out. [`compose/bunrei/Dockerfile`](../compose/bunrei/Dockerfile) builds it
-from capstone-bunrei's published image, `ghcr.io/jaimestill/capstone-bunrei:0.1.0`, the one
-place that pin lives, adding only its settings and its health check, so the build compiles
-nothing. It reaches `nats`, `postgres`, and `seaweedfs` by service name with the published
-credentials above, connecting to database `bunrei` as role `bunrei`, starts once each is healthy,
-and keeps `/var/lib/bunrei/work` on its own volume. It reports healthy while `/readyz` answers
-200, probed with the image's bash, since the image has no curl.
+`stack:up` leaves it out. [`compose/bunrei/Dockerfile`](../compose/bunrei/Dockerfile) pins
+capstone-bunrei's published image, `ghcr.io/jaimestill/capstone-bunrei:0.1.0`, in its `FROM`, the
+only place that pin lives, and adds Bunrei's settings and a health check, so the build compiles
+nothing. Bunrei reaches `nats`, `postgres`, and `seaweedfs` by service name with the published
+credentials above, connecting to database `bunrei` as role `bunrei`. It starts once each of them
+is healthy, and keeps `/var/lib/bunrei/work` on its own volume. It reports healthy while `/readyz`
+answers 200, which the health check probes with the image's bash, since the image has no curl.
 
 Bunrei receives `AI_GATEWAY_TOKEN` only from the environment that starts it, and only
 `stack:bunrei` is granted it. The root's [`fnox.toml`](../fnox.toml) holds the root's key, which
@@ -64,13 +64,14 @@ key of their own the same way and supplies it as `architecture/principles/develo
   deletes the record; [`ingest-live.sh`](../scripts/ingest-live.sh) says how.
 
 `mise run currency` reports every root pin that trails its latest release: the stack's Dockerfile
-`FROM` tags, Bunrei's among them against its tags on GitHub's container registry, pgvector's
-source version, and the root's mise tools. `mise run upgrade` moves those
-pins to their latest release.
+`FROM` tags, pgvector's source version, and the root's mise tools. It compares Bunrei's `FROM`
+tag with the image's tags on GitHub's container registry. `mise run upgrade` moves those pins to
+their latest release.
 
 ## What the stack creates and exposes
 
-The stack creates nothing a service keeps, and exposes only the ports in the table above.
+The stack creates only each service's PostgreSQL role and empty database, and exposes only the
+ports in the table above.
 
 - The stack creates no JetStream stream, S3 bucket, database schema, or extension: each service
   creates its own. The S3 gateway's bucket auto-creation is off, so a write never creates a
@@ -99,7 +100,7 @@ their service's key with ai-hosting's `hosting key issue`, into that repository'
 ## Where the services run
 
 Bunrei runs in the stack under `stack:bunrei`. Mikoshi runs on the host against these loopback
-ports until `.showcase` `services` brings it into the stack.
+ports until `.showcase` `mikoshi-service` brings it into the stack.
 
 Mikoshi runs from its checkout under `MIKOSHI_ENV=local`, which its `mise.toml` sets, with these
 overrides of its local overlay:
