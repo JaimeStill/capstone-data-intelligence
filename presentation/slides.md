@@ -37,6 +37,11 @@ Standardize, interoperate, and found an agentic software factory
 
 Jaime Still
 
+<!--
+speaker_note: |
+  Four parts, then live demonstrations, then questions.
+-->
+
 <!-- end_slide -->
 
 <!-- jump_to_middle -->
@@ -50,6 +55,11 @@ Jaime Still
 <!-- font_size: 1 -->
 
 Part 1
+
+<!--
+speaker_note: |
+  First, what this talk is, and the argument it makes.
+-->
 
 <!-- end_slide -->
 
@@ -68,9 +78,15 @@ A tech demo, not a product
 
 <!--
 speaker_note: |
-  Frame it before anything else: what follows is a working illustration, not a roadmap item.
-  Work on the capstone started on Friday 27 November (history.md, section 4).
-  Auth is out of scope by design (context/presentation.md, "The rules").
+  Before anything else, a framing. What you'll see today is a tech demo: a working illustration of
+  an argument, not a product and not a roadmap item. The capstone is two services, a web client,
+  and a model gateway, built so that the argument can be seen running from end to end. Mikoshi's
+  client is the window we look through; what matters is how the layers underneath it were
+  standardized and put together. And the scope was chosen for that point. Auth is left out on
+  purpose, because the subject here is how signals flow through the layers, and Athena's auth
+  strategy stands as it is. The capability is useful, but it's here as evidence. So as we go, I'll
+  keep pointing below the surface, at the layers, because that's where the argument lives.
+  Sources: auth out of scope by design (context/presentation.md, "The rules").
 -->
 
 <!-- end_slide -->
@@ -92,8 +108,16 @@ The argument
 
 <!--
 speaker_note: |
-  The three steps are the whole talk. Part 2 shows the capabilities, Part 3 the factory they
-  found, and Part 4 how an existing system adopts the approach layer by layer.
+  Here is the whole argument, in three steps. First, standardize at the level with the greatest
+  impact, where one decision pays off for everything built on top of it. Second, build
+  capabilities that interoperate against those standards, so that each one composes with the next
+  instead of standing alone. Third, that combination is the foundation of an agentic software
+  factory: clear standards, broken into well-layered boundaries, are what make agents useful. Part
+  2 shows the capabilities, Part 3 the factory they founded, and Part 4 how an existing system,
+  like Athena, can take the approach up one layer at a time. The picture reads left to right: a
+  standard enables capabilities built against it, and those capabilities found the factory. Under
+  each step is what the capstone shows of it.
+  Sources: the orientation brief's line on layered boundaries (history.md, section 6).
 -->
 
 <!-- end_slide -->
@@ -113,8 +137,16 @@ The illustration: getting the data out of the files
 
 <!--
 speaker_note: |
-  Source: the progress page's opening (capstone.data-intelligence engineering reference, 2 December).
-  Keep it short; the system slide that follows carries the detail.
+  The illustration is a familiar problem. An organization's knowledge sits in files on a share:
+  documents, scans, mail, images, audio, and video, and most of it can't be searched in any useful
+  way. Two services turn those files into a searchable store, and a chat agent reasons over that
+  store, within bounds that a person sets. That's the capability. Next comes the tour: the
+  system's layers one at a time, from the whole picture down to the shared libraries underneath
+  it. It's a problem every organization with a file share has, and it touches every layer:
+  storage, processing, models, search, and a person asking questions. That makes it a good test of
+  the approach. The demo dataset is a small set of files chosen to show each kind, from scanned
+  pages to audio recordings and office documents.
+  Sources: the progress page's opening, 2 December.
 -->
 
 <!-- end_slide -->
@@ -130,6 +162,11 @@ speaker_note: |
 <!-- font_size: 1 -->
 
 Part 2
+
+<!--
+speaker_note: |
+  A tour of the capstone's layers, one claim and one picture at a time.
+-->
 
 <!-- end_slide -->
 
@@ -148,10 +185,15 @@ Calls go over HTTP, results come back as events, and every model call goes throu
 
 <!--
 speaker_note: |
-  Mikoshi is the system of record; Bunrei turns a file into text, chunks, and vectors.
-  Bunrei never knows who called it, so another consumer can use it the same way.
-  Mikoshi follows each job's events instead of polling.
-  Both run in one local compose stack from their published images (progress page, 2 December).
+  This is the whole system in one picture. Mikoshi is the system of record: it holds the files,
+  the contexts people organize them into, and the chat. Bunrei does one job. It turns a file into
+  text, chunks, and vectors, and it never knows who called it, so any other consumer could use it
+  in exactly the same way. Mikoshi asks for work over HTTP, then follows each job's events as they
+  happen, instead of asking again and again. Every model call from either service goes through one
+  gateway, Torii. Both services run today in one local stack, from their published images. Follow
+  the arrows: the web client talks only to Mikoshi, Mikoshi submits a file to Bunrei, Bunrei's job
+  events come back on a durable event stream, and each service keeps its own database.
+  Sources: the progress page, 2 December.
 -->
 
 <!-- end_slide -->
@@ -171,10 +213,16 @@ Web-native: the browser's own standards, four in-house packages, and Lit. No fra
 
 <!--
 speaker_note: |
-  Mikoshi's web/package.json declares five runtime dependencies: web-app-sdk, web-components,
-  web-foundation, and web-icons, each pinned to a git tag, plus lit 3.3.3.
-  Six of the client's seven routes are built; the signal-flow view is still a placeholder (progress page, 2 December).
-  The selected context lives in the URL, so a link or a reload opens the same view.
+  The client is web-native. It's built on the browser's own standards, four of our own packages,
+  and one small third-party library, Lit. There's no framework ecosystem to keep up with, and no
+  virtual DOM. Those four packages are versioned and released like any other library, so the next
+  application starts from the same foundation. Six of the client's seven views are built; the
+  signal-flow view is still a placeholder. And because the selected context lives in the address
+  bar, a link or a reload opens exactly the same view. Read the figure from the bottom up: the
+  browser's standards, then Lit, then the four packages, from the visual foundation and the icons,
+  through the components, to the application runtime, with Mikoshi's client on top. Each package
+  is pinned to a released version.
+  Sources: Mikoshi's web/package.json; the progress page, 2 December.
 -->
 
 <!-- end_slide -->
@@ -196,16 +244,20 @@ One keyed endpoint: the key sets the priority, and the cloud takes overflow when
 
 <!-- alignment: center -->
 
-Under full bulk load, an interactive request's first token came in 0.5–2.5 s while bulk waited 16.6–21.9 s.
+Under full bulk load, an interactive request began answering in 0.5–2.5 s while bulk waited 16.6–21.9 s.
 
 <!--
 speaker_note: |
-  Timings: ai-hosting docs/gateway.md, "Priority" (agent row, two measured requests per class).
-  Priority applies on the agent and vision rows; embedding has no cloud fallback.
-  A second host per alias is a gateway feature waiting on hardware: today each alias has one host,
-  and Torii hasn't exercised it. Don't say it runs.
-  In the local stack both services present the root's one bulk key; Mikoshi's interactive key
-  arrives with the mikoshi-service task.
+  Torii is one routing point for every model call. Each consumer holds its own key, and the key's
+  class, interactive or bulk, sets its priority. Our own hardware answers first, and the cloud
+  takes the overflow only when a local host can't. The numbers at the bottom were measured: with
+  bulk work saturating the hosts, an interactive request still began answering within two and a
+  half seconds. The gateway can also spread one model's load across a second host. That waits on
+  hardware, and we haven't exercised it yet. On the left are the two kinds of key: a person
+  waiting on an answer, and bulk ingest with thousands of parts. In the middle is the one
+  endpoint. On the right, our local hosts come first, and the cloud takes overflow for the agent,
+  vision, and audio models.
+  Sources: ai-hosting docs/gateway.md, "Priority" (the agent row, two measured requests per class).
 -->
 
 <!-- end_slide -->
@@ -225,12 +277,15 @@ A loop with tools, approvals, sessions, and sub-agents: a feature on its way to 
 
 <!--
 speaker_note: |
-  The tools see only the session's context. Search is hybrid: one ranking on words, one on
-  meaning, merged, and scoped to the context before either runs.
-  Crossing into another context takes a recorded approval, and a sub-agent's answer is saved
-  in the target context with its origin.
-  The loop lives in Mikoshi's sdk/agent, its imports held to go-ai and the standard library, so it
-  can move out. It is graduating; it is not a library yet.
+  The chat agent is a loop. The model can ask for tools, like search, read, or a sub-agent, and
+  every tool call passes a rule of allow, ask, or deny; an ask waits for a person to approve it.
+  The tools see only the context the session is in. Reaching into another context takes a recorded
+  approval, and a sub-agent's answer is saved there along with where it came from. The search
+  behind it is hybrid: one ranking on words, one on meaning, merged. The loop is written to move
+  out of Mikoshi into a library. It's graduating; it isn't a library yet. Follow the loop in the
+  figure: a person asks, the model answers or asks for a tool, the rule decides, and the results
+  feed the next model call. Every turn is saved, so a session can pick up where it left off.
+  Sources: resources.md, "Agent artifacts".
 -->
 
 <!-- end_slide -->
@@ -240,7 +295,7 @@ Ingest survives a killed replica
 
 <!-- font_size: 2 -->
 
-Kill a Bunrei replica mid-job, and the job finishes anyway: redelivery, the cache, the checkpoint, and the manifest check.
+Kill a Bunrei replica mid-job, and the job finishes anyway: another replica takes it over, reuses the work already done, and the result is checked before it counts.
 
 <!-- font_size: 1 -->
 
@@ -250,15 +305,20 @@ Kill a Bunrei replica mid-job, and the job finishes anyway: redelivery, the cach
 
 <!-- alignment: center -->
 
-The path is built into both services. Killing a replica on stage is scripted for the acceptance run.
+The recovery path is built into both services. Showing it live waits on a second replica, which the acceptance task adds.
 
 <!--
 speaker_note: |
-  Bunrei docs/configuration.md: up to 5 deliveries per job, a 30 s ack wait, and a checkpoint every 100 messages.
-  Bunrei docs/events.md: the completed event's manifest tallies every attempt's batches.
-  Mikoshi de-duplicates batches and counts the content ingested only when its tally matches.
-  Not yet shown end to end: a second replica needs a compose change that the acceptance task owns
-  (resources.md, "What the capstone can show").
+  Ingest is built to survive failure. If a Bunrei replica is killed in the middle of a job, the
+  job isn't lost: the queue hands it to another replica. That replica reuses the model results
+  that were already finished, picks up from the job's last checkpoint, and completes. Mikoshi
+  counts the content as ingested only when the final tally of the work matches what it received.
+  The path is built into both services. Showing it live needs a second replica in the stack, and
+  that comes with the acceptance run, which is still ahead. The numbered steps in the figure
+  follow that order: handed over, replayed from the cache with no new model call, resumed at the
+  checkpoint, and checked against the final tally. A job is delivered at most five times before
+  it's set aside, so a failure that keeps repeating doesn't loop forever.
+  Sources: Bunrei docs/configuration.md and docs/events.md; resources.md, "What the capstone can show".
 -->
 
 <!-- end_slide -->
@@ -278,10 +338,16 @@ Two thin services over a shared stack: when a service needed something, it went 
 
 <!--
 speaker_note: |
-  64 library release tags were cut from 27 November to 2 December, against 297 before the capstone
-  began (history.md, section 4). Most went to go-messaging, docinfer, and docproc.
-  go-database, go-storage, and sqlate carried the capstone with no release.
-  The agent loop is drawn dotted: it graduates into go-ai later.
+  Underneath, the two services are thin. When a service needed something it didn't have, that
+  capability went into a shared library instead of staying in the service. You can see it in the
+  releases: 64 library releases in the capstone's six days, on top of 297 before it began. Most
+  went to messaging, document processing, and the model libraries. Others, like the database and
+  storage libraries, carried the capstone with no change at all. The agent loop is drawn dotted
+  because it graduates into the model library later. In the figure, each service's own code is the
+  top row, and it's small: Mikoshi's contexts, items, search, and chat; Bunrei's jobs and uploads.
+  Everything below is shared: the client stack, the processing and model libraries, and the
+  platform libraries.
+  Sources: history.md, section 4 (release tags from 27 November to 2 December).
 -->
 
 <!-- end_slide -->
@@ -297,6 +363,11 @@ speaker_note: |
 <!-- font_size: 1 -->
 
 Part 3
+
+<!--
+speaker_note: |
+  How the groundwork came together, and how agents built on it.
+-->
 
 <!-- end_slide -->
 
@@ -315,11 +386,16 @@ The groundwork came first
 
 <!--
 speaker_note: |
-  Dates: history.md, section 1. 30 June to 27 November is the 150 days (section 6).
-  The workflow is marathon: 46 releases, v0.1.0 to v0.26.0, in five months.
-  Earlier R&D predates the 150 days and informed the design (section 7): don't claim it all
-  started on 30 June.
-  Several key libraries were only about two weeks old when the capstone began.
+  None of this started with the capstone. For 150 days before it, from the end of June, the
+  groundwork came together: first the workflow, then the first libraries and principles, then a
+  long research wave of spikes, and finally a wave of graduations into libraries. The workflow
+  alone went through 46 releases in five months. Some of the most important libraries were only
+  about two weeks old when the capstone began, and earlier research shaped all of it. The capstone
+  is what that groundwork made possible. Read the timeline left to right: the workflow from the
+  end of June, the first libraries and principles in August, the first spike to become a library
+  in September, the software-factory redesign in October, the research wave, and the graduation
+  wave just before the capstone.
+  Sources: history.md, sections 1, 6, and 7 (30 June to 27 November).
 -->
 
 <!-- end_slide -->
@@ -339,10 +415,15 @@ Each spike answers one question. A proven answer sinks to the lowest level at wh
 
 <!--
 speaker_note: |
-  The rule is quoted from the architecture's own overview (history.md, section 2).
-  37 spikes in all, 31 of them in the research wave (section 1).
-  An answer can be corrected later: the engine spike said llama.cpp, and vLLM superseded it.
-  The AI pipeline's evented, browser-followed parts moved into the capstone still unproven.
+  A spike is a small experiment that answers one question. When the answer is proven, it sinks to
+  the lowest level at which it's generic: a library, a gateway, or a standard. 37 spikes ran, 31
+  of them in one research wave. An answer can be corrected later, too: the engine spike picked one
+  model engine, and a better one replaced it on every workstation. The parts that weren't proven
+  yet, like a pipeline that a browser follows live, moved into the capstone to be proven there. On
+  the left are some of the spikes and the question each one asked; on the right, what each answer
+  became. The messaging spike became the events library, the model-hosting spikes became Torii,
+  and the web spikes became a standard and its packages.
+  Sources: history.md, sections 1 and 2; the rule is quoted from the architecture's overview.
 -->
 
 <!-- end_slide -->
@@ -362,14 +443,16 @@ Each time the workflow failed, the fix went into how it runs: fewer stops, revie
 
 <!--
 speaker_note: |
-  Source: history.md, section 3.
-  The architect engages twice per task since the software-factory redesign; before it, about
-  seven stops per task.
-  Standards and spec review run in separate contexts, so work that follows every convention
-  but builds the wrong thing can't pass on its conventions.
-  Prose rules are where agents write justifications, so rules became checks whose failure
-  names the fix.
-  A retro ranks a design change that makes the mistake impossible ahead of a check that catches it.
+  The workflow learned from its own failures. Early on, the architect stopped about seven times
+  per task; now the architect engages twice, approving the brief and accepting the result. The
+  work is reviewed twice, by reviewers kept apart, so work that follows every convention but
+  builds the wrong thing can't pass on its conventions. Rules written as prose were where agents
+  wrote their justifications, so those rules became checks whose failure names the fix. And when
+  something goes wrong, a retro looks first for a design change that makes the mistake impossible.
+  The figure follows one task through the workflow, and each stage carries the lesson it applies:
+  the approved brief, an implementer working one slice at a time on the standards quoted to it,
+  two separate reviews, an editor keeping the notes true, and the acceptance.
+  Sources: history.md, section 3.
 -->
 
 <!-- end_slide -->
@@ -389,11 +472,17 @@ An agent works inside one layer. Standards and releases flow down; findings and 
 
 <!--
 speaker_note: |
-  Source: history.md, section 5. Services take published library versions only, never a local copy.
-  Findings queue as pending edits for a library's next release; Mikoshi's record holds items
-  for six repositories.
-  Two of Bunrei's decisions became architecture principles at sync (section 3, item 15).
-  Three contract notes on the first morning let both services be built side by side.
+  This is why the layers matter for agents. Each layer is its own repositories, standards, and
+  records, so an agent's context is one layer at a time: one repository, its standards, one slice
+  of work, and the released versions of what sits below it. Standards and releases flow down.
+  Findings flow back up: they queue as edits for a library's next release, and good decisions get
+  promoted into principles. On the capstone's first morning, three short contract notes were
+  enough to let both services be built side by side. In the figure, the architecture sits at the
+  top, then the libraries, the services, and the integration root, and the dashed box is one
+  agent's context. That's what keeps each agent's task small enough to get right. When an agent
+  finds something wrong in a layer below, it doesn't patch it locally; it records the finding for
+  that layer, and the fix ships as a release.
+  Sources: history.md, sections 3 (item 15) and 5.
 -->
 
 <!-- end_slide -->
@@ -408,20 +497,23 @@ The capstone repositories: under a week
 <!-- list_item_newlines: 2 -->
 
 * **Built on the groundwork.** Three repositories, created in the same minute on 27 November.
-* **Day one.** Six shared contracts, the compose stack, and the demo dataset, by mid-afternoon.
+* **Day one.** Six shared contracts, the local stack, and the demo dataset, by mid-afternoon.
 * **Gaps went down a layer.** When a service needed something, a library gained it: 64 library releases in six days.
 * **Running, not finished.** Both services run from published images with live ingest; the acceptance run is still ahead.
 
 <!--
 speaker_note: |
-  "Under a week" is the capstone repositories, on the 150 days before them. Never the whole system.
-  Created 27 November, 07:27. Foundation goal: all six tasks between 07:27 and 15:12 (history.md, section 4).
-  Mikoshi's first service PR merged 1 h 47 min after the repository was generated; Bunrei was
-  complete in about two and a half days.
-  As of 2 December: over 800 commits and 84 merged PRs across the three repositories.
-  64 library release tags from 27 November on, against 297 before.
-  Remaining: Mikoshi 27 of 38 tasks, the showcase 7 of 10; the 299-file acceptance run and the
-  recovery scenario aren't shown end to end yet (section 7).
+  Here is what the groundwork bought. The three capstone repositories were created on the morning
+  of 27 November, and by mid-afternoon the shared contracts, the local stack, and the demo dataset
+  were in place. Mikoshi's first feature merged less than two hours after its repository existed,
+  and Bunrei was complete in about two and a half days. To be precise about the claim: under a
+  week means the capstone repositories, standing on the 150 days before them. And it's running,
+  not finished: Mikoshi has 11 of its 38 tasks to go, and the acceptance run is ahead. Over those
+  six days the three repositories took more than 800 commits and 84 merged pull requests, and the
+  gaps they found went into the libraries, 64 releases of them. Bunrei and Mikoshi were both
+  generated from the same service template, so each started with the libraries already wired in.
+  Sources: history.md, sections 4 and 7 (created 07:27; the foundation goal done by 15:12; first
+  service PR 1 h 47 min after the repository; Mikoshi 27 of 38 tasks on 2 December).
 -->
 
 <!-- end_slide -->
@@ -441,11 +533,15 @@ The demo load found three defects. One task fixed each in the library it belonge
 
 <!--
 speaker_note: |
-  The ingest-fixes task, 2 December (history.md, section 5; tag dates in each repository).
-  The three defects: a silent audio window came back as the transcription instruction; the root
-  kept its own media-type table; an upload the browser gave no type was refused.
-  Each fix went into the library that owned it, not into Bunrei or the root.
-  Brief approved 08:03; merged 10:03 after a live load of the demo dataset.
+  One example shows the layers and the agents working together. Loading the demo dataset found
+  three defects: a silent stretch of audio came back as the transcription instruction, a file-type
+  table was kept twice, and an upload with no type was refused. One task fixed each defect in the
+  library that owned it, not in the service where it showed up. It released them in order, the
+  libraries first, then Bunrei's image, then the root pinning them all, and proved it with a live
+  load. The brief was approved just after eight in the morning, and the task merged at ten. The
+  figure is that morning's timeline: three libraries tagged within four minutes of each other,
+  then the model-stage library on top of the model client, then Bunrei's image, then the root.
+  Sources: history.md, section 5 (2 December: approved 08:03, merged 10:03).
 -->
 
 <!-- end_slide -->
@@ -461,6 +557,11 @@ speaker_note: |
 <!-- font_size: 1 -->
 
 Part 4
+
+<!--
+speaker_note: |
+  What this means for Athena, and for the capabilities that come next.
+-->
 
 <!-- end_slide -->
 
@@ -479,11 +580,16 @@ In a monolith, ingest, search, and chat share one codebase and one release. Elem
 
 <!--
 speaker_note: |
-  Athena appears here as a shape, not as code (Athena dossier (local)).
-  Athena is already moving this way: it has a versioned public API, and its ingest runs as its own
-  process. This part is about making it stronger, not about replacing it.
-  There is no measured comparison against a monolith; the case rests on the architecture and the
-  Athena mapping (history.md, section 7).
+  Now to what this means for Athena. In a monolith, ingest, search, and chat share one codebase
+  and one release, so they change and ship together. In the elemental shape, each concern sits at
+  its own layer: services with their own data, libraries released by tag, and one gateway for
+  every model. Athena is already moving this way, with a versioned public API and an ingest that
+  runs as its own process, so this is about making it stronger, not replacing it. To be clear,
+  there's no measured comparison here; the case rests on the architecture. On the left is the
+  monolith: a server and an ingest process sharing internal packages built for this one
+  application, with model settings carried in each process. On the right are the same concerns,
+  each at its own layer.
+  Sources: the Athena dossier (patterns only); history.md, section 7.
 -->
 
 <!-- end_slide -->
@@ -503,12 +609,16 @@ Six steps, each shipping and reversible on its own. Auth stays Athena's, and so 
 
 <!--
 speaker_note: |
-  The order is from the Athena dossier (local): the cheapest, most reversible step first, the web
-  client last.
-  Steps 2 and 3 follow context/athena.md, written as suggestions to Athena: it may not adopt them,
-  and a design review with the Athena team is planned.
-  Auth was left out of the capstone on purpose (context/presentation.md, "The rules"). Any agent
-  search tool has to carry Athena's permission-aware retrieval with it.
+  The path is six steps, and each one ships, and can be reversed, on its own. It starts with the
+  cheapest step, pointing Athena's model calls at Torii, and ends with the largest, the web
+  client. In between come a new embedding space built beside the current one, ingest through
+  Bunrei, one model client, and agentic chat as a new surface. Auth stays Athena's, along with its
+  strategy, its document product, and its data, and any agent search tool has to carry Athena's
+  access rules with it. These are proposals, and a design review with the Athena team is planned.
+  The figure numbers the steps in order, top row first, and the dashed box is what stays Athena's.
+  The order matters: the cheapest, most reversible step goes first, so every step after it rests
+  on something already proven.
+  Sources: the Athena dossier; context/athena.md.
 -->
 
 <!-- end_slide -->
@@ -534,12 +644,17 @@ Athena's model client already speaks the protocol Torii serves: step one needs k
 
 <!--
 speaker_note: |
-  Athena today keeps its model routing inside each process (Athena dossier (local)).
-  Torii's priority is measured: an interactive first token in 0.5–2.5 s under full bulk load, against
-  16.6–21.9 s for bulk (ai-hosting docs/gateway.md, "Priority").
-  Where Athena leads today: it routes OCR and rerank, which Torii has no alias for, edits its routing
-  at runtime, and fails over across several cloud vendors. Those stay until Torii covers them.
-  A second host per alias waits on hardware; don't say it runs.
+  Step one is the simplest. Athena's chat and its ingest each get their own key, chat as
+  interactive and ingest as bulk. Chat is then served first even while a large ingest runs, the
+  same priority we saw measured on Torii, and deciding which model runs on which GPU stops being
+  the application's job. Athena's model client already speaks the protocol Torii serves, so this
+  step needs keys and an address, not code. Where Athena leads today, with model types Torii
+  doesn't route yet, routing changed at runtime, and several cloud vendors, it keeps its own until
+  Torii catches up. In the figure, Athena's chat and ingest join the capstone's services as
+  consumers of the one endpoint, beside the next capability, each with its own key. Nothing about
+  Athena's own features changes in this step, which is why it's the most reversible one on the
+  path.
+  Sources: the Athena dossier; ai-hosting docs/gateway.md, "Priority".
 -->
 
 <!-- end_slide -->
@@ -561,17 +676,20 @@ Bunrei never knows its caller. Athena would be its second consumer, beside Mikos
 
 <!-- alignment: center -->
 
-A new embedding model moves blue/green: the new space fills beside the one in use, and takes over when it is ready.
+A new embedding model is built beside the one in use, and takes over when it is ready.
 
 <!--
 speaker_note: |
-  Source: context/athena.md, which maps Bunrei's fields onto Athena's chunks and moves its embedding
-  model to multilingual-e5-large, as suggestions.
-  Two trade-offs are recorded there: dropping the document-name header from embedded text costs
-  some retrieval accuracy, expected back through a metadata source; and dropping the OCR tier loses
-  its confidence gate.
-  "Everything that crosses Bunrei's boundary lives in client" became an architecture principle
-  (history.md, section 3, item 15).
+  Bunrei never knows who's calling it. Mikoshi is its first consumer; Athena would be the second,
+  and would keep its own data, its access rules, and its search. A change of embedding model is
+  built beside the one in use and takes over only when it's ready, so search never goes dark. The
+  mapping records its trade-offs honestly: a little retrieval accuracy to win back, and one OCR
+  safeguard given up. And the rule that keeps Bunrei's boundary clean, everything a caller needs
+  in one client package, became an architecture-wide principle. In the figure, each consumer
+  submits files and follows the job events, and Bunrei takes each file apart, runs the model
+  stages, and sends back chunks and vectors, never knowing who asked. Each consumer still decides
+  who sees what.
+  Sources: context/athena.md, as suggestions to Athena; history.md, section 3 (item 15).
 -->
 
 <!-- end_slide -->
@@ -591,13 +709,17 @@ The agent loop sits outside any one application: tools, approvals, sessions, and
 
 <!--
 speaker_note: |
-  Athena's chat today answers through a fixed retrieval chain (Athena dossier (local)). On the loop,
-  its retrieval becomes the search tool and its document generators become tools; today's chat
-  stays until the new surface reaches parity.
-  The loop lives in Mikoshi's sdk/agent, its imports held to go-ai and the standard library. It is
-  graduating; it is not a library yet (history.md, section 5).
-  spike-harness-driver found Go can drive Pi, Claude Code, or OpenCode; experiment.harness is
-  planned and takes Mikoshi's loop as its design input (resources.md, "Agent artifacts").
+  Today Athena's chat answers through a fixed retrieval path. On the agent loop, that retrieval
+  becomes the search tool, and its document generators become tools the model can call, under the
+  same allow, ask, and deny rules. Today's chat stays until the new surface reaches parity. The
+  loop is still graduating out of Mikoshi; it isn't a library yet. Alongside it, a spike has
+  already shown that Go can drive an external agent harness, and the experiment that takes
+  Mikoshi's loop as its design input is planned. This is where an agent harness starts. In the
+  figure, Mikoshi's chat, a proposed Athena chat, and the next capability each bring their own
+  tools to the one loop, and the loop calls models through one client and Torii. That separation,
+  the loop in one place and each capability's tools in its own, is what lets agentic chat reach
+  more than one application.
+  Sources: the Athena dossier; history.md, section 5; resources.md, "Agent artifacts".
 -->
 
 <!-- end_slide -->
@@ -617,11 +739,17 @@ Each concern is a library, released by tag. Athena takes them up as it touches e
 
 <!--
 speaker_note: |
-  Bunrei and Mikoshi were both generated from go-web-sdk-template (history.md, section 4).
-  Bunrei requires 19 workspace modules and one third-party module directly.
-  Limits: the libraries are v0.x, Web Elemental is a draft, and hybrid search is still a pattern in
-  Mikoshi, not a library (Athena dossier (local); history.md, section 7).
-  For any existing application, the web client is the largest step, and it goes last.
+  Each concern a service needs is a library, released by tag. Athena can take them up one package
+  at a time, as it next touches each one. A new capability, generated from the service template,
+  starts with all of them, pinned: upload, events, storage, migrations, and the model client. Both
+  capstone services began exactly that way. The limits are real: the libraries are still before
+  their 1.0, the web standard is a draft, and hybrid search is still a pattern inside Mikoshi, not
+  a library. For any existing application, the web client is the largest step, and it goes last.
+  The grid in the figure is the set: composition, HTTP and upload, events, SQL, storage, the model
+  client, document extraction, the model stages, telemetry, and the web client packages. That's
+  the bet behind standardizing at the right level: the next capability should start further ahead
+  than the last one did.
+  Sources: history.md, sections 4 and 7; the Athena dossier.
 -->
 
 <!-- end_slide -->
@@ -637,6 +765,62 @@ speaker_note: |
 <!-- font_size: 1 -->
 
 Part 5
+
+<!-- end_slide -->
+
+The argument, shown
+===
+
+<!-- new_lines: 1 -->
+
+<!-- font_size: 2 -->
+
+<!-- list_item_newlines: 2 -->
+
+* **Standardize where it has the greatest impact.** Shared contracts, shared libraries, and one gateway for every model.
+* **Build capabilities that interoperate.** Two services and a web client, built against those standards, with room for the next consumer.
+* **That is the foundation of an agentic software factory.** With agents working inside each layer's edges, the capstone repositories took under a week, on 150 days of groundwork.
+
+<!--
+speaker_note: |
+  To bring it back to the argument. We standardized at the levels with the greatest impact: shared
+  contracts, shared libraries, and one gateway for every model call. We built capabilities that
+  interoperate against them, two services and a web client, and the ingest service is built so a
+  second consumer can use it as it is. And that is what makes an agentic software factory work:
+  one architect, with agents working inside each layer's edges, built the capstone repositories in
+  under a week, on the groundwork before them. Everything in the demonstrations sits on those layers. Standards first,
+  then capabilities, then the factory: each step is what makes the next one possible. The same
+  layers are open to Athena, and to whatever capability comes next.
+  Sources: history.md, sections 4 and 6.
+-->
+
+<!-- end_slide -->
+
+What comes next
+===
+
+<!-- new_lines: 1 -->
+
+<!-- font_size: 2 -->
+
+<!-- list_item_newlines: 2 -->
+
+* **The acceptance run.** The full docs-corpus v0.2.0 load, measured against its baseline.
+* **The agent loop graduates.** From Mikoshi toward a library any capability can use.
+* **Torii across hosts.** Spreading one model's load over two hosts waits on a second workstation.
+* **Athena's path is a proposal.** A design review with the Athena team comes first.
+
+<!--
+speaker_note: |
+  What comes next stays close to the evidence. The acceptance run over the full test corpus is
+  still ahead, and Mikoshi has eleven tasks left. The agent loop is graduating toward a library,
+  and the harness experiment is planned to build on it. Spreading one model's load across hosts is
+  a gateway feature that waits on hardware. And the adoption path for Athena is a proposal: the
+  next step is a design review with the Athena team. None of these is finished, and none is
+  claimed as finished; each has a clear next step. If any of these is what you want to dig into,
+  that's a good place to start. With that, I'll take your questions.
+  Sources: context/README.md; history.md, section 7; resources.md, "Model routing (Torii)".
+-->
 
 <!-- end_slide -->
 

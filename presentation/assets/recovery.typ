@@ -1,6 +1,6 @@
 // recovery: a Bunrei replica killed mid-job. The work queue redelivers the job to another replica,
 // which replays finished model results from the cache, resumes from the job's last checkpoint, and
-// completes with a manifest that Mikoshi checks before it calls the content ingested.
+// completes with a final tally that Mikoshi checks before it calls the content ingested.
 #import "design/sv2.typ": *
 #set page(width: auto, height: auto, margin: tokens.pad-inside-container, fill: palette.surface)
 #set text(font: tokens.font, fill: palette.ink)
@@ -14,7 +14,7 @@
 
   sys((0, 0), role.cloud, "\u{F0E7}", "Work queue",
     fn: "Mikoshi submits each file once",
-    body: [up to 5 deliveries, \ then a dead letter], ref: <q>, w: W, size: S),
+    body: [up to 5 deliveries, \ then set aside], ref: <q>, w: W, size: S),
   sys((1, 0), role.risk, "\u{F00D}", "Replica A · killed",
     fn: "mid-job",
     body: [its delivery lapses \ with the job unfinished], ref: <a>, w: W, size: S),
@@ -26,16 +26,16 @@
     body: [starts a new attempt \ and finishes the job], ref: <b>, w: W, size: S),
 
   sys((2, 1), role.cloud, "\u{F0CB}", "The job's events",
-    fn: "one subject per job",
+    fn: "one stream per job",
     body: [• parts, batches, checkpoints \
-      • ends with a manifest: \
-      #h(1em) counts and a digest \
-      • guarded appends: two \
-      #h(1em) replicas can't race], ref: <subj>, w: W, size: S),
+      • ends with a final tally: \
+      #h(1em) every attempt counted \
+      • one writer at a time: \
+      #h(1em) two replicas can't race], ref: <subj>, w: W, size: S),
 
   sys((2, 2.3), role.std, "\u{F00C}", "Mikoshi checks",
     fn: "before it calls it ingested",
-    body: [commits each batch once; \ its tally must match \ the manifest], ref: <chk>, w: W, size: S),
+    body: [commits each batch once; \ its count must match \ the final tally], ref: <chk>, w: W, size: S),
 
   flow(<q>, <a>, label: "delivery", size: S),
   flow(<a>, <subj>, stroke: e-fb, size: S),
@@ -45,5 +45,5 @@
     label-side: left, label-fill: palette.surface, label-sep: tokens.label-sep),
   flow(<cache>, <b>, label: [#step(2)replayed, \ no model call], side: right, size: S),
   flow(<subj>, <b>, label: [#step(3)resume at the \ last checkpoint], side: left, size: S),
-  flow(<subj>, <chk>, stroke: e-fb, lfill: role.cloud, label: [#step(4)manifest], size: S),
+  flow(<subj>, <chk>, stroke: e-fb, lfill: role.cloud, label: [#step(4)final tally], size: S),
 )
