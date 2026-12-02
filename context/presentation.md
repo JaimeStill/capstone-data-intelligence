@@ -1,54 +1,54 @@
-# The presentation's starting structure
+# The presentation
 
-The `.showcase` `presentation` task starts from the
-[capstone progress page](https://claude.ai/artifact/Sn4MG7bakjZJu7wYKtUnV1), an illustrated tour
-of the capstone as it stood on 30 November 2026. The page walks the signal flow from the browser
-down to the libraries, one section per layer, and its order is the deck's starting skeleton. This
-note records what the deck takes from the page, what it redraws, and what it adds.
+The `.showcase` `presentation` and `demonstrations` tasks build a 30–40 minute leadership talk,
+framed as a tech demo. The capstone and Mikoshi's web client illustrate a deeper argument and
+aren't products: standardize at the level with the greatest impact, build capabilities that
+interoperate against those standards, and that is the foundation of an agentic software factory.
+This note holds the deck's outline, the rules it is written to, and what the live run depends on.
 
-## What the deck takes
+## The outline
 
-- **The order.** The page's sections, top to bottom: the system overview, the browser client,
-  data contexts, the context-bound chat agent and its sub-agents, hybrid search, ingest between
-  Mikoshi and Bunrei, a Bunrei job and its profile, the event protocol and its lineage, the
-  chunk contract, and the libraries. Each section becomes one or two slides, with the live run
-  through Mikoshi between them where a layer has something to show.
-- **The claims.** Each section opens with a short lede and each figure has a caption that says
-  what to notice. Both are written as one claim each, which fits presenterm's sparse slides.
-- **The facts.** The page's figures name the real values: the demo dataset's tree, `standard@v1`'s
-  per-stage settings, the job states, the event envelope, the stack's ports, and the library
-  releases the capstone drove. They were checked against the three repositories and
-  `~/architecture` when the page was written.
+1. **Orientation.** The thesis, and the framing: a tech demo, not a vertical slice.
+2. **Elemental Architecture.** A 5–6 slide tour of the capstone's layers: the system, the
+   web-native client, the chat agent and its sub-agents, search, ingest and processing, events, and
+   the libraries. The recovery scenario (a Bunrei replica killed mid-job) appears as a diagram.
+3. **Agentic Software Factory.** How the standards, spikes, and libraries came together; the
+   lessons learned and applied; layer boundaries as edges for agents' context and signal flow; the
+   capstone repositories built in under a week on that groundwork; and one fix carried across
+   libraries, a service, and the root in a single task.
+4. **Monolithic vs Elemental.** How Athena, and future capabilities, adopt the approach layer by
+   layer to grow stronger.
+5. **Demonstrations.** A divider that `presentation` leaves and `demonstrations` fills.
 
-## What the deck redraws
+## The rules
 
-The page's figures are hand-written SVG in an SV-2 style. The deck's diagrams are Typst and
-Fletcher sources rendered to images, built from `~/tau/diagrams/ingredients` and laid out as
-`~/presentations/open-inference-stack`, whose `assets/design/sv2.typ` already holds the SV-2
-helpers. Each page figure is the specification for its redraw: its boxes, edges, labels, and
-encoding (calls over HTTP, events on JetStream, work in progress), not an asset to export.
+- Leadership's points emerge from the sections, and no slide lists them as a checklist. Those
+  points: the agentic capability decoupled from Athena, one routing point to local and cloud
+  models, reusable features standardized at each layer, and the start of an agent harness.
+- No claim goes past its evidence:
+  - spreading one model alias's load across hosts is a gateway feature that waits on hardware;
+  - the agent loop is going through graduation toward a library;
+  - "under a week" means the capstone repositories, on the groundwork before them.
+- The talk isn't a competition with Athena. Auth was left out of the capstone on purpose, and
+  Athena's strategy stands.
+- Athena appears at the level of patterns only. No slide or speaker note cites its file paths,
+  internal metrics, contributor figures, or security internals: this repository is public and
+  Athena's is not.
+- Technical detail stays light throughout.
 
-## What the deck adds
+## Sources
 
-The page describes the architecture. The task also asks for an argument and a demonstration:
-
-- **The merits of an elemental architecture.** The page's libraries section lists what the
-  capstone built into go-messaging, go-core, go-web-sdk, go-ai, web-app-sdk, docproc, docinfer,
-  and the Torii gateway. The deck states the argument that evidence supports: each missing
-  capability went into a reusable library, not into a service, and each layer can be replaced
-  without touching the layers above it.
-- **Each layer's expansion points.** Live sources (srt, rtmp, http, and udp, read as they arrive),
-  external connectors into the context model, the fold-scrubber, replay to a new consumer, the
-  artifact system, and the graduations. The page names none of them.
-- **The live run's beats.** The demo dataset's live steps ([dataset](dataset.md)) belong with the
-  data contexts slides, and the recovery scenario `acceptance` scripts (a Bunrei replica killed
-  mid-job) belongs with ingest and processing.
-- **What exists at `demo-load`.** The deck presents what is built when `demo-load` runs. The page
-  marks Mikoshi's client views as in progress or planned (`items-client`, `chat-client`,
-  `signal-flow`, among others); a slide whose view isn't built by then shows a diagram in place
-  of the live view.
+- **[Research: history](../presentation/research/history.md)** and
+  **[Research: resources](../presentation/research/resources.md)**: the dated, cited facts the
+  slides use.
+- **The Athena dossier**: kept locally in the gitignored `.agent/research/athena.md`.
+- **The [progress page](https://claude.ai/artifact/Sn4MG7bakjZJu7wYKtUnV1)**: each of its figures
+  is the spec for the deck's redraw, as Typst and Fletcher on open-inference-stack's SV-2 design.
 
 ## What the live run depends on
+
+These facts are for `demonstrations`, which pins Mikoshi's image, scripts the beats, captures each
+one in rehearsal as a backup slide, and runs the full rehearsal.
 
 - **Ingest time.** From a clean stack (`stack:reset`, then `dataset:live`), the load's ingest
   finishes in about 15 minutes; one measured run took 892 seconds.
@@ -60,9 +60,3 @@ The page describes the architecture. The task also asks for an argument and a de
   live search may surface.
 - **The leaflets' OCR.** The Korea leaflet ingests as a description of its scene, with no OCR
   text. The Iraq leaflet is the strong OCR example.
-
-## Keeping the page
-
-The page's HTML is published at the link above and isn't kept in this repository. When the deck's
-structure settles, this note's sections give way to the deck in `presentation/`, and the note
-keeps only what the deck doesn't say.
