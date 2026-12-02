@@ -1,6 +1,6 @@
 // tokens: the design's values without colour: whitespace, the single typeface and its sizes and
 // weights, stroke widths, corner radii, and edge-label spacing.
-// From open-inference-stack (bfeb46c), unlicensed (the architect's own repository): comments cut to this header.
+// From open-inference-stack (bfeb46c), unlicensed: comments cut to this header.
 
 #let tokens = (
   pad-inside-shape:       10pt,

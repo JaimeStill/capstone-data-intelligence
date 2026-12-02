@@ -1,4 +1,4 @@
-# The deck's export settings: a fixed grid, so an export is the same from any terminal, or none.
+# The deck's export settings: the fixed terminal grid presenterm exports on.
 export:
   dimensions:
     columns: 160

@@ -1,6 +1,6 @@
 // theme: the terminal-native palette, kanagawa: surfaces, ink, borders, and single-value accents,
 // with the canvas the deck's own dark background.
-// From open-inference-stack (bfeb46c), unlicensed (the architect's own repository): comments cut to this header.
+// From open-inference-stack (bfeb46c), unlicensed: comments cut to this header.
 
 #import "tokens.typ": tokens
 
