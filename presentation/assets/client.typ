@@ -30,10 +30,10 @@
     body: [a bundle carries \ only what it imports], ref: <ico>, w: PW, size: S),
   scope((<sdk>, <cmp>, <fnd>, <ico>), ref: <pkgs>, accent: role.std),
 
-  sys((1, 3), palette.ink-muted, "\u{F121}", "Lit 3",
-    fn: [born at Google · now an \ OpenJS Foundation project],
-    body: [used by Components \ and the client],
-    ref: <lit>, w: PW, size: S),
+  sys((0.73, 3), palette.ink-muted, "\u{F121}", "Lit 3",
+    fn: "born at Google · now an OpenJS Foundation project",
+    body: [used by Components and the client to define \ browser-native web components],
+    ref: <lit>, w: 280pt * S, size: S),
 
   sys((1.5, 4), role.engine, "\u{F0E3}", "The browser's own standards",
     fn: "web components · CSS · JavaScript modules · fetch",
