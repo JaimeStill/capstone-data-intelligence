@@ -60,8 +60,6 @@ The page describes the architecture. The task also asks for an argument and a de
   live search may surface.
 - **The leaflets' OCR.** The Korea leaflet ingests as a description of its scene, with no OCR
   text. The Iraq leaflet is the strong OCR example.
-- **Ghosts in the Machine's transcript.** Its end carries Bunrei's transcription prompt, which a
-  search hit or chat citation from the video can show, until Bunrei's backlog fixes it.
 
 ## Keeping the page
 

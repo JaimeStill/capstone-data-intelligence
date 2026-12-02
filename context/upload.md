@@ -22,7 +22,9 @@ carries:
 - Upload-Length
   ([§4.3.1](https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-resumable-upload-16#section-4.3.1)),
   when the length is known.
-- Content-Type, the file's media type.
+- Content-Type, the file's media type, which is optional. Without it, go-web-sdk's handler, from
+  v0.21.0, records `application/octet-stream`, as
+  [RFC 9110 §8.3](https://www.rfc-editor.org/rfc/rfc9110#section-8.3) lets a recipient assume.
 - Repr-Digest, the file's SHA-256 (see "Digests").
 - Content-Disposition, the file's name
   ([RFC 6266](https://www.rfc-editor.org/rfc/rfc6266)).
@@ -35,8 +37,8 @@ It sends Location, with Upload-Limit, in a 104 (Upload Resumption Supported) int
 ([§12](https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-resumable-upload-16#section-12))
 only when the request's Upload-Draft-Interop-Version is 11, and that 104 echoes
 Upload-Draft-Interop-Version (Appendix B). When the request's Upload-Complete is ?0, the final
-response is a 201 (Created) with Location, Upload-Limit, and Upload-Complete: ?0. The target resource, not the upload protocol,
-defines a final response carrying Upload-Complete: ?1
+response is a 201 (Created) with Location, Upload-Limit, and Upload-Complete: ?0. The target
+resource, not the upload protocol, defines a final response carrying Upload-Complete: ?1
 ([§4.2.1](https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-resumable-upload-16#section-4.2.1)).
 
 ## Append
@@ -121,8 +123,9 @@ The routes, the stores, and the handler's implementation are left to the tasks t
 ## Ownership
 
 - go-web-sdk's base module holds the server handler, built on net/http behind a chunk-store
-  interface, and the Go append client, released alone as v0.19.0; `.mikoshi` `sse-writer` adds the SSE
-  writer in a later minor. The handler reads bodies of unknown length itself and builds on v0.19.0's
+  interface, and the Go append client, released alone as v0.19.0; `.mikoshi` `sse-writer` adds
+  the SSE writer in a later minor. The handler reads bodies of unknown length itself and builds on
+  v0.19.0's
   [`Transfer`](https://github.com/standards-lab/go-web-sdk/blob/v0.19.0/transfer.go#L29).
 - go-web-sdk holds the in-memory store and `uploadtest`, the store conformance suite; each
   service's store, shared across its replicas, is its own.

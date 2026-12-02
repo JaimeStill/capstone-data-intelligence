@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/standards-lab/docproc/route"
 	"github.com/standards-lab/go-web-sdk/upload"
 )
 
@@ -32,9 +33,10 @@ type Answer struct {
 }
 
 // Upload sends the file at path to the Mikoshi as a file item named name, or the file's base
-// name when name is empty, with the Content-Type [MediaType] gives the file under that name. It
-// returns Mikoshi's [Answer] when Mikoshi answers 201 or 200, and otherwise an error naming the
-// status, or the failure, that ended the upload, after cancelling an upload it created.
+// name when name is empty, with the Content-Type docproc's [route.MediaType] gives the file
+// under that name. It returns Mikoshi's [Answer] when Mikoshi answers 201 or 200, and otherwise
+// an error naming the status, or the failure, that ended the upload, after cancelling an upload
+// it created.
 func (u Uploader) Upload(ctx context.Context, path, name string) (Answer, error) {
 	f, err := os.Open(path)
 	if err != nil {
@@ -48,7 +50,7 @@ func (u Uploader) Upload(ctx context.Context, path, name string) (Answer, error)
 	if name == "" {
 		name = filepath.Base(path)
 	}
-	mediaType, err := MediaType(f, info.Size(), name)
+	mediaType, err := mediaType(f, info.Size(), name)
 	if err != nil {
 		return Answer{}, fmt.Errorf("the media type of %s: %w", path, err)
 	}
@@ -65,6 +67,14 @@ func (u Uploader) Upload(ctx context.Context, path, name string) (Answer, error)
 		return Answer{}, err
 	}
 	return answer, nil
+}
+
+func mediaType(r io.ReaderAt, size int64, name string) (string, error) {
+	head := make([]byte, min(size, route.HeadLen))
+	if _, err := r.ReadAt(head, 0); err != nil && err != io.EOF {
+		return "", err
+	}
+	return route.MediaType(r, size, head, name, "")
 }
 
 func finish(ctx context.Context, resource *upload.Resource) (Answer, error) {
