@@ -18,6 +18,74 @@
 10. [ ] demonstrations
 11. [ ] acceptance
 
+## Task brief · presentation
+
+**Problem**
+
+Leadership expects the case for taking Athena apart into an elemental architecture. The deck's
+planned structure is a layer-by-layer tour of the capstone, written before that expectation
+arrived. The talk has to show why standardizing each layer, and building against those standards,
+lays the foundation for an agentic software factory, and how Athena and future capabilities can
+adopt it. The capstone and Mikoshi are illustrations, not products. The research is already done
+and committed.
+
+**Behaviors**
+1. A presenterm deck in the root runs from a mise task. It has Orientation, Elemental Architecture,
+   Agentic Software Factory, Monolithic vs Elemental, a Demonstrations divider, and a closing, in
+   that order. The four built sections hold about 20–25 slides.
+2. **Orientation** frames the talk as a tech demo and states the thesis:
+   - standardize at the level with the greatest impact;
+   - build capabilities that interoperate against those standards;
+   - this is the foundation of an agentic software factory.
+3. **Elemental Architecture** tours the capstone's layers in 5–6 slides, from the system overview
+   through the client, the chat agent, search, ingest and processing, and events, down to the
+   libraries. Each slide makes one claim and shows one figure. The section shows:
+   - the web-native client, with no framework ecosystem or virtual DOM;
+   - Torii as one keyed endpoint with priority scheduling and cloud overflow, with multi-host
+     balancing as a supported feature waiting on hardware;
+   - the agent loop, with tools, approvals, sessions and sub-agents, as a feature graduating
+     toward a library;
+   - the recovery scenario as a diagram.
+4. **Agentic Software Factory** shows:
+   - how the groundwork came together: the spikes graduating into libraries and standards, and the
+     lessons learned and applied;
+   - layer boundaries giving agents natural edges for context and signal flow;
+   - the capstone repositories built in under a week on that groundwork;
+   - one fix carried across libraries, a service and the root in a single task.
+5. **Monolithic vs Elemental** presents an adoption path for Athena, layer by layer, as
+   strengthening it. Auth is named as deliberately out of scope, and leadership's four points
+   emerge from the slides rather than being listed.
+6. No slide or speaker note cites Athena's file paths, internal metrics, contributor figures, or
+   security internals. Technical detail throughout stays at the level of patterns.
+7. Every figure is a Typst and Fletcher diagram on the deck's copy of the SV-2 design, rendered to
+   images by a mise task. Where the progress page has a figure, it is the spec for the redraw.
+8. Every number and dated claim traces to the committed research dossiers, the local Athena
+   dossier, or the repositories, and no claim goes past its evidence.
+9. The root's mise pins presenterm, typst and resvg, so currency covers them, and the check
+   passes.
+
+**Test seams**
+- The render task: every diagram compiles and renders.
+- presenterm's export of the deck, which parses every slide.
+- `mise run check`.
+
+**Slices**
+1. Tools pinned, render, present and export tasks, the SV-2 design copied, and the deck skeleton
+   with its section dividers.
+2. Orientation and Elemental Architecture, with their diagrams.
+3. Agentic Software Factory, with its diagrams.
+4. Monolithic vs Elemental, with its diagrams.
+5. The closing, speaker notes, and a pass over detail level and the Athena rule.
+
+**Out of scope**
+
+The live demonstrations, the Mikoshi image, the analysis scenarios, the rehearsal captures and the
+full rehearsal, all of which belong to `demonstrations`; auth; compose changes; any release.
+
+**Door**
+
+Two-way: the work is files in the root, and nothing is released.
+
 ## Decisions
 
 - bunrei-notes: contract notes link Bunrei's `client` at `client/v0.4.0` and its docs at commit
