@@ -139,7 +139,7 @@ docinfer f0d2b22; bunrei e097a13) · standards — · spec — · editor —
   formatting the answer: Only output the transcription, with no newlines. When transcribing
   numbers, write the digits, i.e. write 1.7 and not one point seven, and write 3 instead of
   three." After: "" (empty). Window 7 still transcribes. No echo guard.
-- escalation, before slice 6: merge and tag each library at its checkpoint ahead of SHIP? (open)
+- escalation, before slice 6: merge and tag each library at its checkpoint ahead of SHIP? yes, without stopping.
 
 ## Decisions
 
