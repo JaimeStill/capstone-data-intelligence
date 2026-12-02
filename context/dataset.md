@@ -53,26 +53,30 @@ command. `mise run check` runs `dataset tree check`.
 | Variable | Read by | Default |
 |---|---|---|
 | `MIKOSHI_URL` | `tree load`, `tree reset`, `dataset:live` | `http://localhost:5000` |
-| `DOCS_CORPUS` | `source fetch` | `~/architecture/docs-corpus`, read at tag v0.2.0 |
-| `DATASET_CACHE` | `source fetch` | `dataset/.cache/` |
+| `DOCS_CORPUS` | `source fetch`, `tree load`, `tree reset` | `~/architecture/docs-corpus`, read at tag v0.2.0 |
+| `DATASET_CACHE` | `source fetch`, `tree load` | `dataset/.cache/` |
+| `DATASET_UPLOAD` | `tree load` | `cmd/dataset-upload`, built with the root's Go for each load |
+| `INGEST_TIMEOUT` | `dataset:live` | 3600 seconds |
+| `INGEST_POLL` | `dataset:live` | 5 seconds |
 
 `dataset source fetch` fills the cache. It stores each file as `<cache>/<sha256>` once the file
 matches its pinned sha256 and size, skips a file already cached, and refuses a file that doesn't
 match. The default cache is gitignored.
 
-`dataset tree load` builds the context tree through Mikoshi's contexts API, and `dataset tree
-reset` deletes the three top-level contexts with their subtrees. `mise run dataset:live` runs
-load, load, reset, and load against the stack's Mikoshi, which `mise run stack:mikoshi` starts
-([`stack.md`](stack.md), "Mikoshi"). `mise run check` never runs it.
+`dataset tree load` builds the context tree, then loads each non-live file from the cache as a
+file item through `cmd/dataset-upload`, each record as a record item named `<id>.json`, and each
+declared reference. A record loads without its `annotates` link, since a Mikoshi record keeps no
+link to the files it annotates. The load refuses before any upload when a file is missing from the
+cache. It leaves as it is an item whose type, name, and sha256 match one in Mikoshi, so a second
+load creates nothing. `dataset tree reset` deletes every item matching a file or record by type,
+name, and sha256, the live files' included, then the three top-level contexts with their subtrees.
 
-## What `.showcase` `demo-load` adds
-
-The suite builds only the context tree. `.showcase` `demo-load`, which follows `mikoshi-image`,
-is planned to load the files as items, the authored records, and the references into that tree,
-and to review the share, tour, and authored lists again. It loads through the Mikoshi that
-`stack:mikoshi` starts, whose ingest reaches the stack's Bunrei ([`stack.md`](stack.md),
-"Mikoshi"). A record loads without its `annotates` link, since a Mikoshi record keeps no link to
-the files it annotates.
+`mise run dataset:live` runs load, load, reset, and load against the stack's Mikoshi, which
+`mise run stack:mikoshi` starts ([`stack.md`](stack.md), "Mikoshi"), and whose ingest reaches the
+stack's Bunrei. It checks each step's counts and reads back the tree, items, and references the
+last load leaves. It then waits until every loaded item's ingest reads `completed`, and fails
+naming an item that ends in another state or hasn't ended by `INGEST_TIMEOUT`. `mise run check`
+never runs it.
 
 ## Assumptions
 

@@ -11,7 +11,7 @@
 3. [x] bunrei-service
 4. [x] bunrei-image
 5. [x] mikoshi-image
-6. [ ] demo-load
+6. [x] demo-load
 7. [ ] presentation
 8. [ ] mikoshi-service
 9. [ ] acceptance
@@ -41,15 +41,11 @@
   `mikoshi-service`, since `hosting key issue` writes only `AI_GATEWAY_TOKEN`.
 - mikoshi-image: Mikoshi's image releases only when a `.showcase` task needs a newer one, and that
   task's brief plans it; `.mikoshi` briefs carry no image Release line.
-- demo-load: the load skips the live files; files upload one per run through a draft-16 Go
-  command, a root Go module (`cmd/`, `flag`) on go-web-sdk's `upload.Client`. Rejected: draft-16
-  in bash and curl; go-cli-sdk, whose command graph a single verb leaves empty.
-- demo-load: `tree load` loads items, records named `<id>.json`, and references after the
-  contexts; it and `tree reset` (which also deletes matching items) match by type, name, and
-  sha256.
-- demo-load: `dataset:live` covers the full load and waits for every item's ingest `completed`;
-  the share, tour, and authored list review is a slice after the first ingested load. Tests extend
-  the curl stub and run `go test` on `upload.Handler`.
+- demo-load: the uploader is a root Go command on go-web-sdk's `upload.Client`. Rejected:
+  draft-16 in bash and curl; go-cli-sdk, whose command graph a single verb leaves empty.
+- demo-load: an upload's Content-Type comes from docproc's `route` Kind. Rejected:
+  gabriel-vasile/mimetype, a second detector that can disagree with Bunrei's routing;
+  `net/http.DetectContentType`, which names 6 of the dataset's 12 types; an extension table.
 
 ## Pending edits
 
@@ -59,3 +55,20 @@
   self-contained, building every artifact it embeds inside its own Dockerfile.
 - coordinator · roadmap/capstone.data-intelligence.showcase.toml: `mikoshi-image`'s summary and
   proof name Mikoshi on 127.0.0.1:5000 (not 8080) and Bunrei on 3000.
+- coordinator · roadmap/capstone.data-intelligence.showcase.toml: narrow the goal's `repos` to
+  `["capstone-data-intelligence"]`; its remaining tasks touch only the root.
+- coordinator · roadmap/docproc-backlog.toml: a `route` function giving a media type from a Kind
+  and extension, so the root's `demo-load` table moves into docproc.
+- coordinator · roadmap/web-client-backlog.toml: web-app-sdk's `upload.ts` sends no Content-Type
+  when the browser gives a file no type, and go-web-sdk's `upload.Handler` then refuses it
+  (likely for `.one`, `.msg`, `.heic` added in Mikoshi's client).
+- coordinator · roadmap/bunrei-backlog.toml: Bunrei's audio transcription prompt leaks into the
+  transcript. The ingested transcript of Ghosts in the Machine ends with "Follow these specific
+  instructions for formatting the answer: Only output the transcription, with no newlines. When
+  transcribing numbers, write the digits…", and search and chat citations surface it (Bunrei
+  image/v0.1.0, seen in demo-load's review).
+- coordinator · roadmap/capstone.data-intelligence.showcase.toml: `presentation`'s summary opens
+  with a first slice that designs the live run's analysis scenarios: the questions chat answers,
+  the context layers each scenario's sub-agents take (such as one per `share` branch, or
+  `exercise-quiet-harbor` against the records), and the answer each should reach; the tree changes
+  only where a scenario needs it.

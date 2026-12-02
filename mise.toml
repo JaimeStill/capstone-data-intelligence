@@ -12,19 +12,21 @@ task.run_auto_install = false
 "aqua:google/go-containerregistry" = "0.22.1"
 "github:standards-lab/claude-plugins" = { version = "0.26.0", version_prefix = "marathon/v" }
 fnox = "1.50.0"
+go = "1.27.4"
+golangci-lint = "2.15.0"
 jq = "1.8.2"
 shellcheck = "0.11.0"
 uv = "0.13.12"
 yq = "4.54.3"
 
 [env]
-GO_MODULES = ""
+GO_MODULES = "."
 PEP723_SCRIPTS = "lib/generate.py"
 
 [secrets.fnox]
 
 [tasks.check]
-description = "Validate the compose stack when one exists, shellcheck every tracked sh or bash script, run lint-context and lint-references, lint the fnox secrets without a key, run the shell tests, then check dataset/dataset.json when it exists; writes nothing"
+description = "Validate the compose stack when one exists, shellcheck every tracked sh or bash script, run the Go gates (build, vet, gofmt, fix, tidy, test -race, golangci-lint) on each module of GO_MODULES, run lint-context and lint-references, lint the fnox secrets without a key, run the shell tests, then check dataset/dataset.json when it exists; writes nothing"
 run = "bash scripts/check.sh"
 
 [tasks.dataset]
@@ -32,7 +34,7 @@ description = "Run a dataset command: mise run dataset -- <group> <verb> [args..
 run = "bin/dataset"
 
 [tasks."dataset:live"]
-description = "Run tree load, a second tree load, tree reset, and tree load against the Mikoshi at MIKOSHI_URL, http://localhost:5000 unless set, asserting each step's counts and the tree it leaves; needs the stack's Mikoshi, through mise run stack:mikoshi, and mise run check never runs it"
+description = "Run tree load, a second tree load, tree reset, and tree load against the Mikoshi at MIKOSHI_URL, http://localhost:5000 unless set, asserting each step's counts and the tree, items, and references the last load leaves, then wait up to INGEST_TIMEOUT seconds, 3600 unless set, for every loaded item's ingest to end, passing only when each ends completed; needs the stack's Bunrei and Mikoshi, through mise run stack:mikoshi, and mise run check never runs it"
 run = "bash scripts/dataset-live.sh"
 
 [tasks."ingest:live"]

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Tests for scripts/dataset-live.sh, run against the fixture definition and the real
-# dataset/dataset.json through tests/mikoshi.sh's curl stub of Mikoshi's contexts API in place of a
-# running Mikoshi.
+# Tests for scripts/dataset-live.sh, run against the fixture definition and a stand-in copy of the
+# real dataset/dataset.json through tests/mikoshi.sh's curl stub of Mikoshi's contexts and items
+# APIs, with each item's ingest scripted, and its uploader stub in place of a running Mikoshi.
 # shellcheck source=tests/mikoshi.sh
 source "$(dirname "$0")/mikoshi.sh"
 
 run_live() {
-  run "$repo/scripts/dataset-live.sh" "$@"
+  INGEST_POLL=0 run "$repo/scripts/dataset-live.sh" "$@"
 }
 
 test_a_cycle_on_an_empty_store_passes() {
@@ -15,15 +15,17 @@ test_a_cycle_on_an_empty_store_passes() {
   assert_equal "status" "$status" 0
   assert_equal "err" "$err" ""
   assert_equal "summaries" "$(grep -E '^(==|dataset-live|/)' <<<"$out")" "== dataset tree load
-$definition: 9 created, 0 exists, 0 differ, 0 skipped
+$(load_summary "$definition" 9 0 0 0 0 0 0 0 0)
 == dataset tree load
-$definition: 0 created, 9 exists, 0 differ, 0 skipped
+$(load_summary "$definition" 0 9 0 0 0 0 0 0 0)
 == dataset tree reset
-$definition: 3 deleted, 0 absent
+$definition: items 0 deleted; contexts 3 deleted, 0 absent
 == dataset tree load
-$definition: 9 created, 0 exists, 0 differ, 0 skipped
+$(load_summary "$definition" 9 0 0 0 0 0 0 0 0)
 == the tree through the API
-dataset-live: passed, 9 contexts against http://mikoshi.test:8080"
+== the items and references through the API
+== ingest
+dataset-live: passed, 9 contexts, 0 items, and 0 references against http://mikoshi.test:8080"
   assert_contains "a query context checked" "$out" "context views/long: query, as declared"
   assert_equal "long's filter" "$(context_at views/long | jq -c .filter)" \
     '[{"field":"route","op":"in","value":["audio","video"]},{"field":"duration","op":"gt","value":120}]'
@@ -35,17 +37,94 @@ test_a_cycle_over_a_loaded_tree_passes_and_keeps_other_contexts() {
   run_dataset tree load "$definition"
   run_live "$definition"
   assert_equal "status" "$status" 0
-  assert_contains "first load" "$out" "$definition: 0 created, 9 exists, 0 differ, 0 skipped"
+  assert_contains "first load" "$out" "$(load_summary "$definition" 0 9 0 0 0 0 0 0 0)"
   assert_equal "foreign" "$(context_at foreign)" '{"parent":"root","kind":"explicit","filter":null}'
 }
 
 test_the_real_dataset_passes_a_cycle() {
   write_fixture
-  run_live "$repo/dataset/dataset.json"
+  write_dataset
+  run_live "$dataset"
   assert_equal "status" "$status" 0
-  assert_contains "last load" "$out" \
-    "$repo/dataset/dataset.json: 18 created, 0 exists, 0 differ, 0 skipped"
-  assert_contains "passed" "$out" "dataset-live: passed, 18 contexts"
+  assert_equal "err" "$err" ""
+  assert_contains "first load" "$out" "$(load_summary "$dataset" 18 0 0 0 43 0 48 0 0)"
+  assert_contains "second load" "$out" "$(load_summary "$dataset" 0 18 0 0 0 43 0 48 0)"
+  assert_contains "reset" "$out" "$dataset: items 43 deleted; contexts 3 deleted, 0 absent"
+  assert_contains "last load" "$out" "$(load_summary "$dataset" 18 0 0 0 43 0 48 0 0)"
+  assert_contains "read back" "$out" "items: 43 as declared; references: 48 in place"
+  assert_contains "an item read back" "$out" \
+    "record tdy-travel-request: item 00000000-0000-0000-0002-000000000016, ingest pending"
+  assert_contains "ingested" "$out" "every item's ingest completed, "
+  assert_contains "passed" "$out" \
+    "dataset-live: passed, 18 contexts, 43 items, and 48 references against http://mikoshi.test:8080"
+}
+
+test_the_real_dataset_passes_once_every_ingest_completes() {
+  write_fixture
+  write_dataset
+  MIKOSHI_INGEST="pending running running completed" run_live "$dataset"
+  assert_equal "status" "$status" 0
+  assert_equal "err" "$err" ""
+  assert_contains "running" "$out" \
+    "file eurlex-2011-833-en (item 00000000-0000-0000-0003-000000000036): ingest running"
+  assert_contains "completed" "$out" \
+    "file eurlex-2011-833-en (item 00000000-0000-0000-0003-000000000036): ingest completed"
+  assert_equal "completed items" "$(jq '[.items[] | select(.ingest == "completed")] | length' \
+    "$state")" 43
+  assert_contains "passed" "$out" "dataset-live: passed, 18 contexts, 43 items"
+}
+
+test_an_item_whose_ingest_fails_fails_naming_the_item() {
+  write_fixture
+  write_dataset
+  MIKOSHI_INGEST="running completed" MIKOSHI_INGEST_BY_NAME='{"leaflet-catalog.json": "running failed"}' \
+    run_live "$dataset"
+  assert_equal "status" "$status" 1
+  assert_equal "err" "$err" \
+    "dataset-live: record leaflet-catalog (item 00000000-0000-0000-0002-000000000009): ingest ended failed"
+}
+
+test_an_ingest_still_running_at_the_timeout_fails_naming_each_item() {
+  write_fixture
+  write_dataset
+  MIKOSHI_INGEST=completed MIKOSHI_INGEST_BY_NAME='{"leaflet-catalog.json": "running",
+    "tdy-travel-request.json": "pending"}' INGEST_TIMEOUT=0 run_live "$dataset"
+  assert_equal "status" "$status" 1
+  assert_equal "err" "$err" \
+    "dataset-live: record leaflet-catalog (item 00000000-0000-0000-0002-000000000009): ingest still running after 0s
+dataset-live: record tdy-travel-request (item 00000000-0000-0000-0002-000000000016): ingest still pending after 0s"
+}
+
+test_a_reference_the_last_load_did_not_place_fails_the_read_back() {
+  write_fixture
+  write_dataset
+  MIKOSHI_IGNORE='PUT /api/contexts/*/items/00000000-0000-0000-0002-000000000016' \
+    run_live "$dataset"
+  assert_equal "status" "$status" 1
+  assert_contains "last load" "$out" "$(load_summary "$dataset" 18 0 0 0 43 0 48 0 0)"
+  assert_equal "err" "$err" \
+    "dataset-live: reference record tdy-travel-request in share/admin: absent after the load"
+}
+
+test_a_live_files_item_is_reset_with_the_rest() {
+  write_fixture
+  write_dataset
+  seed_item c0000000-0000-0000-0000-000000000001 file ghost-tape-no-10.ogg \
+    "$(sha_of ghost-tape-no-10)"
+  run_live "$dataset"
+  assert_equal "status" "$status" 0
+  assert_contains "reset" "$out" "$dataset: items 44 deleted; contexts 3 deleted, 0 absent"
+  assert_contains "last load" "$out" "$(load_summary "$dataset" 18 0 0 0 43 0 48 0 0)"
+}
+
+test_a_reset_that_leaves_the_items_fails_the_last_load() {
+  write_fixture
+  write_dataset
+  MIKOSHI_IGNORE='DELETE /api/items/*' run_live "$dataset"
+  assert_equal "status" "$status" 1
+  assert_contains "reset" "$out" "$dataset: items 43 deleted; contexts 3 deleted, 0 absent"
+  assert_equal "err" "$err" "dataset-live: dataset tree load summary is [$(load_summary "$dataset" \
+    18 0 0 0 0 43 48 0 0)], want [$(load_summary "$dataset" 18 0 0 0 43 0 48 0 0)]"
 }
 
 test_a_context_that_differs_fails_the_first_load() {

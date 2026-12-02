@@ -13,13 +13,14 @@
   "reviewed_for": "Reference example for Team BEACON's radio and message board products, Exercise QUIET HARBOR",
   "intended_audience": "Internal: PSYOP and information operations staff studying production technique",
   "themes": [
-    "how PSYOP units build and test products",
-    "credibility of the messenger",
-    "matching the channel to the audience"
+    "recruiting for psychological operations",
+    "on-screen words over archival footage as the message",
+    "suspense from a threat that is never shown"
   ],
   "observations": [
-    "Shows the production workflow end to end; useful to brief new team members.",
-    "Long file; the analysis cell should cue segments rather than replay it whole."
+    "A recruiting video, not a production walkthrough: no scene shows PSYOP soldiers at work.",
+    "Carries its message in on-screen words (PERSUADE, INFLUENCE, DECEIVE, CHANGE) over archival war footage and a narration on psychological warfare.",
+    "Short (3 min 36 s) but large (108 MB); link the share copy rather than attaching it."
   ],
   "action_items": [
     {"owner": "Team BEACON", "task": "List two techniques to adapt for Kestrel Bay corrections", "due": "2026-03-11"},

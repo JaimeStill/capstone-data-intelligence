@@ -48,6 +48,21 @@ The page describes the architecture. The task also asks for an argument and a de
   `signal-flow`, among others); a slide whose view isn't built by then shows a diagram in place
   of the live view.
 
+## What the live run depends on
+
+- **Ingest time.** From a clean stack (`stack:reset`, then `dataset:live`), the load's ingest
+  finishes in about 15 minutes; one measured run took 892 seconds.
+- **The live files' ingest.** Mikoshi keeps a deleted item's ingest record for up to 24 hours,
+  until its orphan reclaimer runs. Within a day of a rehearsal, a live file added in the client
+  reads `completed` at once and shows no ingest. Only `stack:reset` brings back a visible live
+  ingest.
+- **The tour's scan.** `old_scans-70` is a page of an 1890s moral-reform journal, which a broad
+  live search may surface.
+- **The leaflets' OCR.** The Korea leaflet ingests as a description of its scene, with no OCR
+  text. The Iraq leaflet is the strong OCR example.
+- **Ghosts in the Machine's transcript.** Its end carries Bunrei's transcription prompt, which a
+  search hit or chat citation from the video can show, until Bunrei's backlog fixes it.
+
 ## Keeping the page
 
 The page's HTML is published at the link above and isn't kept in this repository. When the deck's

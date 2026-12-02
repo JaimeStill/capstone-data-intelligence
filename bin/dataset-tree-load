@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
-# dataset:summary=Builds the definition's context tree in Mikoshi, creating only what is missing
-# `dataset tree load [definition]`: creates each context dataset/dataset.json, or the definition
-# given, declares and Mikoshi at MIKOSHI_URL lacks, and leaves every existing one as it is; prints
-# a line per context and a summary, and exits 1 if an existing context differs from its
-# declaration or Mikoshi refuses or can't be reached. Needs curl and jq. lib/tree.sh documents
-# the load.
+# dataset:summary=Loads the definition's contexts, files, records, and references into Mikoshi, creating only what is missing
+# `dataset tree load [definition]`: loads dataset/dataset.json, or the definition given, into
+# Mikoshi at MIKOSHI_URL: creates each declared context Mikoshi lacks, uploads each non-live file
+# from the cache as a file item and posts each record as a record item when Mikoshi has no item of
+# the same type, name, and sha256, and places each declared reference not yet in place; leaves
+# everything existing as it is. Refuses before any call to Mikoshi when a non-live file is not in
+# the cache, naming `dataset source fetch`. Prints a line per context, item, and reference and a
+# summary, and exits 1 if an existing context differs from its declaration or Mikoshi or the
+# uploader refuses or Mikoshi can't be reached. Needs curl and jq, git for docs-corpus's
+# MANIFEST.json at DOCS_CORPUS, and Go to build cmd/dataset-upload unless DATASET_UPLOAD names an
+# uploader. lib/tree.sh documents the load.
 set -euo pipefail
 
 dir=$(dirname "$(readlink -f -- "${BASH_SOURCE[0]}")")

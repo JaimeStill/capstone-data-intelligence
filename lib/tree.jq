@@ -376,3 +376,11 @@ def context_difference($kind; $filter):
   elif (.filter | filter_form) != ($filter | filter_form) then
     "exists with filter \(.filter | tojson), the definition declares \($filter | tojson)"
   else empty end;
+
+# The rows of the load's references, one a context path of each non-live file and then of each
+# record, in the definition's order: "file" or "record", its id, and the path, separated by the
+# unit separator, \u001f.
+def load_references:
+  (list("files")[] | select(.live != true) | ["file", .id] + (.contexts[] | [.])),
+  (list("records")[] | ["record", .id] + (.contexts[] | [.]))
+  | join("\u001f");

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Tests for dataset tree load (lib/tree.sh, lib/mikoshi.sh), against a fixture definition and the
-# real dataset/dataset.json, through tests/mikoshi.sh's curl stub of Mikoshi's contexts API.
+# Tests for dataset tree load (lib/tree.sh, lib/source.sh, lib/mikoshi.sh), against a fixture
+# definition and a stand-in copy of the real dataset/dataset.json, through tests/mikoshi.sh's curl
+# stub of Mikoshi's contexts and items APIs and its uploader stub.
 # shellcheck source=tests/mikoshi.sh
 source "$(dirname "$0")/mikoshi.sh"
 
@@ -22,7 +23,7 @@ context share/ops/harbor: created
 context views: created
 context views/audio: created
 context views/long: created
-$definition: 9 created, 0 exists, 0 differ, 0 skipped"
+$(load_summary "$definition" 9 0 0 0 0 0 0 0 0)"
   assert_equal "creates" "$(creates)" 9
   assert_equal "tour" "$(context_at tour)" '{"parent":"root","kind":"explicit","filter":null}'
   assert_equal "harbor" "$(context_at share/ops/harbor)" \
@@ -44,7 +45,7 @@ test_a_second_load_creates_nothing() {
   assert_equal "creates" "$(creates)" 0
   assert_equal "exists lines" "$(grep -c ': exists$' <<<"$out")" 9
   assert_equal "summary" "$(tail -n 1 <<<"$out")" \
-    "$definition: 0 created, 9 exists, 0 differ, 0 skipped"
+    "$(load_summary "$definition" 0 9 0 0 0 0 0 0 0)"
   assert_equal "state" "$(cat "$state")" "$(cat "$tmp/before.json")"
 }
 
@@ -65,7 +66,7 @@ test_only_the_missing_contexts_are_created() {
   assert_contains "long, a filter of the same conditions" "$out" "context views/long: exists"
   assert_contains "audio" "$out" "context views/audio: created"
   assert_equal "summary" "$(tail -n 1 <<<"$out")" \
-    "$definition: 5 created, 4 exists, 0 differ, 0 skipped"
+    "$(load_summary "$definition" 5 4 0 0 0 0 0 0 0)"
   assert_equal "scan's parent" "$(context_at tour/scan | jq -r .parent)" tour
 }
 
@@ -90,7 +91,7 @@ test_a_context_that_differs_is_reported_and_left_alone() {
   assert_contains "under share/ops" "$err" \
     "dataset: $definition: context share/ops/harbor: not loaded, since share/ops differs"
   assert_equal "summary" "$(tail -n 1 <<<"$out")" \
-    "$definition: 3 created, 1 exists, 3 differ, 2 skipped"
+    "$(load_summary "$definition" 3 1 3 2 0 0 0 0 0)"
   assert_equal "seeded contexts" \
     "$(jq -c '.contexts[] | select(.id | startswith("a"))' "$state")" \
     "$(jq -c '.contexts[] | select(.id | startswith("a"))' "$tmp/before.json")"
@@ -149,16 +150,170 @@ test_an_invalid_definition_is_refused_before_any_call() {
   assert_equal "calls" "$(calls)" ""
 }
 
-test_the_real_dataset_creates_eighteen_contexts() {
+items_of() {
+  jq -c --arg type "$1" '[.items[] | select(.type == $type)]' "$state"
+}
+
+test_the_real_dataset_loads_every_context_item_and_reference() {
   write_fixture
-  run_dataset tree load "$repo/dataset/dataset.json"
+  write_dataset
+  run_dataset tree load "$dataset"
   assert_equal "status" "$status" 0
   assert_equal "err" "$err" ""
   assert_equal "summary" "$(tail -n 1 <<<"$out")" \
-    "$repo/dataset/dataset.json: 18 created, 0 exists, 0 differ, 0 skipped"
+    "$(load_summary "$dataset" 18 0 0 0 43 0 48 0 0)"
+  assert_equal "file lines" "$(grep -c '^file .*: created$' <<<"$out")" 35
+  assert_equal "record lines" "$(grep -c '^record .*: created$' <<<"$out")" 8
+  assert_equal "reference lines" "$(grep -c '^reference .*: created$' <<<"$out")" 48
+  assert_equal "order" "$(grep -o '^[a-z]*' <<<"$out" | uniq | tr '\n' ' ')" \
+    "context file record reference "
+  assert_equal "file items" "$(items_of file | jq length)" 35
+  assert_equal "record items" "$(items_of record | jq length)" 8
+  assert_equal "uploads" "$(calls | grep -c '^dataset-upload ')" 35
   assert_equal "live-step context" "$(context_at share/intelligence/vlf-channel-shift)" ""
   assert_equal "information-operations" \
     "$(context_at share/information-operations | jq -r .parent)" share
+  assert_equal "references placed" "$(jq '[.items[].contexts | length] | add' "$state")" 48
+  assert_equal "the collection plan's contexts" \
+    "$(jq -r '.items[] | select(.name == "collection-plan.xlsx") | .contexts | length' "$state")" 2
+  assert_equal "the memo in intelligence" "$(jq -r --arg id "$(jq -r '.contexts[]
+    | select(.name == "intelligence") | .id' "$state")" '.items[]
+    | select(.name == "marking-guidance-memo.json") | .contexts | index($id) != null' "$state")" \
+    true
+}
+
+test_the_live_files_are_never_uploaded() {
+  write_fixture
+  write_dataset
+  run_dataset tree load "$dataset"
+  assert_equal "status" "$status" 0
+  assert_equal "live names" "$(jq '[.items[] | select(.name | IN("ghost-tape-no-10.ogg",
+    "opord-26-03-v2.docx"))] | length' "$state")" 0
+  assert_equal "live uploads" \
+    "$(calls | grep -c 'ghost-tape-no-10\|opord-26-03-v2' || true)" 0
+  assert_contains "the live file's record loads" "$out" "record ghost-tape-provenance: created"
+}
+
+test_a_record_is_stored_byte_for_byte() {
+  write_fixture
+  write_dataset
+  run_dataset tree load "$dataset"
+  assert_equal "status" "$status" 0
+  for id in leaflet-catalog marking-guidance-memo; do
+    assert_equal "$id's sha256" \
+      "$(jq -r --arg name "$id.json" '.items[] | select(.name == $name) | .sha256' "$state")" \
+      "$(sha256sum "$tmp/dataset/records/$id.json" | cut -d' ' -f1)"
+  done
+  assert_equal "trailing newline" "$(tail -c 1 "$tmp/dataset/records/leaflet-catalog.json" | od -An -c | tr -d ' ')" '\n'
+}
+
+test_a_second_load_of_the_real_dataset_creates_nothing() {
+  write_fixture
+  write_dataset
+  run_dataset tree load "$dataset"
+  cp "$state" "$tmp/before.json"
+  : >"$tmp/calls"
+  run_dataset tree load "$dataset"
+  assert_equal "status" "$status" 0
+  assert_equal "err" "$err" ""
+  assert_equal "summary" "$(tail -n 1 <<<"$out")" \
+    "$(load_summary "$dataset" 0 18 0 0 0 43 0 48 0)"
+  assert_equal "writes" "$(calls | grep -Ec -- '-X (POST|PUT|DELETE) |^dataset-upload ' || true)" 0
+  assert_equal "state" "$(cat "$state")" "$(cat "$tmp/before.json")"
+}
+
+test_a_file_already_uploaded_is_matched_by_name_and_sha256() {
+  write_fixture
+  write_dataset
+  seed_item c0000000-0000-0000-0000-000000000001 file fm-5-0.pdf "$(sha_of fm-5-0)"
+  seed_item c0000000-0000-0000-0000-000000000002 file fm-2-0.pdf "$(sha_of fm-5-0)"
+  run_dataset tree load "$dataset"
+  assert_equal "status" "$status" 0
+  assert_contains "fm-5-0" "$out" "file fm-5-0: exists"
+  assert_contains "fm-2-0, another sha256" "$out" "file fm-2-0: created"
+  assert_equal "uploads" "$(calls | grep -c '^dataset-upload ')" 34
+  assert_equal "summary" "$(tail -n 1 <<<"$out")" \
+    "$(load_summary "$dataset" 18 0 0 0 42 1 48 0 0)"
+  assert_equal "fm-5-0 placed" \
+    "$(jq '.items[] | select(.id == "c0000000-0000-0000-0000-000000000001") | .contexts | length' "$state")" 1
+}
+
+test_a_file_missing_from_the_cache_is_refused_before_any_call() {
+  write_fixture
+  write_dataset
+  rm "$DATASET_CACHE/$(sha_of fm-5-0)"
+  cp "$state" "$tmp/before.json"
+  run_dataset tree load "$dataset"
+  assert_equal "status" "$status" 1
+  assert_equal "out" "$out" ""
+  assert_equal "err" "$err" "dataset: $dataset: file fm-5-0: fm-5-0.pdf is not in the cache at $DATASET_CACHE/$(sha_of fm-5-0); run \`dataset source fetch\`"
+  assert_equal "calls" "$(calls)" ""
+  assert_equal "state" "$(cat "$state")" "$(cat "$tmp/before.json")"
+}
+
+test_a_live_file_missing_from_the_cache_is_not_needed() {
+  write_fixture
+  write_dataset
+  rm -f "$DATASET_CACHE/$(sha_of ghost-tape-no-10)" "$DATASET_CACHE/$(sha_of opord-26-03-v2)"
+  run_dataset tree load "$dataset"
+  assert_equal "status" "$status" 0
+  assert_equal "err" "$err" ""
+  assert_equal "summary" "$(tail -n 1 <<<"$out")" \
+    "$(load_summary "$dataset" 18 0 0 0 43 0 48 0 0)"
+}
+
+test_a_reference_into_a_context_that_differs_is_reported_and_not_placed() {
+  write_fixture
+  write_dataset
+  seed a0000000-0000-0000-0000-000000000001 "$root" share
+  seed a0000000-0000-0000-0000-000000000002 a0000000-0000-0000-0000-000000000001 admin \
+    '[{"field":"route","op":"eq","value":"text"}]'
+  run_dataset tree load "$dataset"
+  assert_equal "status" "$status" 1
+  assert_contains "admin" "$err" "dataset: $dataset: context share/admin: exists with kind query"
+  assert_contains "a file's reference" "$err" \
+    "dataset: $dataset: reference file tc-7-0-2 in share/admin: not placed, since the context was not loaded"
+  assert_contains "a record's reference" "$err" \
+    "dataset: $dataset: reference record marking-guidance-memo in share/admin: not placed, since the context was not loaded"
+  assert_contains "its other reference" "$out" \
+    "reference record marking-guidance-memo in share/intelligence: created"
+  assert_equal "summary" "$(tail -n 1 <<<"$out")" \
+    "$(load_summary "$dataset" 16 1 1 0 43 0 42 0 6)"
+  assert_equal "references to admin" "$(jq '[.items[].contexts[]
+    | select(. == "a0000000-0000-0000-0000-000000000002")] | length' "$state")" 0
+  assert_equal "places into admin" \
+    "$(calls | grep -c -- '/api/contexts/a0000000-0000-0000-0000-000000000002/items/' || true)" 0
+}
+
+test_a_reference_already_in_place_is_left_as_it_is() {
+  write_fixture
+  write_dataset
+  run_dataset tree load "$dataset"
+  id=$(jq -r '.items[] | select(.name == "tc-7-0-2.pdf") | .id' "$state")
+  admin=$(jq -r '.contexts[] | select(.name == "admin") | .id' "$state")
+  jq --arg id "$id" '.items |= map(if .id == $id then .contexts = [] else . end)' "$state" \
+    >"$state.new"
+  mv "$state.new" "$state"
+  : >"$tmp/calls"
+  run_dataset tree load "$dataset"
+  assert_equal "status" "$status" 0
+  assert_contains "re-placed" "$out" "reference file tc-7-0-2 in share/admin: created"
+  assert_equal "places" "$(calls | grep -c -- '-X PUT ')" 1
+  assert_contains "the one place" "$(calls | grep -- '-X PUT ')" "/api/contexts/$admin/items/$id"
+  assert_equal "summary" "$(tail -n 1 <<<"$out")" \
+    "$(load_summary "$dataset" 0 18 0 0 0 43 1 47 0)"
+}
+
+test_an_uploader_refusal_stops_the_load_naming_the_file() {
+  write_fixture
+  write_dataset
+  write_stub dataset-upload 'echo "dataset-upload: POST /api/uploads answered 413" >&2; exit 1'
+  run_dataset tree load "$dataset"
+  assert_equal "status" "$status" 1
+  assert_equal "err" "$err" \
+    "dataset: $dataset: file eurlex-2011-833-en: dataset-upload: POST /api/uploads answered 413"
+  assert_equal "uploads" "$(calls | grep -c '^dataset-upload ')" 1
+  assert_equal "records" "$(calls | grep -c -- '-X POST .*/api/items$' || true)" 0
 }
 
 run_tests
