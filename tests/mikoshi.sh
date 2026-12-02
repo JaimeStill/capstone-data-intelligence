@@ -4,11 +4,12 @@
 # children reads in pages of at most 100 by cursor, its create, and its delete confirmed by the
 # descendant count, which withdraws the subtree's references; its /readyz; its items read in pages
 # in creation order; its record items, whose sha256 is the posted bytes', and whose ingest moves
-# through the states MIKOSHI_INGEST lists, one a read; its references; its item delete, which
+# through the states MIKOSHI_INGEST lists, one a read, or those MIKOSHI_INGEST_BY_NAME, a JSON
+# object, lists under the item's name; its references; its item delete, which
 # takes the item's references with it; and Bunrei's /readyz at
 # BUNREI_URL, answering BUNREI_READY. An uploader stub, which DATASET_UPLOAD names, emulates
 # cmd/dataset-upload over the same state: it answers with the file item of the same name and
-# sha256, or creates one. Beside them sit a fixture definition, a stand-in copy of the real
+# sha256, or creates one, its ingest moving as a record's does. Beside them sit a fixture definition, a stand-in copy of the real
 # dataset, and helpers that seed and read the state.
 # shellcheck source=tests/lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -17,14 +18,15 @@ root=00000000-0000-0000-0000-000000000000
 
 # Writes the fixture definition (definition), the stub's state (state) holding the root alone and
 # no items, the curl stub, and the uploader stub, with MIKOSHI_URL and BUNREI_URL naming the stubs'
-# addresses, DATASET_UPLOAD the uploader stub, Bunrei ready, and every record's ingest pending
-# then completed.
+# addresses, DATASET_UPLOAD the uploader stub, Bunrei ready, and every item's ingest pending then
+# completed.
 write_fixture() {
   definition=$tmp/fixture/dataset.json
   state=$tmp/mikoshi.json
   mkdir -p "$tmp/fixture"
   export MIKOSHI_URL=http://mikoshi.test:8080 MIKOSHI_STATE=$state
   export BUNREI_URL=http://bunrei.test:8081 BUNREI_READY=200 MIKOSHI_INGEST=completed
+  export MIKOSHI_INGEST_BY_NAME='{}'
   export DATASET_UPLOAD=$stubs/dataset-upload
   jq -n --arg root "$root" '{contexts: [{id: $root, parent_id: null, name: "root",
     kind: "explicit", filter: null, created_at: "2026-01-01T00:00:00Z"}], items: [],
@@ -96,9 +98,10 @@ case "$method $path" in
     count=$(jq '.records | length' "$MIKOSHI_STATE")
     id=$(printf '00000000-0000-0000-0002-%012d' "$((count + 1))")
     jq --arg id "$id" --arg name "$name" --arg data "$data" --arg sha "$sha" \
-      --arg next "$MIKOSHI_INGEST" '.records += [$data] | .items += [{id: $id, type: "record",
-      name: $name, media_type: "application/json", sha256: $sha, ingest: "pending",
-      contexts: [], next: ($next | split(" "))}]' "$MIKOSHI_STATE" >"$MIKOSHI_STATE.new"
+      --arg next "$MIKOSHI_INGEST" --argjson named "$MIKOSHI_INGEST_BY_NAME" '.records += [$data]
+      | .items += [{id: $id, type: "record", name: $name, media_type: "application/json",
+      sha256: $sha, ingest: "pending", contexts: [],
+      next: ($named[$name] // $next | split(" "))}]' "$MIKOSHI_STATE" >"$MIKOSHI_STATE.new"
     mv "$MIKOSHI_STATE.new" "$MIKOSHI_STATE"
     reply 201 "$(item "$id")"
     ;;
@@ -239,9 +242,10 @@ if [[ -n $found ]]; then
   exit 0
 fi
 id=$(printf '00000000-0000-0000-0003-%012d' "$(($(jq .uploads "$MIKOSHI_STATE") + 1))")
-jq --arg id "$id" --arg name "$name" --arg sha "$sha" --arg next "$MIKOSHI_INGEST" '
-  .uploads += 1 | .items += [{id: $id, type: "file", name: $name, sha256: $sha,
-  ingest: "pending", contexts: [], next: ($next | split(" "))}]' "$MIKOSHI_STATE" \
+jq --arg id "$id" --arg name "$name" --arg sha "$sha" --arg next "$MIKOSHI_INGEST" \
+  --argjson named "$MIKOSHI_INGEST_BY_NAME" '.uploads += 1 | .items += [{id: $id, type: "file",
+  name: $name, sha256: $sha, ingest: "pending", contexts: [],
+  next: ($named[$name] // $next | split(" "))}]' "$MIKOSHI_STATE" \
   >"$MIKOSHI_STATE.new"
 mv "$MIKOSHI_STATE.new" "$MIKOSHI_STATE"
 jq -c --arg id "$id" 'first(.items[] | select(.id == $id)) | del(.next)' "$MIKOSHI_STATE"
