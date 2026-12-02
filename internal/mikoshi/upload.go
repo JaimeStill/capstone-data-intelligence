@@ -1,8 +1,3 @@
-// Package mikoshi uploads one file to a Mikoshi as a file item, through the resumable upload
-// Mikoshi serves under /api/uploads, draft-ietf-httpbis-resumable-upload-16 as go-web-sdk's
-// upload client speaks it. [Uploader] sends the file under a name, with the media type
-// [MediaType] gives it, and returns the item Mikoshi answers with; [Run] is the dataset-upload
-// command's whole behavior over its arguments and output streams.
 package mikoshi
 
 import (

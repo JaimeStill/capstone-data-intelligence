@@ -18,7 +18,7 @@ const pdfFixture = "testdata/sample.pdf"
 
 func uploader(m *fakeMikoshi, chunk int64) mikoshi.Uploader {
 	return mikoshi.Uploader{
-		Client: upload.Client{HTTP: http.DefaultClient, Attempts: 1, Delay: 0, ChunkSize: chunk},
+		Client: upload.Client{HTTP: http.DefaultClient, Attempts: 1, ChunkSize: chunk},
 		Base:   m.url + "/",
 	}
 }

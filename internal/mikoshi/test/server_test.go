@@ -24,7 +24,6 @@ type item struct {
 }
 
 type fakeMikoshi struct {
-	t        *testing.T
 	url      string
 	mu       sync.Mutex
 	items    map[string][]byte
@@ -36,7 +35,7 @@ type fakeMikoshi struct {
 
 func newMikoshi(t *testing.T, limit int64) *fakeMikoshi {
 	t.Helper()
-	m := &fakeMikoshi{t: t, items: map[string][]byte{}}
+	m := &fakeMikoshi{items: map[string][]byte{}}
 	h := upload.Handler{
 		Store:    upload.NewMemoryStore(),
 		Transfer: web.NewTransfer(limit, 1<<20, time.Second),
