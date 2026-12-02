@@ -142,6 +142,8 @@ docinfer f0d2b22; bunrei e097a13) · standards — · spec — · editor —
 - escalation, before slice 6: merge and tag each library at its checkpoint ahead of SHIP? yes, without stopping.
 - released: docproc #52 (0f337d4) `v0.13.0`; go-web-sdk #54 (5091f3c) `v0.21.0`; go-ai #32
   (d037834) `v0.7.0`. Each merge's ci green, each release workflow green.
+- redirect, after go-ai v0.7.0: bring go-ai's `tools/infer` onto v0.7.0 and flip its order tests?
+  yes (the architect's addition; infer stays Unreleased).
 
 ## Decisions
 
