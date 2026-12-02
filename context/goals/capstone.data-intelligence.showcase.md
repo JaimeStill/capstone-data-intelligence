@@ -100,7 +100,7 @@ capstone-mikoshi `image/v0.1.0`.
 
 ## Progress
 
-slices 2/3 committed · standards — · spec — · editor —
+slices 3/3 committed · standards ✓ (mikoshi a6f5f7c, 560dea4; root efa8486) · spec ✓ no gaps · editor ✓
 - plan: slices 1–2 build first; BUILD escalates after slice 2 to merge capstone-mikoshi and
   push `image/v0.1.0` ahead of SHIP (the one-way door).
 - redirect, during slice 1: the root stack publishes Bunrei on 3000 and Mikoshi on 5000, to
@@ -124,25 +124,15 @@ slices 2/3 committed · standards — · spec — · editor —
   Rejected: `main`, which can describe a contract the pinned `sseSequence` doesn't speak.
 - bunrei-service: the root holds its own bulk Torii key, consumer `capstone-data-intelligence`.
   Rejected: a copy of Bunrei's `bunrei` key.
-- bunrei-service: the ingest proof is the root's live script through a host-run Mikoshi. Rejected:
-  Mikoshi's own live Bunrei test, which runs against Mikoshi's stack, not the root's.
 - bunrei-image: the root stack runs one PostgreSQL server, `postgres` (5439), whose init script
   creates roles and databases `bunrei` and `mikoshi`. Role `mikoshi` is a superuser because
   pgvector 0.8.7 doesn't mark `vector` trusted and Mikoshi's migrator creates it. Rejected: the
   init script creating `vector`, which makes the stack create an extension and is unproven
   against sqlate's `ALTER EXTENSION`.
-- bunrei-image: the root's Bunrei builds from the published image, pinned only by the `FROM` of
-  `compose/bunrei/Dockerfile`, which currency's `FROM` scan reports against GHCR's tags.
-  Rejected: the git build context, which compiled Bunrei from source on each stack build.
-- mikoshi-image: Mikoshi's image tags as `image/v*`; a plain `vX.Y.Z` would release the Go
-  module. Images are self-contained: a node stage inside the Dockerfile builds the web client.
-  Rejected: copying a prebuilt `web/dist`.
-- mikoshi-image: the root's Mikoshi runs under its own `mikoshi` profile through `stack:mikoshi`,
-  which also starts Bunrei, its settings as `ENV` in `compose/mikoshi/Dockerfile`, whose `FROM`
-  pins the image.
-- mikoshi-image: the root's bulk `AI_GATEWAY_TOKEN` serves Mikoshi's search and chat; the
-  interactive key waits for `mikoshi-service`, since `hosting key issue` writes only
-  `AI_GATEWAY_TOKEN`.
+- mikoshi-image: the stack's Mikoshi presents the root's bulk `AI_GATEWAY_TOKEN` as its
+  embedding and agent token, and a caller-exported `MIKOSHI_EMBEDDING_TOKEN` or
+  `MIKOSHI_AGENT_TOKEN` overrides it (`development-secrets.md`). The interactive key waits for
+  `mikoshi-service`, since `hosting key issue` writes only `AI_GATEWAY_TOKEN`.
 - mikoshi-image: Mikoshi's image releases only when a `.showcase` task needs a newer one, and that
   task's brief plans it; `.mikoshi` briefs carry no image Release line.
 - demo-load: the load skips the live files; files upload one per run through a draft-16 Go
