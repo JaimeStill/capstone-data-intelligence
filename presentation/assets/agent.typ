@@ -41,7 +41,7 @@
     fn: "the search tool, in the context's scope",
     body: [#grid(columns: (1fr, 1fr), column-gutter: 6pt * S,
         half(role.engine, "words", [exact names, \ codes, terms]),
-        half(role.client, "meaning", [paraphrase, \ any language]))
+        half(role.client, "meaning", [paraphrase, \ multilingual model]))
       merged into one ranking, \ each hit citing its source], ref: <search>, w: W, size: S),
   sys((3, 2), role.engine, "\u{F0C0}", "Sub-agents",
     fn: "another context, by approval",

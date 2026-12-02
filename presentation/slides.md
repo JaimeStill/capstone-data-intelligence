@@ -279,10 +279,10 @@ The agent answers through hybrid search, words and meaning merged, in a loop on 
 <!--
 speaker_note: |
   The chat agent answers through search, and the search is hybrid. One ranking finds the exact
-  words, like names and codes; the other finds meaning, so a paraphrase or another language still
-  matches. The two are merged into one list, and every hit cites where its text came from. Search
-  only ever looks inside the context the session is in. Around it is a loop: the model can ask for
-  tools, like search, read, or a sub-agent, and every tool call passes a rule of allow, ask, or
+  words, like names and codes; the other finds meaning, on a multilingual embedding model, so a
+  paraphrase still matches. The two are merged into one list, and every hit cites where its text
+  came from. Search only ever looks inside the context the session is in. Around it is a loop:
+  the model can ask for tools, like search, read, or a sub-agent, and every tool call passes a rule of allow, ask, or
   deny; an ask waits for a person to approve it. Reaching into another context takes a recorded
   approval. The loop is written to move out of Mikoshi into a library. It's graduating; it isn't a
   library yet. Follow the figure: a person asks, the model asks for a tool, the rule decides, the
