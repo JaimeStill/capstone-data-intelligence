@@ -109,7 +109,7 @@ the items that match the dataset's identities exactly, and nothing else.
 
 ## Progress
 
-slices 5/5 committed · standards ✓ · spec ✓ · editor —
+slices 5/5 committed · standards ✓ · spec ✓ · editor ✓
 
 ## Decisions
 
@@ -136,23 +136,11 @@ slices 5/5 committed · standards ✓ · spec ✓ · editor —
   `mikoshi-service`, since `hosting key issue` writes only `AI_GATEWAY_TOKEN`.
 - mikoshi-image: Mikoshi's image releases only when a `.showcase` task needs a newer one, and that
   task's brief plans it; `.mikoshi` briefs carry no image Release line.
-- demo-load: the load skips the live files; files upload one per run through a draft-16 Go
-  command, a root Go module (`cmd/`, `flag`) on go-web-sdk's `upload.Client`. Rejected: draft-16
-  in bash and curl; go-cli-sdk, whose command graph a single verb leaves empty.
-- demo-load: `tree load` loads items, records named `<id>.json`, and references after the
-  contexts; it and `tree reset` (which also deletes matching items) match by type, name, and
-  sha256.
-- demo-load: `dataset:live` covers the full load and waits for every item's ingest `completed`;
-  the share, tour, and authored list review is a slice after the first ingested load. Tests extend
-  the curl stub and run `go test` on `upload.Handler`.
-- demo-load: an upload's Content-Type is docproc v0.12.0's `route` Kind mapped by the command's
-  table (the extension inside ZIP and OLE2, `text/plain` for Text, `application/octet-stream` for
-  Unrouted). Rejected: gabriel-vasile/mimetype, a second detector that can disagree with Bunrei's
-  routing; `net/http.DetectContentType`, 6 of the dataset's 12 types; an extension table.
-- demo-load: `tree reset` also deletes the live files' items, by exact type, name, and sha256.
-- demo-load: `tree load` refuses before any upload when a file is missing from the cache, naming
-  `dataset source fetch`; it never fetches.
-- demo-load: the root's Go module runs the go-elemental check gates under the root's currency.
+- demo-load: the uploader is a root Go command on go-web-sdk's `upload.Client`. Rejected:
+  draft-16 in bash and curl; go-cli-sdk, whose command graph a single verb leaves empty.
+- demo-load: an upload's Content-Type comes from docproc's `route` Kind. Rejected:
+  gabriel-vasile/mimetype, a second detector that can disagree with Bunrei's routing;
+  `net/http.DetectContentType`, which names 6 of the dataset's 12 types; an extension table.
 
 ## Pending edits
 
@@ -169,3 +157,8 @@ slices 5/5 committed · standards ✓ · spec ✓ · editor —
 - coordinator · roadmap/web-client-backlog.toml: web-app-sdk's `upload.ts` sends no Content-Type
   when the browser gives a file no type, and go-web-sdk's `upload.Handler` then refuses it
   (likely for `.one`, `.msg`, `.heic` added in Mikoshi's client).
+- coordinator · roadmap/bunrei-backlog.toml: Bunrei's audio transcription prompt leaks into the
+  transcript. The ingested transcript of Ghosts in the Machine ends with "Follow these specific
+  instructions for formatting the answer: Only output the transcription, with no newlines. When
+  transcribing numbers, write the digits…", and search and chat citations surface it (Bunrei
+  image/v0.1.0, seen in demo-load's review).
