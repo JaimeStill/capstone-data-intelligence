@@ -216,8 +216,9 @@ speaker_note: |
   The client is web-native. It's built on the browser's own standards, four of our own packages,
   and one small third-party library, Lit. There's no framework ecosystem to keep up with, and no
   virtual DOM. Those four packages are versioned and released like any other library, so the next
-  application starts from the same foundation. Six of the client's seven views are built; the
-  signal-flow view is still a placeholder. And because the selected context lives in the address
+  application starts from the same foundation. Most of the client is built; the signal-flow view
+  is still a placeholder, and so are the item view's panes for versions, stages, and lineage. And
+  because the selected context lives in the address
   bar, a link or a reload opens exactly the same view. Read the figure from the bottom up: the
   browser's standards, then Lit, then the four packages, from the visual foundation and the icons,
   through the components, to the application runtime, with Mikoshi's client on top. Each package
@@ -244,15 +245,15 @@ One keyed endpoint: the key sets the priority, and the cloud takes overflow when
 
 <!-- alignment: center -->
 
-Under full bulk load, an interactive request began answering in 0.5–2.5 s while bulk waited 16.6–21.9 s.
+Under full bulk load on the agent model, an interactive request began answering in 0.5–2.5 s while bulk waited 16.6–21.9 s.
 
 <!--
 speaker_note: |
   Torii is one routing point for every model call. Each consumer holds its own key, and the key's
   class, interactive or bulk, sets its priority. Our own hardware answers first, and the cloud
   takes the overflow only when a local host can't. The numbers at the bottom were measured: with
-  bulk work saturating the hosts, an interactive request still began answering within two and a
-  half seconds. The gateway can also spread one model's load across a second host. That waits on
+  bulk work saturating the hosts, an interactive request on the agent model still began answering
+  within two and a half seconds. The gateway can also spread one model's load across a second host. That waits on
   hardware, and we haven't exercised it yet. On the left are the two kinds of key: a person
   waiting on an answer, and bulk ingest with thousands of parts. In the middle is the one
   endpoint. On the right, our local hosts come first, and the cloud takes overflow for the agent,
@@ -267,7 +268,7 @@ The chat agent
 
 <!-- font_size: 2 -->
 
-A loop with tools, approvals, sessions, and sub-agents: a feature on its way to becoming a library.
+The agent answers through hybrid search, words and meaning merged, in a loop on its way to becoming a library.
 
 <!-- font_size: 1 -->
 
@@ -277,25 +278,26 @@ A loop with tools, approvals, sessions, and sub-agents: a feature on its way to 
 
 <!--
 speaker_note: |
-  The chat agent is a loop. The model can ask for tools, like search, read, or a sub-agent, and
-  every tool call passes a rule of allow, ask, or deny; an ask waits for a person to approve it.
-  The tools see only the context the session is in. Reaching into another context takes a recorded
-  approval, and a sub-agent's answer is saved there along with where it came from. The search
-  behind it is hybrid: one ranking on words, one on meaning, merged. The loop is written to move
-  out of Mikoshi into a library. It's graduating; it isn't a library yet. Follow the loop in the
-  figure: a person asks, the model answers or asks for a tool, the rule decides, and the results
-  feed the next model call. Every turn is saved, so a session can pick up where it left off.
-  Sources: resources.md, "Agent artifacts".
+  The chat agent answers through search, and the search is hybrid. One ranking finds the exact
+  words, like names and codes; the other finds meaning, so a paraphrase or another language still
+  matches. The two are merged into one list, and every hit cites where its text came from. Search
+  only ever looks inside the context the session is in. Around it is a loop: the model can ask for
+  tools, like search, read, or a sub-agent, and every tool call passes a rule of allow, ask, or
+  deny; an ask waits for a person to approve it. Reaching into another context takes a recorded
+  approval. The loop is written to move out of Mikoshi into a library. It's graduating; it isn't a
+  library yet. Follow the figure: a person asks, the model asks for a tool, the rule decides, the
+  search answers, and the results feed the next model call.
+  Sources: resources.md, "Agent artifacts"; the progress page, "Hybrid search".
 -->
 
 <!-- end_slide -->
 
-Ingest survives a killed replica
+Built so a job survives a killed replica
 ===
 
 <!-- font_size: 2 -->
 
-Kill a Bunrei replica mid-job, and the job finishes anyway: another replica takes it over, reuses the work already done, and the result is checked before it counts.
+Bunrei reports each job as events, from queued to a final tally, and Mikoshi follows them. If a replica dies mid-job, another takes over, reuses the work done, and the tally is checked before it counts.
 
 <!-- font_size: 1 -->
 
@@ -309,15 +311,15 @@ The recovery path is built into both services. Showing it live waits on a second
 
 <!--
 speaker_note: |
-  Ingest is built to survive failure. If a Bunrei replica is killed in the middle of a job, the
-  job isn't lost: the queue hands it to another replica. That replica reuses the model results
-  that were already finished, picks up from the job's last checkpoint, and completes. Mikoshi
-  counts the content as ingested only when the final tally of the work matches what it received.
-  The path is built into both services. Showing it live needs a second replica in the stack, and
-  that comes with the acceptance run, which is still ahead. The numbered steps in the figure
-  follow that order: handed over, replayed from the cache with no new model call, resumed at the
-  checkpoint, and checked against the final tally. A job is delivered at most five times before
-  it's set aside, so a failure that keeps repeating doesn't loop forever.
+  Ingest and processing report their progress as events. Each Bunrei job is its own stream: queued,
+  started, then its parts, batches, and checkpoints, and finally a tally of everything it did.
+  Mikoshi follows that stream instead of asking again and again, and commits each batch as it
+  arrives. Because the job lives in its events, it's built to survive failure. If a replica is
+  killed in the middle of a job, the queue hands it to another, which reuses the finished model
+  results, picks up from the last checkpoint, and completes. Mikoshi counts the content as
+  ingested only when its count matches the final tally. The path is built into both services, but
+  showing it live needs a second replica in the stack, and that comes with the acceptance run,
+  which is still ahead. The numbered steps in the figure follow that order.
   Sources: Bunrei docs/configuration.md and docs/events.md; resources.md, "What the capstone can show".
 -->
 
@@ -476,8 +478,8 @@ speaker_note: |
   records, so an agent's context is one layer at a time: one repository, its standards, one slice
   of work, and the released versions of what sits below it. Standards and releases flow down.
   Findings flow back up: they queue as edits for a library's next release, and good decisions get
-  promoted into principles. On the capstone's first morning, three short contract notes were
-  enough to let both services be built side by side. In the figure, the architecture sits at the
+  promoted into principles. On the capstone's first morning, the foundation's three shared
+  contracts, written as short notes, were enough to let both services be built side by side. In the figure, the architecture sits at the
   top, then the libraries, the services, and the integration root, and the dashed box is one
   agent's context. That's what keeps each agent's task small enough to get right. When an agent
   finds something wrong in a layer below, it doesn't patch it locally; it records the finding for
@@ -497,15 +499,15 @@ The capstone repositories: under a week
 <!-- list_item_newlines: 2 -->
 
 * **Built on the groundwork.** Three repositories, created in the same minute on 27 November.
-* **Day one.** Six shared contracts, the local stack, and the demo dataset, by mid-afternoon.
+* **Day one.** Six foundation tasks: three shared contracts, the local stack, and the demo dataset among them, by mid-afternoon.
 * **Gaps went down a layer.** When a service needed something, a library gained it: 64 library releases in six days.
 * **Running, not finished.** Both services run from published images with live ingest; the acceptance run is still ahead.
 
 <!--
 speaker_note: |
   Here is what the groundwork bought. The three capstone repositories were created on the morning
-  of 27 November, and by mid-afternoon the shared contracts, the local stack, and the demo dataset
-  were in place. Mikoshi's first feature merged less than two hours after its repository existed,
+  of 27 November, and by mid-afternoon the foundation's six tasks were done: the three shared
+  contracts, the local stack, and the demo dataset among them. Mikoshi's first feature merged less than two hours after its repository existed,
   and Bunrei was complete in about two and a half days. To be precise about the claim: under a
   week means the capstone repositories, standing on the 150 days before them. And it's running,
   not finished: Mikoshi has 11 of its 38 tasks to go, and the acceptance run is ahead. Over those
@@ -518,12 +520,12 @@ speaker_note: |
 
 <!-- end_slide -->
 
-One fix, six repositories, two hours
+One task, six repositories, two hours
 ===
 
 <!-- font_size: 2 -->
 
-The demo load found three defects. One task fixed each in the library it belonged to, released them in order, and proved it live.
+The demo load found three defects. One task fixed each in its library, carried the fixes through Bunrei's image and the root in order, and proved it live.
 
 <!-- font_size: 1 -->
 

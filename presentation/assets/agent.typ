@@ -1,15 +1,21 @@
-// agent: Mikoshi's chat agent loop. A model call may ask for tools; every call passes a policy of
-// allow, deny or ask; an ask waits for a person; results feed the next model call; sub-agents
-// reach another context only with approval; sessions persist. The loop is graduating toward a
-// library and is not one yet.
+// agent: Mikoshi's chat agent loop, answering through hybrid search. A model call may ask for
+// tools; every call passes a policy of allow, deny or ask; an ask waits for a person; the search
+// tool ranks the context's chunks on words and on meaning and merges the two; results feed the next
+// model call; sub-agents reach another context only with approval; sessions persist. The loop is
+// graduating toward a library and is not one yet.
 #import "design/sv2.typ": *
 #show: canvas
 
 #let S = 1.5
 #let W = 165pt * S
 #let e-wait = (paint: role.gateway, thickness: tokens.stroke-emphasis, dash: "dotted")
+#let half(accent, name, what) = block(width: 100%, inset: 6pt * S, radius: tokens.radius-shape,
+  stroke: tokens.stroke-default + accent,
+  stack(dir: ttb, spacing: 4pt * S,
+    text(size: tokens.size-label * S, weight: tokens.weight-bold, fill: accent, name),
+    text(size: tokens.size-label * S, fill: palette.ink, what)))
 #diagram(
-  spacing: (1.6 * tokens.space-between-shapes, 1.4 * tokens.space-between-shapes),
+  spacing: (1.6 * tokens.space-between-shapes, 1.6 * tokens.space-between-shapes),
   mark-scale: 130%,
 
   sys((0, 0), role.client, "\u{F086}", "A person asks",
@@ -31,11 +37,17 @@
   sys((2, 1), role.cloud, "\u{F007}", "A person decides",
     fn: "approve, always, or deny",
     body: [the same answer resumes; \ "always" saves a rule], ref: <dec>, w: W, size: S),
-  sys((3, 1), role.engine, "\u{F0C0}", "Sub-agents",
+  sys((3, 1), role.std, "\u{F002}", "Hybrid search",
+    fn: "the search tool, in the context's scope",
+    body: [#grid(columns: (1fr, 1fr), column-gutter: 6pt * S,
+        half(role.engine, "words", [exact names, \ codes, terms]),
+        half(role.client, "meaning", [paraphrase, \ any language]))
+      merged into one ranking, \ each hit citing its source], ref: <search>, w: W, size: S),
+  sys((3, 2), role.engine, "\u{F0C0}", "Sub-agents",
     fn: "another context, by approval",
     body: [read-only, in parallel; \ answers saved as analyses], ref: <sub>, w: W, size: S),
 
-  node((1.5, 2), name: <grad>, block(width: 3.4 * W,
+  node((1, 2), name: <grad>, block(width: 2.4 * W,
       stack(dir: ttb, spacing: 8pt,
         text(size: tokens.size-title * S, weight: tokens.weight-bold, fill: role.gateway,
           "Graduating toward a library, not one yet"),
@@ -50,6 +62,7 @@
   flow(<pol>, <dec>, label: "ask", size: S),
   flow(<tools>, <model>, stroke: e-resp, label: "results → next model call", bend: -28deg, size: S),
   flow(<dec>, <tools>, label: "approve", size: S),
-  flow(<tools>, <sub>, label: "start a sub-agent", size: S),
+  flow(<tools>, <search>, label: "search", size: S),
+  flow(<tools>, <sub>, label: [start a \ sub-agent], side: right, bend: 110deg, size: S),
   flow(<model>, <sess>, stroke: e-aux, label: "commit", size: S),
 )

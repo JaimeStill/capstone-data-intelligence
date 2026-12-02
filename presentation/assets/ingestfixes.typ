@@ -10,8 +10,8 @@
   spacing: (2.2 * tokens.space-between-shapes, 1.6 * tokens.space-between-shapes),
   mark-scale: 130%,
 
-  sys((0, 1), role.client, "\u{F007}", "Brief approved",
-    fn: "08:03",
+  sys((0, 1), role.client, "\u{F007}", "One task",
+    fn: "brief approved · 08:03",
     body: [three defects \ the demo load found], ref: <brief>, w: W, size: S),
 
   sys((1, 0), role.engine, "\u{F02D}", "docproc",
