@@ -133,7 +133,7 @@
 ## Progress
 
 slices 12/12 committed (docproc 7d2b7d8, 821ef72; go-web-sdk bbb5dd3, 46c9d5d; go-ai 2f4ba11, f8d19ad;
-docinfer f0d2b22, 957f266; bunrei e097a13, d6cc4e0, 2b14255; root 351a1ea; go-ai 53f8694 infer) · standards — · spec — · editor —
+docinfer f0d2b22, 957f266; bunrei e097a13, d6cc4e0, 2b14255; root 351a1ea; go-ai 53f8694 infer) · standards ✓ (root 5e6e5ea; go-ai d7f1358; go-web-sdk ca0a2f9) · spec — · editor —
 - probe, slice 8: Ghosts' window 8 (sha256 7169e149…), chat mode, `audio` alias, default
   instruction, temperature 0, 3 runs each. Before: "Follow these specific instructions for
   formatting the answer: Only output the transcription, with no newlines. When transcribing
