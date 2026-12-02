@@ -74,7 +74,7 @@ test_bunrei_not_answering_is_refused_naming_bunrei() {
   write_stub curl 'exit 7'
   run_ingest
   assert_equal "status" "$status" 1
-  assert_equal "err" "$err" "ingest-live: Bunrei does not answer at http://bunrei.test:8081; start it with mise run stack:bunrei, or set BUNREI_URL"
+  assert_equal "err" "$err" "ingest-live: Bunrei does not answer at http://bunrei.test:8081; start it with mise run stack:mikoshi, or set BUNREI_URL"
 }
 
 test_mikoshi_not_answering_is_refused_naming_mikoshi_url() {

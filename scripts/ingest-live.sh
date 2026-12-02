@@ -7,11 +7,9 @@
 # Run it through `mise run ingest:live`; `mise run check` never runs it.
 #
 # Prerequisites, none of which it starts:
-# - the root's compose stack with Bunrei, through `mise run stack:bunrei`;
-# - Mikoshi running on the host against that stack, with MIKOSHI_BUNREI_BASE_URL naming
-#   Bunrei's /api root;
-# - BUNREI_URL naming Bunrei, http://127.0.0.1:8081 unless set;
-# - MIKOSHI_URL naming Mikoshi, http://localhost:8080 unless set;
+# - the root's compose stack with Bunrei and Mikoshi, through `mise run stack:mikoshi`;
+# - BUNREI_URL naming Bunrei, http://127.0.0.1:3000 unless set;
+# - MIKOSHI_URL naming Mikoshi, http://localhost:5000 unless set;
 # - curl and jq on PATH.
 #
 # INGEST_TIMEOUT sets the seconds it waits for the ingest to end, 300 unless set, and
@@ -25,8 +23,8 @@ root=$(cd "$(dirname "$(readlink -f -- "${BASH_SOURCE[0]}")")/.." && pwd)
 # shellcheck source=lib/mikoshi.sh
 source "$root/lib/mikoshi.sh"
 
-bunrei=${BUNREI_URL:-http://127.0.0.1:8081}
-url=${MIKOSHI_URL:-http://localhost:8080}
+bunrei=${BUNREI_URL:-http://127.0.0.1:3000}
+url=${MIKOSHI_URL:-http://localhost:5000}
 timeout=${INGEST_TIMEOUT:-300}
 poll=${INGEST_POLL:-5}
 item=''
@@ -47,7 +45,7 @@ remove() {
 }
 
 if ! response=$(curl -s -w '\n%{http_code}' "$bunrei/readyz"); then
-  fail "Bunrei does not answer at $bunrei; start it with mise run stack:bunrei, or set BUNREI_URL"
+  fail "Bunrei does not answer at $bunrei; start it with mise run stack:mikoshi, or set BUNREI_URL"
 fi
 [[ ${response##*$'\n'} == 200 ]] ||
   fail "Bunrei is not ready at $bunrei: /readyz answered ${response##*$'\n'}"

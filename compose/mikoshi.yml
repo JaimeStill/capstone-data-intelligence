@@ -1,0 +1,23 @@
+# The development stack's Mikoshi under the mikoshi profile, built from compose/mikoshi/Dockerfile.
+# See context/stack.md
+# See architecture/principles/development-secrets.md
+services:
+  mikoshi:
+    profiles:
+      - mikoshi
+    build:
+      context: mikoshi
+    depends_on:
+      bunrei:
+        condition: service_healthy
+      nats:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      seaweedfs:
+        condition: service_healthy
+    environment:
+      MIKOSHI_EMBEDDING_TOKEN: ${AI_GATEWAY_TOKEN:-}
+      MIKOSHI_AGENT_TOKEN: ${AI_GATEWAY_TOKEN:-}
+    ports:
+      - "127.0.0.1:${MIKOSHI_PORT:-5000}:8080"

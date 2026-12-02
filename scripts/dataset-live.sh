@@ -9,9 +9,8 @@
 # Run it through `mise run dataset:live`; `mise run check` never runs it.
 #
 # Prerequisites, none of which it starts:
-# - the root's compose stack, through `mise run stack:up`, for postgres on 127.0.0.1:5439;
-# - Mikoshi running on the host against that server's mikoshi database;
-# - MIKOSHI_URL naming that Mikoshi, http://localhost:8080 unless set;
+# - the root's compose stack with Mikoshi, through `mise run stack:mikoshi`;
+# - MIKOSHI_URL naming that Mikoshi, http://localhost:5000 unless set;
 # - curl and jq on PATH.
 #
 # usage: scripts/dataset-live.sh [definition], dataset/dataset.json unless given
@@ -23,7 +22,7 @@ root=$(cd "$(dirname "$(readlink -f -- "${BASH_SOURCE[0]}")")/.." && pwd)
 source "$root/lib/dataset.sh"
 
 definition=${1:-$root/dataset/dataset.json}
-url=${MIKOSHI_URL:-http://localhost:8080}
+url=${MIKOSHI_URL:-http://localhost:5000}
 
 fail() {
   echo "dataset-live: $1" >&2

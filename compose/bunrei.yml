@@ -17,7 +17,7 @@ services:
     environment:
       - AI_GATEWAY_TOKEN
     ports:
-      - "127.0.0.1:${BUNREI_PORT:-8081}:8080"
+      - "127.0.0.1:${BUNREI_PORT:-3000}:8080"
     volumes:
       - capstone-data-intelligence-bunrei-work:/var/lib/bunrei/work
 

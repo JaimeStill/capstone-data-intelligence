@@ -32,11 +32,11 @@ description = "Run a dataset command: mise run dataset -- <group> <verb> [args..
 run = "bin/dataset"
 
 [tasks."dataset:live"]
-description = "Run tree load, a second tree load, tree reset, and tree load against the Mikoshi at MIKOSHI_URL, asserting each step's counts and the tree it leaves; needs the stack up and Mikoshi running against the mikoshi database of its PostgreSQL on 5439, and mise run check never runs it"
+description = "Run tree load, a second tree load, tree reset, and tree load against the Mikoshi at MIKOSHI_URL, http://localhost:5000 unless set, asserting each step's counts and the tree it leaves; needs the stack's Mikoshi, through mise run stack:mikoshi, and mise run check never runs it"
 run = "bash scripts/dataset-live.sh"
 
 [tasks."ingest:live"]
-description = "Create a JSON record unique to the run through the Mikoshi at MIKOSHI_URL and wait up to INGEST_TIMEOUT seconds, 300 unless set, for its ingest to end, passing only when it ends completed, then delete the record; needs Bunrei answering /readyz at BUNREI_URL, through mise run stack:bunrei, and a host-run Mikoshi with MIKOSHI_BUNREI_BASE_URL naming Bunrei's /api root, and mise run check never runs it"
+description = "Create a JSON record unique to the run through the Mikoshi at MIKOSHI_URL and wait up to INGEST_TIMEOUT seconds, 300 unless set, for its ingest to end, passing only when it ends completed, then delete the record; needs Bunrei answering /readyz at BUNREI_URL, http://127.0.0.1:3000 unless set, and Mikoshi at MIKOSHI_URL, http://localhost:5000 unless set, both through mise run stack:mikoshi, and mise run check never runs it"
 run = "bash scripts/ingest-live.sh"
 
 [tasks.currency]
@@ -56,12 +56,17 @@ description = "Build and start the compose stack with Bunrei, its bunrei profile
 secrets = ["AI_GATEWAY_TOKEN"]
 run = "docker compose --profile bunrei up -d --build --wait || { docker compose --profile bunrei logs; exit 1; }"
 
+[tasks."stack:mikoshi"]
+description = "Build and start the compose stack with Bunrei and Mikoshi, their bunrei and mikoshi profiles, granted AI_GATEWAY_TOKEN, the key Bunrei and Mikoshi send the model gateway, and wait until every service is healthy; print the stack's logs if it fails"
+secrets = ["AI_GATEWAY_TOKEN"]
+run = "docker compose --profile bunrei --profile mikoshi up -d --build --wait || { docker compose --profile bunrei --profile mikoshi logs; exit 1; }"
+
 [tasks."stack:down"]
-description = "Stop the compose stack under every profile, Bunrei included, keeping its volumes"
+description = "Stop the compose stack under every profile, Bunrei and Mikoshi included, keeping its volumes"
 run = "docker compose --profile '*' down"
 
 [tasks."stack:reset"]
-description = "Stop the compose stack under every profile, Bunrei included, and drop its volumes"
+description = "Stop the compose stack under every profile, Bunrei and Mikoshi included, and drop its volumes"
 run = "docker compose --profile '*' down -v"
 
 [tasks."stack:smoke"]

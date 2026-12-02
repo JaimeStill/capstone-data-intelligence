@@ -16,7 +16,8 @@ Each service publishes one port on 127.0.0.1, and an environment variable overri
 | `nats` | 4226 | `NATS_PORT` | `nats://127.0.0.1:4226` |
 | `postgres` | 5439 | `POSTGRES_PORT` | `postgres://bunrei:bunrei@127.0.0.1:5439/bunrei`, `postgres://mikoshi:mikoshi@127.0.0.1:5439/mikoshi` |
 | `seaweedfs` | 8335 | `SEAWEEDFS_S3_PORT` | `http://127.0.0.1:8335` |
-| `bunrei` | 8081 | `BUNREI_PORT` | `http://127.0.0.1:8081` |
+| `bunrei` | 3000 | `BUNREI_PORT` | `http://127.0.0.1:3000` |
+| `mikoshi` | 5000 | `MIKOSHI_PORT` | `http://127.0.0.1:5000` |
 
 NATS takes no credentials. The PostgreSQL server holds database `bunrei`, owned by role `bunrei`
 with password `bunrei`, and database `mikoshi`, owned by role `mikoshi` with password `mikoshi`;
@@ -28,7 +29,7 @@ server's own superuser is `postgres`, password `postgres`. The S3 gateway takes 
 clear as `architecture/principles/development-secrets.md`, "What is not a secret", allows.
 
 Each service keeps its data in a named volume: JetStream's file storage, the PostgreSQL server's
-data directory, SeaweedFS's store, and Bunrei's work directory.
+data directory, SeaweedFS's store, and Bunrei's work directory. Mikoshi mounts no volume.
 
 ## Bunrei
 
@@ -42,31 +43,61 @@ is healthy, and keeps `/var/lib/bunrei/work` on its own volume. It reports healt
 answers 200, which the health check probes with the image's bash, since the image has no curl.
 
 Bunrei receives `AI_GATEWAY_TOKEN` only from the environment that starts it, and only
-`stack:bunrei` is granted it. The root's [`fnox.toml`](../fnox.toml) holds the root's key, which
-ai-hosting's `hosting key issue` issued to the consumer `capstone-data-intelligence` in the bulk
-class. The file encrypts it to the root's recipients, `laptop` and `backup`. Anyone else issues a
-key of their own the same way and supplies it as `architecture/principles/development-secrets.md`,
-"Supplying your own values", says.
+`stack:bunrei` and `stack:mikoshi` are granted it. The root's [`fnox.toml`](../fnox.toml) holds
+the root's key, which ai-hosting's `hosting key issue` issued to the consumer
+`capstone-data-intelligence` in the bulk class. The file encrypts it to the root's recipients,
+`laptop` and `backup`. Anyone else issues a key of their own the same way and supplies it as
+`architecture/principles/development-secrets.md`, "Supplying your own values", says.
+
+## Mikoshi
+
+[`compose/mikoshi.yml`](../compose/mikoshi.yml) runs Mikoshi under the compose profile `mikoshi`,
+so `stack:up` and `stack:bunrei` leave it out.
+[`compose/mikoshi/Dockerfile`](../compose/mikoshi/Dockerfile) pins capstone-mikoshi's published
+image, `ghcr.io/jaimestill/capstone-mikoshi:0.1.0`, in its `FROM`, and sets Mikoshi's settings as
+`MIKOSHI_*` variables over the image's base configuration, with `MIKOSHI_ENV` unset, so the build
+compiles nothing. The image embeds the web client, which Mikoshi serves at `/`.
+
+| Variable | Value |
+|---|---|
+| `MIKOSHI_DATABASE_HOST` | `postgres` |
+| `MIKOSHI_DATABASE_NAME`, `_USER`, `_PASSWORD` | `mikoshi` each |
+| `MIKOSHI_STORAGE_ENDPOINT`, `_ACCOUNT`, `_KEY` | `http://seaweedfs:8333`, `admin`, `secret` |
+| `MIKOSHI_NATS_URL`, `MIKOSHI_INGEST_NATS_QUEUE_URL`, `MIKOSHI_BUNREI_NATS_URL` | `nats://nats:4222` |
+| `MIKOSHI_BUNREI_BASE_URL` | `http://bunrei:8080/api`, Bunrei's API root |
+| `MIKOSHI_EMBEDDING_BASE_URL`, `_MODEL` | `http://gb10-2:3000/embedding/v1`, `embedding` |
+| `MIKOSHI_AGENT_BASE_URL` | `http://gb10-2:3000/agent/v1` |
+
+Mikoshi starts once Bunrei, `nats`, `postgres`, and `seaweedfs` are healthy, and reports healthy
+while `/readyz` answers 200, probed with the image's bash as Bunrei's is. Compose passes
+`AI_GATEWAY_TOKEN` to it as `MIKOSHI_EMBEDDING_TOKEN` and `MIKOSHI_AGENT_TOKEN`, so search and
+chat use the root's bulk-class key.
+
+Mikoshi runs its migrations, the `vector` extension's included, at startup. Once it has,
+`stack:smoke` fails on database `mikoshi` with `extension "vector" already exists`, and
+`stack:reset` clears it; run `stack:smoke` before `stack:mikoshi`.
 
 ## Tasks
 
 - `mise run stack:up` builds and starts the stack and waits until every service is healthy.
 - `mise run stack:bunrei` does the same with Bunrei, granted `AI_GATEWAY_TOKEN`; the first build
   pulls Bunrei's image from GitHub's container registry.
-- `mise run stack:down` stops it, Bunrei included, and keeps the volumes.
-- `mise run stack:reset` stops it, Bunrei included, and drops the volumes, so the next `stack:up`
-  starts empty.
+- `mise run stack:mikoshi` does the same with Bunrei and Mikoshi, granted `AI_GATEWAY_TOKEN`; the
+  first build pulls Mikoshi's image from GitHub's container registry.
+- `mise run stack:down` stops it, Bunrei and Mikoshi included, and keeps the volumes.
+- `mise run stack:reset` stops it, Bunrei and Mikoshi included, and drops the volumes, so the next
+  `stack:up` starts empty.
 - `mise run stack:smoke` proves each service of the running stack does its job, then deletes
   what it created; [`smoke.sh`](../scripts/smoke.sh) says how.
-- `mise run ingest:live` proves ingest through Bunrei. Against the stack that `stack:bunrei`
-  starts and a Mikoshi run on the host ([Where the services run](#where-the-services-run)), it
-  creates a record through Mikoshi, passes only when the record's ingest ends `completed`, and
-  deletes the record; [`ingest-live.sh`](../scripts/ingest-live.sh) says how.
+- `mise run ingest:live` proves ingest through Bunrei. Against the stack that `stack:mikoshi`
+  starts, it creates a record through Mikoshi on 5000, passes only when the record's ingest ends
+  `completed`, and deletes the record; [`ingest-live.sh`](../scripts/ingest-live.sh) says how.
+- `mise run dataset:live` exercises the same Mikoshi ([`dataset.md`](dataset.md), "Commands").
 
 `mise run currency` reports every root pin that trails its latest release: the stack's Dockerfile
-`FROM` tags, pgvector's source version, and the root's mise tools. It compares Bunrei's `FROM`
-tag with the image's tags on GitHub's container registry. `mise run upgrade` moves those pins to
-their latest release.
+`FROM` tags, pgvector's source version, and the root's mise tools. It compares Bunrei's and
+Mikoshi's `FROM` tags with each image's tags on GitHub's container registry. `mise run upgrade`
+moves those pins to their latest release.
 
 ## What the stack creates and exposes
 
@@ -94,16 +125,14 @@ interactive class; ai-hosting's
 [gateway document](https://github.com/standards-lab/ai-hosting/blob/6f7c1b327ef73f8dc8e78a5663b8c79fb24b76ea/docs/gateway.md#keys)
 defines the classes and their limits. `.bunrei` `jobs` and `.mikoshi` `hybrid-search` each issue
 their service's key with ai-hosting's `hosting key issue`, into that repository's own
-`fnox.toml`. The Bunrei this stack runs presents the root's own bulk-class key instead
-([Bunrei](#bunrei)).
+`fnox.toml`. The Bunrei and Mikoshi this stack runs present the root's own bulk-class key
+instead ([Bunrei](#bunrei), [Mikoshi](#mikoshi)).
 
-## Where the services run
+## Running Mikoshi on the host
 
-Bunrei runs in the stack under `stack:bunrei`. Mikoshi runs on the host against these loopback
-ports until `.showcase` `mikoshi-service` brings it into the stack.
-
-Mikoshi runs from its checkout under `MIKOSHI_ENV=local`, which its `mise.toml` sets, with these
-overrides of its local overlay:
+For Mikoshi's own development, Mikoshi runs from its checkout under `MIKOSHI_ENV=local`, which its
+`mise.toml` sets, against the stack that `stack:bunrei` starts, with these overrides of its local
+overlay:
 
 | Variable | Value | What it reaches |
 |---|---|---|
@@ -115,20 +144,11 @@ overrides of its local overlay:
 | `MIKOSHI_INGEST_NATS_QUEUE_URL` | `nats://127.0.0.1:4226` | `nats`, for ingest's follow queue |
 | `MIKOSHI_STORAGE_ENDPOINT` | `http://127.0.0.1:8335` | `seaweedfs`; the overlay names the access key `admin` |
 | `MIKOSHI_STORAGE_KEY` | `secret` | `seaweedfs`'s secret key, or set it in a `secrets.json` |
-| `MIKOSHI_BUNREI_BASE_URL` | `http://127.0.0.1:8081/api` | `bunrei`, which serves its API under `/api` |
+| `MIKOSHI_BUNREI_BASE_URL` | `http://127.0.0.1:3000/api` | `bunrei`, which serves its API under `/api` |
 
 The overlay already reads Bunrei's job stream on `nats://127.0.0.1:4226`. When
 `MIKOSHI_BUNREI_BASE_URL` is unset, ingest is off and every item stays `pending`. When it names
 Bunrei's root without `/api`, Bunrei answers each submission with 404 and the ingest never leaves
-`pending`.
-
-- The server embeds the web client, so `client:build` runs first; Mikoshi's `mise run serve`
-  runs both. Ingest needs no model key of Mikoshi's own.
-- Mikoshi runs its migrations, the `vector` extension's included, at startup. Once it has,
-  `stack:smoke` fails on database `mikoshi` with `extension "vector" already exists`, and
-  `stack:reset` clears it.
-- It serves on 127.0.0.1:8080, which the default `MIKOSHI_URL` of `ingest:live` and of the dataset
-  suite reaches.
-
-`mise run ingest:live` proves the pair ingests a record end to end, and `mise run dataset:live`
-exercises Mikoshi ([`dataset.md`](dataset.md), "Commands").
+`pending`. The server embeds the web client, so `client:build` runs first; Mikoshi's
+`mise run serve` runs both. It serves on 127.0.0.1:8080, so `ingest:live` and `dataset:live`
+reach it with `MIKOSHI_URL=http://127.0.0.1:8080`.

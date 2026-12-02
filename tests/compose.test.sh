@@ -5,7 +5,13 @@
 # capstone-bunrei's published image at an exact version, connecting to the database and role the
 # server's init script creates for it, published on loopback, healthy only while its /readyz
 # answers 200, starting once each service it names is healthy, with a work volume of its own, and
-# with AI_GATEWAY_TOKEN passed through from the caller's environment only.
+# with AI_GATEWAY_TOKEN passed through from the caller's environment only. Under the bunrei and
+# mikoshi profiles it resolves the mikoshi service built from compose/mikoshi, whose Dockerfile pins
+# capstone-mikoshi's published image at an exact version and names the stack's services and
+# Bunrei's /api root, connecting to the database and role the init script creates for it,
+# published on loopback, healthy only while its /readyz answers 200, starting once Bunrei and each
+# service it names is healthy, with no mount and no MIKOSHI_ENV, and with AI_GATEWAY_TOKEN as its
+# embedding and agent tokens from the caller's environment only.
 # shellcheck source=tests/lib.sh
 source "$(dirname "$0")/lib.sh"
 
@@ -13,7 +19,7 @@ run_config() {
   local extra=$1
   shift
   # shellcheck disable=SC2086 # extra is a list of env assignments, split on purpose.
-  run env -u AI_GATEWAY_TOKEN -u BUNREI_PORT -u POSTGRES_PORT $extra docker compose \
+  run env -u AI_GATEWAY_TOKEN -u BUNREI_PORT -u MIKOSHI_PORT -u POSTGRES_PORT $extra docker compose \
     --project-directory "$repo" -f "$repo/compose.yml" "$@"
 }
 
@@ -23,12 +29,77 @@ bunrei_service() {
   bunrei=$(jq -c '.services.bunrei' <<<"$stack")
 }
 
+mikoshi_service() {
+  run_config "${1:-}" --profile bunrei --profile mikoshi config --format json
+  stack=$out
+  mikoshi=$(jq -c '.services.mikoshi' <<<"$stack")
+}
+
+dockerfile() {
+  sed -e ':a' -e '/\\$/{N;s/\\\n *//;ba}' "$repo/compose/$1/Dockerfile"
+}
+
+dockerfile_env() {
+  dockerfile "$1" | sed -n 's/^ENV  *//p' | tr ' ' '\n' | sed -n "s|^$2=||p"
+}
+
 bunrei_dockerfile() {
-  sed -e ':a' -e '/\\$/{N;s/\\\n *//;ba}' "$repo/compose/bunrei/Dockerfile"
+  dockerfile bunrei
 }
 
 bunrei_env() {
-  bunrei_dockerfile | sed -n 's/^ENV  *//p' | tr ' ' '\n' | sed -n "s|^$1=||p"
+  dockerfile_env bunrei "$1"
+}
+
+mikoshi_env() {
+  dockerfile_env mikoshi "$1"
+}
+
+# Asserts that the HEALTHCHECK of the service's Dockerfile probes /readyz on the port compose
+# publishes, and passes only while /readyz answers 200: assert_readiness_probe <service> <json>.
+assert_readiness_probe() {
+  local healthcheck probe target code want
+  assert_equal "compose healthcheck" "$(jq -c '.healthcheck' <<<"$2")" null
+  healthcheck=$(dockerfile "$1" | sed -n 's/^HEALTHCHECK .* CMD  *//p')
+  assert_equal "timings" "$(dockerfile "$1" | sed -n 's/^HEALTHCHECK \(.*\) CMD .*/\1/p')" \
+    "--start-period=30s --start-interval=1s --interval=5s --timeout=3s --retries=5"
+  assert_equal "test head" "$(jq -c '.[0:2]' <<<"$healthcheck")" '["bash","-c"]'
+  probe=$(jq -r '.[2]' <<<"$healthcheck")
+  target=/dev/tcp/127.0.0.1/$(jq -r '.ports[0].target' <<<"$2")
+  assert_contains "probed address" "$probe" "$target"
+  for code in 200 503; do
+    serve_readyz "$code"
+    run timeout 5 bash -c "${probe//"$target"//dev/tcp/127.0.0.1/$port}"
+    kill "$server"
+    wait "$server" 2>/dev/null
+    want=1
+    [[ $code == 200 ]] && want=0
+    assert_equal "probe status on $code" "$status" "$want"
+    assert_equal "probe stderr on $code" "$err" ""
+  done
+}
+
+# Prints the stack service each variable's address names, failing unless the service exists and
+# listens on the port named: address_hosts <env reader> <variable>...
+address_hosts() {
+  local reader=$1 variable address host port
+  shift
+  for variable in "$@"; do
+    address=$("$reader" "$variable")
+    address=${address#*://}
+    address=${address%%/*}
+    host=${address%%:*}
+    port=${address#"$host"}
+    port=${port#:}
+    jq -e --arg h "$host" '.services | has($h)' <<<"$stack" >/dev/null ||
+      fail "$variable names $host, which is not a service of the stack"
+    if [[ -n $port ]]; then
+      jq -e --arg h "$host" --argjson p "$port" \
+        '.services[$h] | any(.ports[]?; .target == $p) or any(.expose[]?; tostring == ($p | tostring))' \
+        <<<"$stack" >/dev/null || fail "$variable names port $port, which $host does not listen on"
+    fi
+    echo "$host"
+  done
 }
 
 needs_docker() {
@@ -116,7 +187,7 @@ test_bunrei_publishes_its_api_on_loopback() {
   needs_docker || return 0
   bunrei_service
   assert_equal ports "$(jq -c '[.ports[] | {host_ip, published, target}]' <<<"$bunrei")" \
-    '[{"host_ip":"127.0.0.1","published":"8081","target":8080}]'
+    '[{"host_ip":"127.0.0.1","published":"3000","target":8080}]'
   bunrei_service BUNREI_PORT=9181
   assert_equal "overridden port" "$(jq -r '.ports[0].published' <<<"$bunrei")" 9181
 }
@@ -128,46 +199,18 @@ test_bunrei_is_healthy_only_while_readyz_answers_200() {
     return 0
   }
   bunrei_service
-  assert_equal "compose healthcheck" "$(jq -c '.healthcheck' <<<"$bunrei")" null
-  local healthcheck probe target code want
-  healthcheck=$(bunrei_dockerfile | sed -n 's/^HEALTHCHECK .* CMD  *//p')
-  assert_equal "test head" "$(jq -c '.[0:2]' <<<"$healthcheck")" '["bash","-c"]'
-  probe=$(jq -r '.[2]' <<<"$healthcheck")
-  target=/dev/tcp/127.0.0.1/$(jq -r '.ports[0].target' <<<"$bunrei")
-  assert_contains "probed address" "$probe" "$target"
-  for code in 200 503; do
-    serve_readyz "$code"
-    run timeout 5 bash -c "${probe//"$target"//dev/tcp/127.0.0.1/$port}"
-    kill "$server"
-    wait "$server" 2>/dev/null
-    want=1
-    [[ $code == 200 ]] && want=0
-    assert_equal "probe status on $code" "$status" "$want"
-    assert_equal "probe stderr on $code" "$err" ""
-  done
+  assert_readiness_probe bunrei "$bunrei"
 }
 
 test_bunrei_reaches_each_service_it_names_once_it_is_healthy() {
   needs_docker || return 0
   bunrei_service
-  local variable address host port hosts=()
-  for variable in BUNREI_DATABASE_HOST BUNREI_STORAGE_ENDPOINT BUNREI_NATS_URL BUNREI_NATS_QUEUE_URL; do
-    address=$(bunrei_env "$variable")
-    address=${address#*://}
-    host=${address%%:*}
-    port=${address#"$host"}
-    port=${port#:}
-    jq -e --arg h "$host" '.services | has($h)' <<<"$stack" >/dev/null ||
-      fail "$variable names $host, which is not a service of the stack"
-    if [[ -n $port ]]; then
-      jq -e --arg h "$host" --argjson p "$port" 'any(.services[$h].ports[]?; .target == $p)' \
-        <<<"$stack" >/dev/null || fail "$variable names port $port, which $host does not listen on"
-    fi
-    hosts+=("$host")
-  done
+  local hosts
+  hosts=$(address_hosts bunrei_env BUNREI_DATABASE_HOST BUNREI_STORAGE_ENDPOINT BUNREI_NATS_URL \
+    BUNREI_NATS_QUEUE_URL)
   assert_equal depends_on \
     "$(jq -c '.depends_on | to_entries | map({(.key): .value.condition}) | add' <<<"$bunrei")" \
-    "$(printf '%s\n' "${hosts[@]}" | sort -u | jq -R '{(.): "service_healthy"}' | jq -sc add)"
+    "$(sort -u <<<"$hosts" | jq -R '{(.): "service_healthy"}' | jq -sc add)"
 }
 
 test_bunrei_keeps_its_work_directory_on_a_volume_of_its_own() {
@@ -188,6 +231,108 @@ test_bunrei_takes_the_key_only_from_the_callers_environment() {
     '[{"key":"AI_GATEWAY_TOKEN","value":null}]'
   bunrei_service AI_GATEWAY_TOKEN=fixture-key
   assert_equal "passed key" "$(jq -r '.environment.AI_GATEWAY_TOKEN' <<<"$bunrei")" fixture-key
+}
+
+test_mikoshi_is_only_under_its_profile() {
+  needs_docker || return 0
+  local profile
+  for profile in "" "--profile bunrei"; do
+    # shellcheck disable=SC2086 # profile is empty or one flag and its value, split on purpose.
+    run_config "" $profile config --services
+    assert_equal "status with [$profile]" "$status" 0
+    [[ $'\n'$out$'\n' != *$'\nmikoshi\n'* ]] || fail "mikoshi resolves with [$profile]"
+  done
+  mikoshi_service
+  assert_equal profiles "$(jq -c '.profiles' <<<"$mikoshi")" '["mikoshi"]'
+}
+
+test_mikoshi_builds_from_the_published_image_at_an_exact_version() {
+  needs_docker || return 0
+  mikoshi_service
+  assert_equal "build context" "$(jq -r '.build.context' <<<"$mikoshi")" "$repo/compose/mikoshi"
+  local from
+  from=$(grep '^FROM ' "$repo/compose/mikoshi/Dockerfile")
+  [[ $from =~ ^FROM\ ghcr\.io/jaimestill/capstone-mikoshi:[0-9]+\.[0-9]+\.[0-9]+$ ]] ||
+    fail "the Dockerfile does not pin capstone-mikoshi's published image at an exact version: $from"
+}
+
+test_mikoshi_connects_to_its_own_database_on_the_shared_server() {
+  local name user password
+  name=$(mikoshi_env MIKOSHI_DATABASE_NAME)
+  user=$(mikoshi_env MIKOSHI_DATABASE_USER)
+  password=$(mikoshi_env MIKOSHI_DATABASE_PASSWORD)
+  assert_equal host "$(mikoshi_env MIKOSHI_DATABASE_HOST)" postgres
+  assert_equal database "$name" mikoshi
+  grep -qx "CREATE DATABASE $name OWNER $user;" "$repo/compose/postgres/databases.sql" ||
+    fail "database $name is not created owned by $user"
+  grep -Eqx "CREATE ROLE $user LOGIN( SUPERUSER)? PASSWORD '$password';" "$repo/compose/postgres/databases.sql" ||
+    fail "role $user is not created with the password Mikoshi presents"
+}
+
+test_mikoshi_reaches_bunrei_through_its_api_root() {
+  assert_equal "Bunrei's base URL" "$(mikoshi_env MIKOSHI_BUNREI_BASE_URL)" http://bunrei:8080/api
+}
+
+test_mikoshi_reaches_the_gateways_embedding_and_agent() {
+  assert_equal "embedding base URL" "$(mikoshi_env MIKOSHI_EMBEDDING_BASE_URL)" http://gb10-2:3000/embedding/v1
+  assert_equal "embedding model" "$(mikoshi_env MIKOSHI_EMBEDDING_MODEL)" embedding
+  assert_equal "agent base URL" "$(mikoshi_env MIKOSHI_AGENT_BASE_URL)" http://gb10-2:3000/agent/v1
+}
+
+test_mikoshi_publishes_its_api_on_loopback() {
+  needs_docker || return 0
+  mikoshi_service
+  assert_equal ports "$(jq -c '[.ports[] | {host_ip, published, target}]' <<<"$mikoshi")" \
+    '[{"host_ip":"127.0.0.1","published":"5000","target":8080}]'
+  mikoshi_service MIKOSHI_PORT=9500
+  assert_equal "overridden port" "$(jq -r '.ports[0].published' <<<"$mikoshi")" 9500
+}
+
+test_mikoshi_is_healthy_only_while_readyz_answers_200() {
+  needs_docker || return 0
+  command -v python3 >/dev/null || {
+    skip "python3 is not on PATH"
+    return 0
+  }
+  mikoshi_service
+  assert_readiness_probe mikoshi "$mikoshi"
+}
+
+test_mikoshi_reaches_each_service_it_names_once_it_and_bunrei_are_healthy() {
+  needs_docker || return 0
+  mikoshi_service
+  local hosts
+  hosts=$(address_hosts mikoshi_env MIKOSHI_DATABASE_HOST MIKOSHI_STORAGE_ENDPOINT MIKOSHI_NATS_URL \
+    MIKOSHI_INGEST_NATS_QUEUE_URL MIKOSHI_BUNREI_NATS_URL MIKOSHI_BUNREI_BASE_URL)
+  assert_contains hosts "$hosts" bunrei
+  assert_equal depends_on \
+    "$(jq -c '.depends_on | to_entries | map({(.key): .value.condition}) | add' <<<"$mikoshi")" \
+    "$(sort -u <<<"$hosts" | jq -R '{(.): "service_healthy"}' | jq -sc add)"
+}
+
+test_mikoshi_takes_its_configuration_only_from_its_dockerfile() {
+  needs_docker || return 0
+  mikoshi_service
+  assert_equal volumes "$(jq -c '.volumes // []' <<<"$mikoshi")" '[]'
+  if dockerfile mikoshi | grep -q 'MIKOSHI_ENV='; then
+    fail "the Dockerfile sets MIKOSHI_ENV"
+  fi
+  assert_equal "compose environment" "$(jq -c '.environment | keys' <<<"$mikoshi")" \
+    '["MIKOSHI_AGENT_TOKEN","MIKOSHI_EMBEDDING_TOKEN"]'
+}
+
+test_mikoshi_takes_the_key_only_from_the_callers_environment() {
+  needs_docker || return 0
+  mikoshi_service
+  assert_equal "unset key" "$(jq -c '.environment' <<<"$mikoshi")" \
+    '{"MIKOSHI_AGENT_TOKEN":"","MIKOSHI_EMBEDDING_TOKEN":""}'
+  assert_equal "stderr" "$err" ""
+  mikoshi_service AI_GATEWAY_TOKEN=fixture-key
+  assert_equal "passed key" "$(jq -c '.environment' <<<"$mikoshi")" \
+    '{"MIKOSHI_AGENT_TOKEN":"fixture-key","MIKOSHI_EMBEDDING_TOKEN":"fixture-key"}'
+  if dockerfile mikoshi | grep -q 'TOKEN'; then
+    fail "the Dockerfile names a token"
+  fi
 }
 
 run_tests
