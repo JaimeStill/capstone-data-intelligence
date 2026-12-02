@@ -109,7 +109,7 @@ the items that match the dataset's identities exactly, and nothing else.
 
 ## Progress
 
-slices 0/5 committed · standards — · spec — · editor —
+slices 1/5 committed · standards — · spec — · editor —
 
 ## Decisions
 
