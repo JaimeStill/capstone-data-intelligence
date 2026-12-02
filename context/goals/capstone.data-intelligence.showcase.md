@@ -140,6 +140,8 @@ docinfer f0d2b22; bunrei e097a13) · standards — · spec — · editor —
   numbers, write the digits, i.e. write 1.7 and not one point seven, and write 3 instead of
   three." After: "" (empty). Window 7 still transcribes. No echo guard.
 - escalation, before slice 6: merge and tag each library at its checkpoint ahead of SHIP? yes, without stopping.
+- released: docproc #52 (0f337d4) `v0.13.0`; go-web-sdk #54 (5091f3c) `v0.21.0`; go-ai #32
+  (d037834) `v0.7.0`. Each merge's ci green, each release workflow green.
 
 ## Decisions
 
