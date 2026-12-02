@@ -75,7 +75,7 @@ The strategy
 
 <!-- font_size: 2 -->
 
-> Standardize at the level with the **greatest impact**. Build capabilities that **interoperate** against those standards. That is the foundation of an **agentic software factory**.
+Standardize at the level with the **greatest impact**. Build capabilities that **interoperate** against those standards. That is the foundation of an **agentic software factory**.
 
 <!-- font_size: 1 -->
 
