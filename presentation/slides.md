@@ -47,7 +47,7 @@ Jaime Still
 
 <span style="color: green">Orientation</span>
 
-<!-- font_size: 1 -->
+<!-- font_size: 2 -->
 
 Part 1
 
@@ -56,11 +56,11 @@ Part 1
 A tech demo, not a product
 ===
 
-<!-- new_lines: 2 -->
+<!-- new_lines: 4 -->
 
-<!-- font_size: 2 -->
+<!-- font_size: 3 -->
 
-<!-- list_item_newlines: 2 -->
+<!-- list_item_newlines: 3 -->
 
 * **The task.** I was tasked with decoupling document ingestion and inference out of Athena, into reusable layers of their own. Auth stays out of scope, so the focus stays on those layers.
 * **The strategy.** This presentation illustrates an architecture strategy: standard components, layered into two services, a web client, and a gateway.
@@ -108,7 +108,7 @@ The illustration: getting the data out of the files
 
 <span style="color: green">Anatomy of an Elemental System</span>
 
-<!-- font_size: 1 -->
+<!-- font_size: 2 -->
 
 Part 2
 
@@ -222,7 +222,7 @@ One library per concern, built to shared standards and released by version, so e
 
 <span style="color: green">Agentic Software Factory</span>
 
-<!-- font_size: 1 -->
+<!-- font_size: 2 -->
 
 Part 3
 
@@ -328,7 +328,7 @@ The demo load found three defects. One task fixed each in its library, carried t
 
 <span style="color: green">From Monolithic to Elemental</span>
 
-<!-- font_size: 1 -->
+<!-- font_size: 2 -->
 
 Part 4
 
@@ -446,7 +446,7 @@ A proposal, with a design review with the Athena team first.
 
 <span style="color: green">Where Elemental Architecture Leads</span>
 
-<!-- font_size: 1 -->
+<!-- font_size: 2 -->
 
 Part 5
 
