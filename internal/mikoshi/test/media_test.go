@@ -108,23 +108,27 @@ func TestDatasetFilesAreEveryFileOfTheDataset(t *testing.T) {
 	}
 	var definition struct {
 		Files []struct {
-			ID   string `json:"id"`
-			Name string `json:"name"`
+			ID     string `json:"id"`
+			Name   string `json:"name"`
+			SHA256 string `json:"sha256"`
 		} `json:"files"`
 	}
 	if err := json.Unmarshal(b, &definition); err != nil {
 		t.Fatal(err)
 	}
-	pinned := map[string]string{}
+	pinned := map[string]datasetFile{}
 	for _, f := range datasetFiles {
-		pinned[f.id] = f.name
+		pinned[f.id] = f
 	}
 	for _, f := range definition.Files {
-		name, ok := pinned[f.ID]
-		if !ok {
+		p, ok := pinned[f.ID]
+		switch {
+		case !ok:
 			t.Errorf("dataset file %s has no pinned type", f.ID)
-		} else if name != f.Name {
-			t.Errorf("dataset file %s is named %q, pinned as %q", f.ID, f.Name, name)
+		case p.name != f.Name:
+			t.Errorf("dataset file %s is named %q, pinned as %q", f.ID, f.Name, p.name)
+		case f.SHA256 != "" && p.sha256 != f.SHA256:
+			t.Errorf("dataset file %s has sha256 %s, pinned as %s", f.ID, f.SHA256, p.sha256)
 		}
 		delete(pinned, f.ID)
 	}
