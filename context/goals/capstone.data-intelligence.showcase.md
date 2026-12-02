@@ -133,7 +133,7 @@
 ## Progress
 
 slices 12/12 committed (docproc 7d2b7d8, 821ef72; go-web-sdk bbb5dd3, 46c9d5d; go-ai 2f4ba11, f8d19ad;
-docinfer f0d2b22, 957f266; bunrei e097a13, d6cc4e0, 2b14255; root 351a1ea; go-ai 53f8694 infer) · standards ✓ (root 5e6e5ea; go-ai d7f1358; go-web-sdk ca0a2f9) · spec — · editor —
+docinfer f0d2b22, 957f266; bunrei e097a13, d6cc4e0, 2b14255; root 351a1ea; go-ai 53f8694 infer) · standards ✓ (root 5e6e5ea; go-ai d7f1358; go-web-sdk ca0a2f9) · spec ✓ (no gaps) · editor ✓ (docproc 5499fae)
 - probe, slice 8: Ghosts' window 8 (sha256 7169e149…), chat mode, `audio` alias, default
   instruction, temperature 0, 3 runs each. Before: "Follow these specific instructions for
   formatting the answer: Only output the transcription, with no newlines. When transcribing
@@ -176,26 +176,13 @@ docinfer f0d2b22, 957f266; bunrei e097a13, d6cc4e0, 2b14255; root 351a1ea; go-ai
   task's brief plans it; `.mikoshi` briefs carry no image Release line.
 - demo-load: the uploader is a root Go command on go-web-sdk's `upload.Client`. Rejected:
   draft-16 in bash and curl; go-cli-sdk, whose command graph a single verb leaves empty.
-- demo-load: an upload's Content-Type comes from docproc's `route` Kind. Rejected:
-  gabriel-vasile/mimetype, a second detector that can disagree with Bunrei's routing;
-  `net/http.DetectContentType`, which names 6 of the dataset's 12 types; an extension table.
-
-- ingest-fixes: go-ai's chat-mode transcription sends the instruction before the audio, as
-  Gemma 4's model card orders them. Rejected: an echo guard, unless the reordered request still
-  echoes on the stored window.
-- ingest-fixes: docinfer's transcription key carries request version 4 and go-ai's default
-  instruction when the prompt is empty. Rejected: a version bump alone.
-- ingest-fixes: `route.MediaType` stays in docproc, on `At`'s inputs, so a media type and a route
-  come from one reading of the content. Rejected: extracting `route`; a `Kind.MediaType(ext)`
-  that leaves the fallback to callers.
-- ingest-fixes: go-web-sdk's upload handler records a creation without a Content-Type as
-  `application/octet-stream` (RFC 9110 §8.3), and Mikoshi refines such an item's `media_type`
-  with `route.MediaType`. Rejected: web-app-sdk sending `application/octet-stream`, which leaves
-  go-web-sdk's own Go client refused; sniffing in go-web-sdk, whose base module is standard
-  library only.
-- ingest-fixes: Mikoshi's adoption is `.mikoshi` `upload-types`, which waits on this task's
-  releases, and this session sends `.mikoshi`'s agent the details at SHIP. The root stack keeps
-  Mikoshi `image/v0.1.0`: the demo's live files, `.ogg` and `.docx`, are typed by browsers.
+- ingest-fixes: `.mikoshi` `upload-types` adopts this task's releases: go-web-sdk v0.21.0, and
+  an untyped item's `media_type` refined from `application/octet-stream` with docproc's
+  `route.MediaType`, as the root's uploader types its files. This session sends `.mikoshi`'s
+  agent the details at SHIP. Rejected: gabriel-vasile/mimetype, a second detector that can
+  disagree with Bunrei's routing; web-app-sdk sending `application/octet-stream`.
+- ingest-fixes: the root stack keeps Mikoshi `image/v0.1.0`, since the demo's live files, `.ogg`
+  and `.docx`, are typed by browsers.
 
 ## Pending edits
 
@@ -213,3 +200,6 @@ docinfer f0d2b22, 957f266; bunrei e097a13, d6cc4e0, 2b14255; root 351a1ea; go-ai
   the context layers each scenario's sub-agents take (such as one per `share` branch, or
   `exercise-quiet-harbor` against the records), and the answer each should reach; the tree changes
   only where a scenario needs it.
+- coordinator · roadmap/bunrei-backlog.toml: add to its summary that docinfer keys go-ai's
+  default transcription instruction in route mode too, which route mode never sends; key it in
+  chat mode only, at the transcription key's next request version.
