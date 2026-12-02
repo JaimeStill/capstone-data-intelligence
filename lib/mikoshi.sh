@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Mikoshi's contexts and items APIs as the root's scripts call them, sourced by lib/dataset.sh and
-# scripts/ingest-live.sh: every call goes to the Mikoshi at MIKOSHI_URL, http://localhost:8080
+# scripts/ingest-live.sh: every call goes to the Mikoshi at MIKOSHI_URL, http://localhost:5000
 # unless set, through curl, with no credentials.
 
 # Prints the id of the root of Mikoshi's context tree, under which the top-level contexts sit.
@@ -14,7 +14,7 @@ mikoshi_root() {
 mikoshi_send() {
   local method=$1 path=$2 url response header
   local -a args=(-s -X "$method" -w '\n%{http_code}')
-  url=${MIKOSHI_URL:-http://localhost:8080}
+  url=${MIKOSHI_URL:-http://localhost:5000}
   if (($# > 2)); then
     args+=(-H 'Content-Type: application/json' --data-raw "$3")
     for header in "${@:4}"; do

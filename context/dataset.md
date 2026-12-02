@@ -52,7 +52,7 @@ command. `mise run check` runs `dataset tree check`.
 
 | Variable | Read by | Default |
 |---|---|---|
-| `MIKOSHI_URL` | `tree load`, `tree reset`, `dataset:live` | `http://localhost:8080` |
+| `MIKOSHI_URL` | `tree load`, `tree reset`, `dataset:live` | `http://localhost:5000` |
 | `DOCS_CORPUS` | `source fetch` | `~/architecture/docs-corpus`, read at tag v0.2.0 |
 | `DATASET_CACHE` | `source fetch` | `dataset/.cache/` |
 
@@ -62,17 +62,17 @@ match. The default cache is gitignored.
 
 `dataset tree load` builds the context tree through Mikoshi's contexts API, and `dataset tree
 reset` deletes the three top-level contexts with their subtrees. `mise run dataset:live` runs
-load, load, reset, and load against a running Mikoshi; [`stack.md`](stack.md), "Where the services
-run", says how to run Mikoshi for it. `mise run check` never runs it.
+load, load, reset, and load against the stack's Mikoshi, which `mise run stack:mikoshi` starts
+([`stack.md`](stack.md), "Mikoshi"). `mise run check` never runs it.
 
 ## What `.showcase` `demo-load` adds
 
-The suite builds only the context tree. `.showcase` `demo-load`, which follows
-`bunrei-service`, is planned to load the files as items, the authored records, and the
-references into that tree, and to review the share, tour, and authored lists again. It loads
-through a host-run Mikoshi whose ingest reaches the stack's Bunrei, as [`stack.md`](stack.md),
-"Where the services run", describes. A record loads without its `annotates` link, since a Mikoshi
-record keeps no link to the files it annotates.
+The suite builds only the context tree. `.showcase` `demo-load`, which follows `mikoshi-image`,
+is planned to load the files as items, the authored records, and the references into that tree,
+and to review the share, tour, and authored lists again. It loads through the Mikoshi that
+`stack:mikoshi` starts, whose ingest reaches the stack's Bunrei ([`stack.md`](stack.md),
+"Mikoshi"). A record loads without its `annotates` link, since a Mikoshi record keeps no link to
+the files it annotates.
 
 ## Assumptions
 
