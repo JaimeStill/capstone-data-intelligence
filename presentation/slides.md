@@ -102,7 +102,7 @@ Each service owns its data. Only HTTP calls and standard events cross between th
 
 <!-- new_lines: 1 -->
 
-![image:width:95%](assets/system.png)
+![image:width:100%](assets/system.png)
 
 <!-- end_slide -->
 
