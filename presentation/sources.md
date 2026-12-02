@@ -42,6 +42,10 @@ Responses (go-ai README), sent as Chat Completions.
 ## The chat agent
 
 resources.md, "Agent artifacts"; the progress page, "Hybrid search".
+The workbench's sdk/agent imports only go-ai and Go's standard library; its model and query
+embedding clients are go-ai (internal/app/infrastructure.go, domain.go); search fuses the two
+rankings by reciprocal rank fusion (domain/search/fusion.go). The loop's promotion into go-ai once
+its API is fleshed out, and MCP for remote data later: the architect, slide 9 review.
 
 ## Built so a job survives a killed replica
 

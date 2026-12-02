@@ -141,13 +141,13 @@ The chat agent
 
 <!-- font_size: 2 -->
 
-One model client and one rule per tool, allow, ask, or deny, so the loop can leave the workbench to serve any capability. Its search merges words and meaning.
+One rule per tool, allow, ask, or deny, keeps a person in control of every action. Its search merges words and meaning into one ranking.
 
 <!-- font_size: 1 -->
 
 <!-- new_lines: 1 -->
 
-![image:width:95%](assets/agent.png)
+![image:width:100%](assets/agent.png)
 
 <!-- end_slide -->
 
