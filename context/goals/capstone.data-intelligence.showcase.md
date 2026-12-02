@@ -132,8 +132,8 @@
 
 ## Progress
 
-slices 8/12 committed (docproc 7d2b7d8, 821ef72; go-web-sdk bbb5dd3, 46c9d5d; go-ai 2f4ba11, f8d19ad;
-docinfer f0d2b22; bunrei e097a13) · standards — · spec — · editor —
+slices 9/12 committed (docproc 7d2b7d8, 821ef72; go-web-sdk bbb5dd3, 46c9d5d; go-ai 2f4ba11, f8d19ad;
+docinfer f0d2b22, 957f266; bunrei e097a13; go-ai 53f8694 infer) · standards — · spec — · editor —
 - probe, slice 8: Ghosts' window 8 (sha256 7169e149…), chat mode, `audio` alias, default
   instruction, temperature 0, 3 runs each. Before: "Follow these specific instructions for
   formatting the answer: Only output the transcription, with no newlines. When transcribing
@@ -141,7 +141,8 @@ docinfer f0d2b22; bunrei e097a13) · standards — · spec — · editor —
   three." After: "" (empty). Window 7 still transcribes. No echo guard.
 - escalation, before slice 6: merge and tag each library at its checkpoint ahead of SHIP? yes, without stopping.
 - released: docproc #52 (0f337d4) `v0.13.0`; go-web-sdk #54 (5091f3c) `v0.21.0`; go-ai #32
-  (d037834) `v0.7.0`. Each merge's ci green, each release workflow green.
+  (d037834) `v0.7.0`; docinfer #28 (5ba43be) `v0.8.0`. Each merge's ci green, each release
+  workflow green.
 - redirect, after go-ai v0.7.0: bring go-ai's `tools/infer` onto v0.7.0 and flip its order tests?
   yes (the architect's addition; infer stays Unreleased).
 
