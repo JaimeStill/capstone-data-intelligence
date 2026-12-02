@@ -15,7 +15,8 @@
 7. [x] ingest-fixes
 8. [ ] presentation
 9. [ ] mikoshi-service
-10. [ ] acceptance
+10. [ ] demonstrations
+11. [ ] acceptance
 
 ## Decisions
 
@@ -58,16 +59,6 @@
   capstone-data-intelligence to its repos, which each carry a copy of the secrets lint.
 - architecture · `standards/go-elemental/principles/release-and-ci.md`, containers: an image is
   self-contained, building every artifact it embeds inside its own Dockerfile.
-- coordinator · roadmap/capstone.data-intelligence.showcase.toml: `mikoshi-image`'s summary and
-  proof name Mikoshi on 127.0.0.1:5000 (not 8080) and Bunrei on 3000.
-- coordinator · roadmap/capstone.data-intelligence.showcase.toml: once `ingest-fixes` ships,
-  `presentation`'s plan narrows the goal's `repos` to `["capstone-data-intelligence"]`; its
-  remaining tasks touch only the root.
-- coordinator · roadmap/capstone.data-intelligence.showcase.toml: `presentation`'s summary opens
-  with a first slice that designs the live run's analysis scenarios: the questions chat answers,
-  the context layers each scenario's sub-agents take (such as one per `share` branch, or
-  `exercise-quiet-harbor` against the records), and the answer each should reach; the tree changes
-  only where a scenario needs it.
 - coordinator · roadmap/bunrei-backlog.toml: add to its summary that docinfer keys go-ai's
   default transcription instruction in route mode too, which route mode never sends; key it in
   chat mode only, at the transcription key's next request version.

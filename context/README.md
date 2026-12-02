@@ -2,8 +2,9 @@
 
 This repository is the integration root of capstone.data-intelligence: the contracts Bunrei and
 Mikoshi build against side by side, the compose stack, the demo dataset arranged as a context tree,
-the acceptance run over docs-corpus v0.2.0 measured against its baseline, and the live presentation
-that walks the signal flow layer by layer and argues for an elemental architecture.
+the acceptance run over docs-corpus v0.2.0 measured against its baseline, and the presentation and
+its live demonstrations, which argue for an elemental architecture as the foundation of an agentic
+software factory.
 
 `standards-lab/context/data-intelligence.md` holds the capstone's architecture, scope, and
 blocking points, and `standards-lab/docs/data-intelligence.md` its design detail. This repository
@@ -21,4 +22,5 @@ takes their working detail in as its tasks settle it. Its goals live in the coor
 - **Athena mapping** (built): Bunrei's fields onto Athena's `chunks`, its move to multilingual-e5-large, and what stays Athena's, as suggestions to Athena, [`athena.md`](athena.md).
 - **Demo dataset** (built): the files, records, and context tree that the presentation loads into Mikoshi, and the `dataset` commands that fetch the files, load them with the records and references into Mikoshi, and reset the load, [`dataset.md`](dataset.md).
 - **Acceptance run** (planned): `capstone.data-intelligence.showcase`, `acceptance`.
-- **Presentation** (planned): `capstone.data-intelligence.showcase`, `presentation`; its starting structure, [`presentation.md`](presentation.md).
+- **Presentation** (planned): `capstone.data-intelligence.showcase`, `presentation`; its outline and rules, [`presentation.md`](presentation.md).
+- **Demonstrations** (planned): `capstone.data-intelligence.showcase`, `demonstrations`.
