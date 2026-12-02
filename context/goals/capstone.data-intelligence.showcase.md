@@ -50,7 +50,9 @@ process, and on the state of another goal's working tree.
    - It carries the readiness HEALTHCHECK with the convention's timings.
 7. `stack:mikoshi` starts the stack with Bunrei and Mikoshi:
    - Mikoshi waits until Bunrei is healthy.
-   - Mikoshi is published on `127.0.0.1:${MIKOSHI_PORT:-8080}`.
+   - Mikoshi is published on `127.0.0.1:${MIKOSHI_PORT:-5000}`, and Bunrei moves to
+     `127.0.0.1:${BUNREI_PORT:-3000}`, clear of their dev runtimes on loopback; the scripts and
+     notes that name Bunrei's port follow.
    - Mikoshi is given the root's `AI_GATEWAY_TOKEN` for its embedding and agent token.
 
    `stack:up` and `stack:bunrei` still leave Mikoshi out.
@@ -77,6 +79,7 @@ process, and on the state of another goal's working tree.
    `image/v0.1.0` ahead of SHIP (the one-way door), and to make the package public.
 3. The root's Mikoshi from the published image, built once `image/v0.1.0` releases:
    - its Dockerfile, the `mikoshi` profile, and `stack:mikoshi` with the key grant;
+   - Bunrei's published port moved to 3000;
    - the compose tests and the stack note;
    - the live proof (behaviors 8 and 9).
 
@@ -100,6 +103,8 @@ capstone-mikoshi `image/v0.1.0`.
 slices 0/3 committed · standards — · spec — · editor —
 - plan: slices 1–2 build first; BUILD escalates after slice 2 to merge capstone-mikoshi and
   push `image/v0.1.0` ahead of SHIP (the one-way door).
+- redirect, during slice 1: the root stack publishes Bunrei on 3000 and Mikoshi on 5000, to
+  avoid their dev runtimes on loopback; behavior 7 and slice 3 take it.
 
 ## Decisions
 
