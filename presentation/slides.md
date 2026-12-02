@@ -126,7 +126,7 @@ The model gateway: one door for every model
 
 <!-- font_size: 2 -->
 
-Every model call goes straight from our model client library, go-ai, to the gateway in one open standard, so local and cloud models are interchangeable.
+Every model call routes between the go-ai model client library and the model gateway in one open standard, so local and cloud models are interchangeable.
 
 <!-- font_size: 1 -->
 

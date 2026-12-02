@@ -33,6 +33,11 @@ services' go.mod: the workbench builds its agent and embedding clients on it dir
 document processor builds one client per model alias and hands them to docinfer, whose README
 says it calls go-ai directly. agentgateway is hosted by the Agentic AI Foundation, part of the
 Linux Foundation: https://agentgateway.dev/ and https://aaif.io/projects/.
+Each alias's workstation and model: ai-hosting compose/torii/config.template.yaml (agent on
+gb10-1, vision on gb10-2, audio on framework, embedding on framework-2) and the class profiles
+classes/gb10/profile.toml (gpt-oss-120b; Gemma 4 26B A4B, NVFP4) and classes/strix-halo/profile.toml
+(Gemma 4 E4B; multilingual-e5-large). go-ai's request model is the stateless subset of Open
+Responses (go-ai README), sent as Chat Completions.
 
 ## The chat agent
 

@@ -27,7 +27,7 @@
     body: [tokens · page layout \ scroll regions], ref: <fnd>, w: PW, size: S),
   sys((3, 2), role.std, "\u{F03E}", "Icons",
     fn: "one module per icon",
-    body: [a bundle carries \ only what it imports], ref: <ico>, w: PW, size: S),
+    body: [only imported icons \ are bundled at build], ref: <ico>, w: PW, size: S),
   scope((<sdk>, <cmp>, <fnd>, <ico>), ref: <pkgs>, accent: role.std),
 
   sys((0.73, 3), palette.ink-muted, "\u{F121}", "Lit 3",
