@@ -2,8 +2,7 @@
 // requests get; the gateway routes each alias to its local host, overflows agent, vision and audio
 // to Azure AI Foundry, and supports a second host per alias, which waits on hardware.
 #import "design/sv2.typ": *
-#set page(width: auto, height: auto, margin: tokens.pad-inside-container, fill: palette.surface)
-#set text(font: tokens.font, fill: palette.ink)
+#show: canvas
 
 #let S = 1.5
 #let e-wait = (paint: role.gateway, thickness: tokens.stroke-emphasis, dash: "dotted")

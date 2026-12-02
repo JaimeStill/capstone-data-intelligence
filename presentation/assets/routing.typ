@@ -3,8 +3,7 @@
 // services and any capability that comes next; Torii routes each alias to its local host and
 // overflows to the cloud.
 #import "design/sv2.typ": *
-#set page(width: auto, height: auto, margin: tokens.pad-inside-container, fill: palette.surface)
-#set text(font: tokens.font, fill: palette.ink)
+#show: canvas
 
 #let S = 1.5
 #let C = 205pt * S

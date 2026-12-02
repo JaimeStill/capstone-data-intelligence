@@ -2,8 +2,7 @@
 // row; the client stack, the processing and model libraries, and the platform libraries beneath
 // are shared. Mikoshi's agent loop is drawn as graduating, not yet a library.
 #import "design/sv2.typ": *
-#set page(width: auto, height: auto, margin: tokens.pad-inside-container, fill: palette.surface)
-#set text(font: tokens.font, fill: palette.ink)
+#show: canvas
 
 #let S = 1.5
 #let W = 125pt * S

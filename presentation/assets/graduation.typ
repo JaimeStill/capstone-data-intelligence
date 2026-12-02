@@ -1,8 +1,7 @@
 // graduation: spikes answering one question each, and what each answer became: a library, a
 // gateway, or a standard, sunk to the lowest level at which it is generic.
 #import "design/sv2.typ": *
-#set page(width: auto, height: auto, margin: tokens.pad-inside-container, fill: palette.surface)
-#set text(font: tokens.font, fill: palette.ink)
+#show: canvas
 
 #let S = 1.5
 #let W = 255pt * S

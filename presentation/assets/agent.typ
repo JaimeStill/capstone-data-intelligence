@@ -3,8 +3,7 @@
 // reach another context only with approval; sessions persist. The loop is graduating toward a
 // library and is not one yet.
 #import "design/sv2.typ": *
-#set page(width: auto, height: auto, margin: tokens.pad-inside-container, fill: palette.surface)
-#set text(font: tokens.font, fill: palette.ink)
+#show: canvas
 
 #let S = 1.5
 #let W = 165pt * S

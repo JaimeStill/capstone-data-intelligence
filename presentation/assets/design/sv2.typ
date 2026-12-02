@@ -1,7 +1,8 @@
-// sv2: the SV-2 (systems resource flow) helpers the deck's diagrams draw with: system blocks,
-// dashed scopes and their headers, and resource-flow edges.
-// From open-inference-stack (bfeb46c), unlicensed (the architect's own repository): comments cut to this header;
-// fletcher 0.5.8 to 0.6.0, its node shapes named by string.
+// sv2: the SV-2 (systems resource flow) helpers the deck's diagrams draw with: the canvas, system
+// blocks, dashed scopes and their headers, and resource-flow edges.
+// From open-inference-stack (bfeb46c), unlicensed: comments cut to this header, fletcher 0.5.8 to
+// 0.6.0 with its node shapes named by string, the unused scale dropped, and a canvas show rule
+// added.
 
 #import "@preview/fletcher:0.6.0" as fletcher: diagram, node, edge
 #import "tokens.typ": tokens
@@ -17,7 +18,11 @@
   risk:    palette.red,
 )
 
-#let scale = 1.0
+#let canvas(body) = {
+  set page(width: auto, height: auto, margin: tokens.pad-inside-container, fill: palette.surface)
+  set text(font: tokens.font, fill: palette.ink)
+  body
+}
 
 #let sys(pos, accent, glyph, title, fn: none, body: none, ref: none, w: auto, size: 1.0) = node(pos,
   grid(columns: (auto, auto), column-gutter: tokens.gap-cell,

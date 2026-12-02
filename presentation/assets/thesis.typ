@@ -2,8 +2,7 @@
 // capabilities that interoperate against it, to the agentic software factory they found, each
 // with what the capstone shows of it.
 #import "design/sv2.typ": *
-#set page(width: auto, height: auto, margin: tokens.pad-inside-container, fill: palette.surface)
-#set text(font: tokens.font, fill: palette.ink)
+#show: canvas
 
 #let S = 1.6
 #let W = 200pt * S

@@ -2,8 +2,7 @@
 // reversible on its own: models, the embedding space, ingest, the model client, agentic chat, and
 // infrastructure over time. Beneath it, what stays Athena's.
 #import "design/sv2.typ": *
-#set page(width: auto, height: auto, margin: tokens.pad-inside-container, fill: palette.surface)
-#set text(font: tokens.font, fill: palette.ink)
+#show: canvas
 
 #let S = 1.5
 #let W = 200pt * S

@@ -2,8 +2,7 @@
 // HTTP and follows its job events on NATS JetStream; both services call every model through the
 // Torii gateway, and keep their data in PostgreSQL and an S3 object store.
 #import "design/sv2.typ": *
-#set page(width: auto, height: auto, margin: tokens.pad-inside-container, fill: palette.surface)
-#set text(font: tokens.font, fill: palette.ink)
+#show: canvas
 
 #let S = 1.5
 #diagram(

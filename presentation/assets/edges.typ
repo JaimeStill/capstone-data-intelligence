@@ -2,8 +2,7 @@
 // and records, so an agent's context is one layer. Standards and released versions flow down;
 // findings and decisions flow back up as queued edits and new principles.
 #import "design/sv2.typ": *
-#set page(width: auto, height: auto, margin: tokens.pad-inside-container, fill: palette.surface)
-#set text(font: tokens.font, fill: palette.ink)
+#show: canvas
 
 #let S = 1.5
 #let W = 330pt * S

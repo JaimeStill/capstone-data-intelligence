@@ -2,8 +2,7 @@
 // released by tag; Athena takes them up one package at a time, as each is next touched, and a new
 // capability generated from the service template starts with them, pinned.
 #import "design/sv2.typ": *
-#set page(width: auto, height: auto, margin: tokens.pad-inside-container, fill: palette.surface)
-#set text(font: tokens.font, fill: palette.ink)
+#show: canvas
 
 #let S = 1.5
 #let W = 150pt * S

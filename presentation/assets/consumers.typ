@@ -2,8 +2,7 @@
 // any capability that comes next each submit files through its client module and follow its job
 // events, while each keeps its own data and its own rules about who sees it.
 #import "design/sv2.typ": *
-#set page(width: auto, height: auto, margin: tokens.pad-inside-container, fill: palette.surface)
-#set text(font: tokens.font, fill: palette.ink)
+#show: canvas
 
 #let S = 1.5
 #let C = 205pt * S

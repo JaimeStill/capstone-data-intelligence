@@ -2,8 +2,7 @@
 // and principles, the first spike to graduate, the software-factory redesign, the research wave,
 // and the graduation wave; then the capstone repositories built on them.
 #import "design/sv2.typ": *
-#set page(width: auto, height: auto, margin: tokens.pad-inside-container, fill: palette.surface)
-#set text(font: tokens.font, fill: palette.ink)
+#show: canvas
 
 #let S = 1.5
 #let W = 165pt * S

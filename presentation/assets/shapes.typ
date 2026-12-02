@@ -3,8 +3,7 @@
 // each concern sits at its own layer: services with their own data, libraries released by tag, and
 // one gateway for every model.
 #import "design/sv2.typ": *
-#set page(width: auto, height: auto, margin: tokens.pad-inside-container, fill: palette.surface)
-#set text(font: tokens.font, fill: palette.ink)
+#show: canvas
 
 #let S = 1.5
 #let H = 150pt * S

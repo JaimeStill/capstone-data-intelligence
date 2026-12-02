@@ -3,8 +3,7 @@
 // models through go-ai and Torii. Beside it, the agent harness work it starts: the answered spike,
 // and the planned experiment.
 #import "design/sv2.typ": *
-#set page(width: auto, height: auto, margin: tokens.pad-inside-container, fill: palette.surface)
-#set text(font: tokens.font, fill: palette.ink)
+#show: canvas
 
 #let S = 1.5
 #let C = 190pt * S

@@ -2,8 +2,7 @@
 // repositories in release order: three libraries, then docinfer on go-ai, then Bunrei's image on
 // all four, then the root pinning them, merged with a live proof two hours after the brief.
 #import "design/sv2.typ": *
-#set page(width: auto, height: auto, margin: tokens.pad-inside-container, fill: palette.surface)
-#set text(font: tokens.font, fill: palette.ink)
+#show: canvas
 
 #let S = 1.5
 #let W = 160pt * S

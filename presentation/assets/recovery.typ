@@ -2,8 +2,7 @@
 // which replays finished model results from the cache, resumes from the job's last checkpoint, and
 // completes with a final tally that Mikoshi checks before it calls the content ingested.
 #import "design/sv2.typ": *
-#set page(width: auto, height: auto, margin: tokens.pad-inside-container, fill: palette.surface)
-#set text(font: tokens.font, fill: palette.ink)
+#show: canvas
 
 #let S = 1.5
 #let W = 180pt * S
