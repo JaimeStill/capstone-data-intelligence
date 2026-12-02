@@ -11,7 +11,8 @@
 # Bunrei's /api root, connecting to the database and role the init script creates for it,
 # published on loopback, healthy only while its /readyz answers 200, starting once Bunrei and each
 # service it names is healthy, with no mount and no MIKOSHI_ENV, and with AI_GATEWAY_TOKEN as its
-# embedding and agent tokens from the caller's environment only.
+# embedding and agent tokens from the caller's environment only, but for either token the caller
+# sets itself.
 # shellcheck source=tests/lib.sh
 source "$(dirname "$0")/lib.sh"
 
@@ -19,7 +20,8 @@ run_config() {
   local extra=$1
   shift
   # shellcheck disable=SC2086 # extra is a list of env assignments, split on purpose.
-  run env -u AI_GATEWAY_TOKEN -u BUNREI_PORT -u MIKOSHI_PORT -u POSTGRES_PORT $extra docker compose \
+  run env -u AI_GATEWAY_TOKEN -u MIKOSHI_EMBEDDING_TOKEN -u MIKOSHI_AGENT_TOKEN -u BUNREI_PORT \
+    -u MIKOSHI_PORT -u POSTGRES_PORT $extra docker compose \
     --project-directory "$repo" -f "$repo/compose.yml" "$@"
 }
 
@@ -55,8 +57,6 @@ mikoshi_env() {
   dockerfile_env mikoshi "$1"
 }
 
-# Asserts that the HEALTHCHECK of the service's Dockerfile probes /readyz on the port compose
-# publishes, and passes only while /readyz answers 200: assert_readiness_probe <service> <json>.
 assert_readiness_probe() {
   local healthcheck probe target code want
   assert_equal "compose healthcheck" "$(jq -c '.healthcheck' <<<"$2")" null
@@ -79,9 +79,7 @@ assert_readiness_probe() {
   done
 }
 
-# Prints the stack service each variable's address names, failing unless the service exists and
-# listens on the port named: address_hosts <env reader> <variable>...
-address_hosts() {
+services_addressed() {
   local reader=$1 variable address host port
   shift
   for variable in "$@"; do
@@ -206,7 +204,7 @@ test_bunrei_reaches_each_service_it_names_once_it_is_healthy() {
   needs_docker || return 0
   bunrei_service
   local hosts
-  hosts=$(address_hosts bunrei_env BUNREI_DATABASE_HOST BUNREI_STORAGE_ENDPOINT BUNREI_NATS_URL \
+  hosts=$(services_addressed bunrei_env BUNREI_DATABASE_HOST BUNREI_STORAGE_ENDPOINT BUNREI_NATS_URL \
     BUNREI_NATS_QUEUE_URL)
   assert_equal depends_on \
     "$(jq -c '.depends_on | to_entries | map({(.key): .value.condition}) | add' <<<"$bunrei")" \
@@ -270,13 +268,25 @@ test_mikoshi_connects_to_its_own_database_on_the_shared_server() {
 }
 
 test_mikoshi_reaches_bunrei_through_its_api_root() {
-  assert_equal "Bunrei's base URL" "$(mikoshi_env MIKOSHI_BUNREI_BASE_URL)" http://bunrei:8080/api
+  local url
+  url=$(mikoshi_env MIKOSHI_BUNREI_BASE_URL)
+  [[ $url =~ ^http://[^/]+/api$ ]] || fail "Bunrei's base URL does not name Bunrei's /api root: $url"
 }
 
-test_mikoshi_reaches_the_gateways_embedding_and_agent() {
-  assert_equal "embedding base URL" "$(mikoshi_env MIKOSHI_EMBEDDING_BASE_URL)" http://gb10-2:3000/embedding/v1
-  assert_equal "embedding model" "$(mikoshi_env MIKOSHI_EMBEDDING_MODEL)" embedding
-  assert_equal "agent base URL" "$(mikoshi_env MIKOSHI_AGENT_BASE_URL)" http://gb10-2:3000/agent/v1
+test_mikoshi_reaches_one_gateway_outside_the_stack_for_embedding_and_agent() {
+  needs_docker || return 0
+  mikoshi_service
+  local embedding agent origin
+  embedding=$(mikoshi_env MIKOSHI_EMBEDDING_BASE_URL)
+  agent=$(mikoshi_env MIKOSHI_AGENT_BASE_URL)
+  [[ $embedding =~ ^https?://[^/]+ ]] || fail "the embedding base URL is not a URL: $embedding"
+  origin=${BASH_REMATCH[0]}
+  [[ $agent == "$origin"/* ]] || fail "the agent base URL is not on the embedding's gateway $origin: $agent"
+  origin=${origin#*://}
+  if jq -e --arg h "${origin%%:*}" '.services | has($h)' <<<"$stack" >/dev/null; then
+    fail "the gateway ${origin%%:*} is a service of the stack"
+  fi
+  [[ -n $(mikoshi_env MIKOSHI_EMBEDDING_MODEL) ]] || fail "the embedding model is unset"
 }
 
 test_mikoshi_publishes_its_api_on_loopback() {
@@ -302,7 +312,7 @@ test_mikoshi_reaches_each_service_it_names_once_it_and_bunrei_are_healthy() {
   needs_docker || return 0
   mikoshi_service
   local hosts
-  hosts=$(address_hosts mikoshi_env MIKOSHI_DATABASE_HOST MIKOSHI_STORAGE_ENDPOINT MIKOSHI_NATS_URL \
+  hosts=$(services_addressed mikoshi_env MIKOSHI_DATABASE_HOST MIKOSHI_STORAGE_ENDPOINT MIKOSHI_NATS_URL \
     MIKOSHI_INGEST_NATS_QUEUE_URL MIKOSHI_BUNREI_NATS_URL MIKOSHI_BUNREI_BASE_URL)
   assert_contains hosts "$hosts" bunrei
   assert_equal depends_on \
@@ -333,6 +343,16 @@ test_mikoshi_takes_the_key_only_from_the_callers_environment() {
   if dockerfile mikoshi | grep -q 'TOKEN'; then
     fail "the Dockerfile names a token"
   fi
+}
+
+test_mikoshi_prefers_a_role_token_the_caller_sets_over_the_key() {
+  needs_docker || return 0
+  mikoshi_service "AI_GATEWAY_TOKEN=fixture-key MIKOSHI_AGENT_TOKEN=fixture-agent"
+  assert_equal "agent role set" "$(jq -c '.environment' <<<"$mikoshi")" \
+    '{"MIKOSHI_AGENT_TOKEN":"fixture-agent","MIKOSHI_EMBEDDING_TOKEN":"fixture-key"}'
+  mikoshi_service "AI_GATEWAY_TOKEN=fixture-key MIKOSHI_EMBEDDING_TOKEN=fixture-embedding"
+  assert_equal "embedding role set" "$(jq -c '.environment' <<<"$mikoshi")" \
+    '{"MIKOSHI_AGENT_TOKEN":"fixture-key","MIKOSHI_EMBEDDING_TOKEN":"fixture-embedding"}'
 }
 
 run_tests

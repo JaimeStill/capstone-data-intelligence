@@ -71,7 +71,8 @@ compiles nothing. The image embeds the web client, which Mikoshi serves at `/`.
 Mikoshi starts once Bunrei, `nats`, `postgres`, and `seaweedfs` are healthy, and reports healthy
 while `/readyz` answers 200, probed with the image's bash as Bunrei's is. Compose passes
 `AI_GATEWAY_TOKEN` to it as `MIKOSHI_EMBEDDING_TOKEN` and `MIKOSHI_AGENT_TOKEN`, so search and
-chat use the root's bulk-class key.
+chat use the root's bulk-class key; either of the two that the caller exports itself takes its
+place.
 
 Mikoshi runs its migrations, the `vector` extension's included, at startup. Once it has,
 `stack:smoke` fails on database `mikoshi` with `extension "vector" already exists`, and
