@@ -1,0 +1,5 @@
+# The deck's export settings: a fixed grid, so an export is the same from any terminal, or none.
+export:
+  dimensions:
+    columns: 160
+    rows: 45
