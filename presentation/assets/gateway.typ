@@ -44,7 +44,7 @@
       or refusing; replies are marked], ref: <az>, w: 230pt * S, size: S),
 
   scope-header((0, 4.5), "Local model hosts", accent: role.engine,
-    sub: [one workstation per model, \ on our own hardware], ref: <lh>, size: S, gap: 6pt),
+    sub: [one workstation per model, \ on local hardware], ref: <lh>, size: S, gap: 6pt),
   host((1, 4), "agent", "gb-10", [gpt-oss-120b], <h1>),
   host((2, 4), "vision", "gb-10", [Gemma 4 26B A4B], <h2>),
   host((1, 5), "audio", "framework", [Gemma 4 E4B], <h3>),

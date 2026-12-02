@@ -33,7 +33,7 @@
       • a log of every request], ref: <gw>, w: 215pt * S, size: S),
 
   sys((2, 0.4), role.engine, "\u{F2DB}", "Local model hosts",
-    fn: "our own hardware, served first",
+    fn: "local hardware, served first",
     body: [GPU layout leaves the application], ref: <loc>, w: 195pt * S, size: S),
   sys((2, 1.6), role.cloud, "\u{F0C2}", "Cloud overflow",
     fn: "agent · vision · audio",
