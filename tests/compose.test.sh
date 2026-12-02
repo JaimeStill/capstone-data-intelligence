@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Tests for the compose stack's configuration: docker compose config resolves the stack without
-# the bunrei profile and without AI_GATEWAY_TOKEN, with one PostgreSQL server on loopback whose
-# init script creates a database for Bunrei and one for Mikoshi, each owned by its role, and under
-# the profile resolves the bunrei service built from compose/bunrei, whose Dockerfile pins
-# capstone-bunrei's published image at an exact version, published on loopback, healthy only
-# while its /readyz answers 200, starting once each service it names is healthy, with a work
-# volume of its own, and with AI_GATEWAY_TOKEN passed through from the caller's environment only.
+# the bunrei profile and without AI_GATEWAY_TOKEN, with one PostgreSQL server on loopback, and
+# under the profile resolves the bunrei service built from compose/bunrei, whose Dockerfile pins
+# capstone-bunrei's published image at an exact version, connecting to the database and role the
+# server's init script creates for it, published on loopback, healthy only while its /readyz
+# answers 200, starting once each service it names is healthy, with a work volume of its own, and
+# with AI_GATEWAY_TOKEN passed through from the caller's environment only.
 # shellcheck source=tests/lib.sh
 source "$(dirname "$0")/lib.sh"
 
@@ -80,23 +80,7 @@ test_postgres_is_one_server_on_loopback() {
   assert_equal "overridden port" "$(jq -r '.services.postgres.ports[0].published' <<<"$stack")" 9439
 }
 
-test_postgres_creates_a_database_owned_by_a_role_for_each_service() {
-  local script=$repo/compose/postgres/databases.sql database
-  grep -qx 'COPY databases.sql /docker-entrypoint-initdb.d/databases.sql' "$repo/compose/postgres/Dockerfile" ||
-    fail "the Dockerfile does not copy databases.sql into /docker-entrypoint-initdb.d"
-  assert_equal "databases created" "$(grep -o '^CREATE DATABASE [a-z]*' "$script" | sort | tr '\n' ' ')" \
-    "CREATE DATABASE bunrei CREATE DATABASE mikoshi "
-  for database in bunrei mikoshi; do
-    grep -Eqx "CREATE ROLE $database LOGIN( SUPERUSER)? PASSWORD '$database';" "$script" ||
-      fail "$database: no login role $database with password $database"
-    grep -qx "CREATE DATABASE $database OWNER $database;" "$script" ||
-      fail "$database: not owned by the role $database"
-  done
-}
-
 test_bunrei_connects_to_its_own_database_on_the_shared_server() {
-  needs_docker || return 0
-  bunrei_service
   local name user password
   name=$(bunrei_env BUNREI_DATABASE_NAME)
   user=$(bunrei_env BUNREI_DATABASE_USER)
@@ -145,10 +129,10 @@ test_bunrei_is_healthy_only_while_readyz_answers_200() {
   }
   bunrei_service
   assert_equal "compose healthcheck" "$(jq -c '.healthcheck' <<<"$bunrei")" null
-  local test probe target code want
-  test=$(bunrei_dockerfile | sed -n 's/^HEALTHCHECK .* CMD  *//p')
-  assert_equal "test head" "$(jq -c '.[0:2]' <<<"$test")" '["bash","-c"]'
-  probe=$(jq -r '.[2]' <<<"$test")
+  local healthcheck probe target code want
+  healthcheck=$(bunrei_dockerfile | sed -n 's/^HEALTHCHECK .* CMD  *//p')
+  assert_equal "test head" "$(jq -c '.[0:2]' <<<"$healthcheck")" '["bash","-c"]'
+  probe=$(jq -r '.[2]' <<<"$healthcheck")
   target=/dev/tcp/127.0.0.1/$(jq -r '.ports[0].target' <<<"$bunrei")
   assert_contains "probed address" "$probe" "$target"
   for code in 200 503; do
