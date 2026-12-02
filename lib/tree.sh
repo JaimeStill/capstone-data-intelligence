@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # The dataset definition's check, its load, and its reset, sourced by lib/dataset.sh: lib/tree.jq
 # validates the definition and documents its format, this library adds the record bodies beside
-# it, which jq can't see, and builds and deletes the declared contexts in Mikoshi through
-# lib/mikoshi.sh.
+# it, which jq can't see, loads the declared contexts, the files and records as items, and their
+# references into Mikoshi through lib/mikoshi.sh and cmd/dataset-upload, and deletes the declared
+# contexts.
 
 # Runs jq with the program given, which may call lib/tree.jq's definitions, and the remaining
 # arguments, printing raw strings.
@@ -47,27 +48,96 @@ dataset_tree_check() {
   echo "$name: valid, $(dataset_tree_jq tree_summary "$path")"
 }
 
-# Builds the context tree of the definition at the path given, named in its output as the second
-# argument, or as the path when there is none, in Mikoshi, after validating it as
-# dataset_tree_check does. Walks the declared contexts top-down, never a live step's, matching
-# each by name among every child of its parent: creates a missing one, printing
-# "context <path>: created", and leaves an existing one as it is, printing "context <path>: exists".
-# An existing context whose kind or filter, compared as conditions, differs from its declaration
-# is reported to stderr as "dataset: <name>: context <path>: <difference>", and the contexts under
-# it are not loaded. Then prints "<name>: <n> created, <n> exists, <n> differ, <n> skipped", and
-# fails when any differs. Never edits, renames, moves, or deletes a context; refuses when Mikoshi
-# is unreachable, and stops at the first call Mikoshi refuses.
+# Sets dataset_tree_upload to the command that uploads one file as a file item, taking
+# cmd/dataset-upload's flags: the command DATASET_UPLOAD names, when set, or else
+# cmd/dataset-upload built with the Go on PATH into a scratch directory removed on exit. Prints why
+# it can't build it to stderr, as "dataset: <name>: <reason>" with the definition's name given, and
+# fails.
+dataset_tree_uploader() {
+  local output
+  if [[ -n ${DATASET_UPLOAD:-} ]]; then
+    dataset_tree_upload=$DATASET_UPLOAD
+    return 0
+  fi
+  if ! command -v go >/dev/null; then
+    echo "dataset: $1: loading a file needs Go to build cmd/dataset-upload; run the load through mise, or set DATASET_UPLOAD to an uploader" >&2
+    return 1
+  fi
+  dataset_tree_scratch=$(mktemp -d)
+  trap 'rm -rf -- "$dataset_tree_scratch"' EXIT
+  dataset_tree_upload=$dataset_tree_scratch/dataset-upload
+  if ! output=$(go build -C "$(dirname "${BASH_SOURCE[0]}")/.." -o "$dataset_tree_upload" \
+    ./cmd/dataset-upload 2>&1); then
+    echo "dataset: $1: building cmd/dataset-upload failed: $output" >&2
+    return 1
+  fi
+}
+
+# Loads the definition at the path given, named in its output as the second argument, or as the
+# path when there is none, into Mikoshi, after validating it as dataset_tree_check does: its
+# context tree, then each non-live file as a file item, each record as a record item, and each
+# declared reference. First checks that every non-live file is in the cache, as
+# dataset_source_cached does, and refuses before any call to Mikoshi when one isn't. Never loads a
+# live file, nor creates a context a live step creates.
+#
+# Walks the declared contexts top-down, matching each by name among every child of its parent:
+# creates a missing one, printing "context <path>: created", and leaves an existing one as it is,
+# printing "context <path>: exists". An existing context whose kind or filter, compared as
+# conditions, differs from its declaration is reported to stderr as
+# "dataset: <name>: context <path>: <difference>", and the contexts under it are not loaded.
+#
+# Matches each item by type, name, and sha256 among every item Mikoshi holds, read once before the
+# contexts: a file by its name and pinned sha256, a record by the name <id>.json and the sha256 of
+# its body. Leaves a match as it is, printing "file <id>: exists" or "record <id>: exists";
+# otherwise uploads the file from the cache, through dataset_tree_uploader's command, or posts the
+# record's body byte for byte, printing "file <id>: created" or "record <id>: created". Then places
+# each item in each context its entry lists: leaves a reference already in place as it is,
+# printing "reference <file|record> <id> in <path>: exists", and places a missing one, printing
+# "reference <file|record> <id> in <path>: created". A reference into a context the load didn't
+# load is reported to stderr as "dataset: <name>: reference <file|record> <id> in <path>: not
+# placed, since the context was not loaded", and not placed.
+#
+# Then prints "<name>: contexts <n> created, <n> exists, <n> differ, <n> skipped; items <n>
+# created, <n> exists; references <n> created, <n> exists, <n> skipped", and fails when any
+# context differs. Never edits, renames, moves, or deletes a context or an item; refuses when
+# Mikoshi is unreachable, and stops at the first call Mikoshi or the uploader refuses.
 dataset_tree_load() {
-  local path=$1 name=${2:-$1} rows root reason context parent cname kind filter parent_id found
-  local created=0 exists=0 differ=0 skipped=0
-  local -A ids=() children=() blocked=()
+  local path=$1 name=${2:-$1} rows files records refs root reason context parent cname kind filter
+  local parent_id found items type id fname sha file key item_id placed url
+  local created=0 exists=0 differ=0 skipped=0 items_created=0 items_exist=0
+  local refs_created=0 refs_exist=0 refs_skipped=0
+  local -A ids=() children=() blocked=() known=() item_ids=() item_contexts=()
   dataset_tree_check "$path" "$name" >/dev/null || return
   rows=$(dataset_tree_jq load_rows "$path") || return
+  records=$(dataset_tree_jq 'list("records")[] | .id' "$path") || return
+  refs=$(dataset_tree_jq load_references "$path") || return
+  files=$(dataset_source_cached "$path" "$name") || return
   root=$(mikoshi_root)
+  url=${MIKOSHI_URL:-http://localhost:5000}
   if ! reason=$(mikoshi_call GET "/api/contexts/$root"); then
     echo "dataset: $name: $reason" >&2
     return 1
   fi
+  if ! items=$(mikoshi_items); then
+    echo "dataset: $name: $items" >&2
+    return 1
+  fi
+  items=$(jq -r '.[] | [.type, .name, .sha256, .id, (.contexts // [] | join(" "))]
+    | join("\u001f")' <<<"$items") || return
+  while IFS=$'\x1f' read -r type fname sha id placed; do
+    [[ -n $type ]] || continue
+    key=$type$'\x1f'$fname$'\x1f'$sha
+    [[ -n ${known[$key]:-} ]] && continue
+    known[$key]=$id
+    item_contexts[$id]=$placed
+  done <<<"$items"
+  while IFS=$'\x1f' read -r id fname sha file; do
+    [[ -n $id ]] || continue
+    if [[ -z ${known[file$'\x1f'$fname$'\x1f'$sha]:-} ]]; then
+      dataset_tree_uploader "$name" || return
+      break
+    fi
+  done <<<"$files"
   ids[/]=$root
 
   while IFS=$'\x1f' read -r context parent cname kind filter <&3; do
@@ -114,7 +184,73 @@ dataset_tree_load() {
     exists=$((exists + 1))
   done 3<<<"$rows"
 
-  echo "$name: $created created, $exists exists, $differ differ, $skipped skipped"
+  while IFS=$'\x1f' read -r id fname sha file <&3; do
+    [[ -n $id ]] || continue
+    item_id=${known[file$'\x1f'$fname$'\x1f'$sha]:-}
+    if [[ -n $item_id ]]; then
+      echo "file $id: exists"
+      items_exist=$((items_exist + 1))
+    else
+      if ! found=$("$dataset_tree_upload" -url "$url" -file "$file" -name "$fname" 2>&1); then
+        echo "dataset: $name: file $id: $found" >&2
+        return 1
+      fi
+      item_id=$(jq -r .id <<<"$found") || return
+      item_contexts[$item_id]=$(jq -r '.contexts // [] | join(" ")' <<<"$found") || return
+      echo "file $id: created"
+      items_created=$((items_created + 1))
+    fi
+    item_ids[file/$id]=$item_id
+  done 3<<<"$files"
+
+  while IFS= read -r id <&3; do
+    [[ -n $id ]] || continue
+    file=$(dirname "$path")/records/$id.json
+    sha=$(sha256sum "$file" | cut -d' ' -f1)
+    item_id=${known[record$'\x1f'$id.json$'\x1f'$sha]:-}
+    if [[ -n $item_id ]]; then
+      echo "record $id: exists"
+      items_exist=$((items_exist + 1))
+    else
+      if ! found=$(mikoshi_record "$id.json" "$file"); then
+        echo "dataset: $name: record $id: $found" >&2
+        return 1
+      fi
+      item_id=$(jq -r .id <<<"$found") || return
+      item_contexts[$item_id]=$(jq -r '.contexts // [] | join(" ")' <<<"$found") || return
+      echo "record $id: created"
+      items_created=$((items_created + 1))
+    fi
+    item_ids[record/$id]=$item_id
+  done 3<<<"$records"
+
+  while IFS=$'\x1f' read -r type id context <&3; do
+    [[ -n $type ]] || continue
+    if [[ -n ${blocked[/$context]:-} ]]; then
+      echo "dataset: $name: reference $type $id in $context: not placed," \
+        "since the context was not loaded" >&2
+      refs_skipped=$((refs_skipped + 1))
+      continue
+    fi
+    item_id=${item_ids[$type/$id]}
+    parent_id=${ids[/$context]}
+    if [[ " ${item_contexts[$item_id]:-} " == *" $parent_id "* ]]; then
+      echo "reference $type $id in $context: exists"
+      refs_exist=$((refs_exist + 1))
+      continue
+    fi
+    if ! reason=$(mikoshi_place "$parent_id" "$item_id"); then
+      echo "dataset: $name: reference $type $id in $context: $reason" >&2
+      return 1
+    fi
+    item_contexts[$item_id]+=" $parent_id"
+    echo "reference $type $id in $context: created"
+    refs_created=$((refs_created + 1))
+  done 3<<<"$refs"
+
+  echo "$name: contexts $created created, $exists exists, $differ differ, $skipped skipped;" \
+    "items $items_created created, $items_exist exists;" \
+    "references $refs_created created, $refs_exist exists, $refs_skipped skipped"
   ((differ == 0))
 }
 

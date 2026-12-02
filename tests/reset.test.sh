@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Tests for dataset tree reset (lib/tree.sh, lib/mikoshi.sh), against a fixture definition and the
-# real dataset/dataset.json, through tests/mikoshi.sh's curl stub of Mikoshi's contexts API.
+# Tests for dataset tree reset (lib/tree.sh, lib/mikoshi.sh), against a fixture definition and a
+# stand-in copy of the real dataset/dataset.json, through tests/mikoshi.sh's curl stub of
+# Mikoshi's contexts API.
 # shellcheck source=tests/mikoshi.sh
 source "$(dirname "$0")/mikoshi.sh"
 
@@ -63,7 +64,7 @@ test_load_reset_load_ends_with_the_tree_of_one_load() {
   run_dataset tree load "$definition"
   assert_equal "status" "$status" 0
   assert_equal "summary" "$(tail -n 1 <<<"$out")" \
-    "$definition: 9 created, 0 exists, 0 differ, 0 skipped"
+    "$(load_summary "$definition" 9 0 0 0 0 0 0 0 0)"
   assert_equal "tree" "$(tree_shape)" "$(cat "$tmp/once")"
 }
 
@@ -116,11 +117,12 @@ test_the_root_is_never_targeted() {
 
 test_the_real_dataset_resets_after_its_load() {
   write_fixture
-  run_dataset tree load "$repo/dataset/dataset.json"
-  run_dataset tree reset "$repo/dataset/dataset.json"
+  write_dataset
+  run_dataset tree load "$dataset"
+  run_dataset tree reset "$dataset"
   assert_equal "status" "$status" 0
   assert_equal "err" "$err" ""
-  assert_equal "summary" "$(tail -n 1 <<<"$out")" "$repo/dataset/dataset.json: 3 deleted, 0 absent"
+  assert_equal "summary" "$(tail -n 1 <<<"$out")" "$dataset: 3 deleted, 0 absent"
   assert_equal "contexts left" "$(jq -c '[.contexts[].name]' "$state")" '["root"]'
 }
 

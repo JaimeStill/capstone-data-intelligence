@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The dataset's file cache, sourced by lib/dataset.sh: fetches each file a definition names into
 # the cache, dataset/.cache/ unless DATASET_CACHE names another, as <cache>/<sha256>, placing a file
-# only once it matches its pinned sha256 and size. lib/tree.jq documents the definition's format.
+# only once it matches its pinned sha256 and size, and finds there the files the tree's load
+# uploads. lib/tree.jq documents the definition's format.
 
 # Prints one line a file of the definition at the path given, its fields separated by the unit
 # separator, \x1f: its id, name, provenance, the provenance's value (empty for a manual file),
@@ -24,6 +25,67 @@ dataset_source_verify() {
   fi
   echo "has $actual_bytes bytes, sha256 $actual_sha"
   return 1
+}
+
+# Prints docs-corpus's MANIFEST.json at tag v0.2.0 from the checkout at the path given; prints why
+# it can't, naming DOCS_CORPUS, and fails when there is no checkout there or no such tag.
+dataset_source_manifest() {
+  if [[ ! -d $1 ]]; then
+    echo "no docs-corpus checkout at $1; clone docs-corpus there, or set DOCS_CORPUS to its checkout"
+    return 1
+  fi
+  if ! git -C "$1" show v0.2.0:MANIFEST.json 2>/dev/null; then
+    echo "$1 has no MANIFEST.json at tag v0.2.0; run \`git fetch --tags\` in docs-corpus, or set DOCS_CORPUS to its checkout"
+    return 1
+  fi
+}
+
+# Prints one line a non-live file of the definition at the path given, named in its output as the
+# second argument, or as the path when there is none, its fields separated by the unit separator,
+# \x1f: its id, name, sha256, and path in the cache, which DATASET_CACHE names as for
+# dataset_source_fetch. A corpus file's sha256 comes from docs-corpus's MANIFEST.json at tag
+# v0.2.0, in the checkout DOCS_CORPUS names. When a file isn't in the cache, or its sha256 can't be
+# read, prints each to stderr as "dataset: <name>: file <id>: <message>", naming
+# `dataset source fetch` for a file not in the cache, every one at once, and fails. Checks only
+# that each file is there; dataset_source_fetch verified it when it placed it.
+dataset_source_cached() {
+  local path=$1 name=${2:-$1} rows cache corpus manifest='' corpus_error='' id fname source sha
+  local refusal
+  local -a lines=() refusals=()
+  rows=$(dataset_tree_jq '.files[] | select(.live != true)
+    | [.id, .name, .corpus // "", .sha256 // ""] | join("\u001f")' "$path") || return
+  corpus=${DOCS_CORPUS:-$HOME/architecture/docs-corpus}
+  cache=$(realpath -m -- "${DATASET_CACHE:-$(dirname "${BASH_SOURCE[0]}")/../dataset/.cache}")
+  while IFS=$'\x1f' read -r id fname source sha <&3; do
+    [[ -n $id ]] || continue
+    if [[ -n $source ]]; then
+      if [[ -z $manifest && -z $corpus_error ]]; then
+        manifest=$(dataset_source_manifest "$corpus") || corpus_error=$manifest
+      fi
+      if [[ -n $corpus_error ]]; then
+        refusals+=("file $id: $corpus_error")
+        continue
+      fi
+      sha=$(jq -r --arg path "$source" 'first(.files[] | select(.path == $path)) | .sha256' \
+        <<<"$manifest")
+      if [[ -z $sha || $sha == null ]]; then
+        refusals+=("file $id: $source is not in docs-corpus v0.2.0's MANIFEST.json; name a path it lists")
+        continue
+      fi
+    fi
+    if [[ ! -f $cache/$sha ]]; then
+      refusals+=("file $id: $fname is not in the cache at $cache/$sha; run \`dataset source fetch\`")
+      continue
+    fi
+    lines+=("$id"$'\x1f'"$fname"$'\x1f'"$sha"$'\x1f'"$cache/$sha")
+  done 3<<<"$rows"
+  if ((${#refusals[@]})); then
+    for refusal in "${refusals[@]}"; do
+      echo "dataset: $name: $refusal" >&2
+    done
+    return 1
+  fi
+  ((${#lines[@]} == 0)) || printf '%s\n' "${lines[@]}"
 }
 
 # Fetches every file of the definition at the path given, named in its output as the second
@@ -55,11 +117,7 @@ dataset_source_fetch() {
     if [[ $prov == corpus ]]; then
       if [[ -z $manifest && -z $corpus_error ]]; then
         manifest=$dataset_source_scratch/MANIFEST.json
-        if [[ ! -d $corpus ]]; then
-          corpus_error="no docs-corpus checkout at $corpus; clone docs-corpus there, or set DOCS_CORPUS to its checkout"
-        elif ! git -C "$corpus" show v0.2.0:MANIFEST.json >"$manifest" 2>/dev/null; then
-          corpus_error="$corpus has no MANIFEST.json at tag v0.2.0; run \`git fetch --tags\` in docs-corpus, or set DOCS_CORPUS to its checkout"
-        fi
+        dataset_source_manifest "$corpus" >"$manifest" || corpus_error=$(<"$manifest")
       fi
       if [[ -n $corpus_error ]]; then
         echo "dataset: $name: file $id: $corpus_error" >&2

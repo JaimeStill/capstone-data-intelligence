@@ -28,6 +28,7 @@ url=${MIKOSHI_URL:-http://localhost:5000}
 timeout=${INGEST_TIMEOUT:-300}
 poll=${INGEST_POLL:-5}
 item=''
+body=''
 
 fail() {
   echo "ingest-live: $1" >&2
@@ -36,6 +37,7 @@ fail() {
 
 remove() {
   local reason
+  [[ -z $body ]] || rm -f -- "$body"
   [[ -n $item ]] || return 0
   if reason=$(mikoshi_call DELETE "/api/items/$item"); then
     echo "item $item: deleted"
@@ -56,11 +58,11 @@ fi
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
 nonce=$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')
 name=ingest-live-$stamp-$nonce.json
-content=$(jq -nc --arg run "$stamp" --arg nonce "$nonce" \
-  '{source: "ingest-live", run: $run, nonce: $nonce}')
-
 trap remove EXIT
-created=$(mikoshi_record "$name" "$content") || fail "the record was not created: $created"
+body=$(mktemp)
+jq -nc --arg run "$stamp" --arg nonce "$nonce" \
+  '{source: "ingest-live", run: $run, nonce: $nonce}' >"$body"
+created=$(mikoshi_record "$name" "$body") || fail "the record was not created: $created"
 item=$(jq -r .id <<<"$created")
 state=$(jq -r .ingest <<<"$created")
 echo "item $item: $name created, ingest $state"

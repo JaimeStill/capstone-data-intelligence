@@ -1,17 +1,19 @@
 #!/usr/bin/env bash
 # dataset-live proves the dataset's tree load and reset against a real Mikoshi: it runs
 # `dataset tree load`, a second `tree load` that creates nothing, `tree reset`, and a last
-# `tree load` that creates every declared context again, asserting each step's summary counts,
-# then reads the tree back through Mikoshi's contexts API and asserts each declared context exists
-# at its path with its declared kind and filter. It prints each step's output and exits non-zero at
-# the first mismatch. The reset deletes the definition's top-level contexts with their subtrees and
-# leaves every other context in Mikoshi as it is.
+# `tree load` that creates every declared context and places every reference again, over the items
+# the reset leaves, asserting each step's summary counts, then reads the tree back through
+# Mikoshi's contexts API and asserts each declared context exists at its path with its declared
+# kind and filter. It prints each step's output and exits non-zero at the first mismatch. The reset
+# deletes the definition's top-level contexts with their subtrees and leaves every other context
+# in Mikoshi as it is.
 # Run it through `mise run dataset:live`; `mise run check` never runs it.
 #
 # Prerequisites, none of which it starts:
 # - the root's compose stack with Mikoshi, through `mise run stack:mikoshi`;
 # - MIKOSHI_URL naming that Mikoshi, http://localhost:5000 unless set;
-# - curl and jq on PATH.
+# - every non-live file in the cache, through `dataset source fetch`;
+# - curl, jq, and git on PATH, and Go unless DATASET_UPLOAD names an uploader.
 #
 # usage: scripts/dataset-live.sh [definition], dataset/dataset.json unless given
 # See context/stack.md
@@ -47,19 +49,24 @@ fi
 
 total=$(dataset_tree_jq '[load_rows] | length' "$definition")
 tops=$(dataset_tree_jq '.contexts | length' "$definition")
+items=$(dataset_tree_jq '[list("files")[] | select(.live != true)] + list("records") | length' \
+  "$definition")
+refs=$(dataset_tree_jq '[load_references] | length' "$definition")
 
 echo "== dataset tree load"
 first=$("$root/bin/dataset" tree load "$definition") || fail "dataset tree load exited $?"
 printf '%s\n' "$first"
 summary=${first##*$'\n'}
-if ! [[ $summary =~ ^.*:\ ([0-9]+)\ created,\ ([0-9]+)\ exists,\ 0\ differ,\ 0\ skipped$ ]] ||
-  ((BASH_REMATCH[1] + BASH_REMATCH[2] != total)); then
-  fail "dataset tree load summary is [$summary], want $total created or existing, none differing"
+pattern='^.*: contexts ([0-9]+) created, ([0-9]+) exists, 0 differ, 0 skipped; items ([0-9]+)'
+pattern+=' created, ([0-9]+) exists; references ([0-9]+) created, ([0-9]+) exists, 0 skipped$'
+if ! [[ $summary =~ $pattern ]] || ((BASH_REMATCH[1] + BASH_REMATCH[2] != total)) ||
+  ((BASH_REMATCH[3] + BASH_REMATCH[4] != items)) || ((BASH_REMATCH[5] + BASH_REMATCH[6] != refs)); then
+  fail "dataset tree load summary is [$summary], want $total contexts, $items items, and $refs references created or existing, none differing or skipped"
 fi
 
-step "0 created, $total exists, 0 differ, 0 skipped" tree load
+step "contexts 0 created, $total exists, 0 differ, 0 skipped; items 0 created, $items exists; references 0 created, $refs exists, 0 skipped" tree load
 step "$tops deleted, 0 absent" tree reset
-step "$total created, 0 exists, 0 differ, 0 skipped" tree load
+step "contexts $total created, 0 exists, 0 differ, 0 skipped; items 0 created, $items exists; references $refs created, 0 exists, 0 skipped" tree load
 
 echo "== the tree through the API"
 declare -A ids=([/]=$(mikoshi_root)) children=()

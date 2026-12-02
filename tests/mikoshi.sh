@@ -2,26 +2,32 @@
 # The harness the tree and live tests source in place of tests/lib.sh, which it sources: a curl
 # stub that emulates Mikoshi's contexts API over a JSON state file of contexts, with its root, its
 # children reads in pages of at most 100 by cursor, its create, and its delete confirmed by the
-# descendant count; its /readyz; its record items, whose ingest moves through the states
-# MIKOSHI_INGEST lists, one a read; and Bunrei's /readyz at BUNREI_URL, answering BUNREI_READY.
-# Beside it sit a fixture definition and helpers that seed and read the state.
+# descendant count, which withdraws the subtree's references; its /readyz; its items read in pages
+# in creation order; its record items, whose sha256 is the posted bytes', and whose ingest moves
+# through the states MIKOSHI_INGEST lists, one a read; its references; and Bunrei's /readyz at
+# BUNREI_URL, answering BUNREI_READY. An uploader stub, which DATASET_UPLOAD names, emulates
+# cmd/dataset-upload over the same state: it answers with the file item of the same name and
+# sha256, or creates one. Beside them sit a fixture definition, a stand-in copy of the real
+# dataset, and helpers that seed and read the state.
 # shellcheck source=tests/lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 root=00000000-0000-0000-0000-000000000000
 
 # Writes the fixture definition (definition), the stub's state (state) holding the root alone and
-# no items, and the curl stub, with MIKOSHI_URL and BUNREI_URL naming the stub's addresses, Bunrei
-# ready, and every record's ingest pending then completed.
+# no items, the curl stub, and the uploader stub, with MIKOSHI_URL and BUNREI_URL naming the stubs'
+# addresses, DATASET_UPLOAD the uploader stub, Bunrei ready, and every record's ingest pending
+# then completed.
 write_fixture() {
   definition=$tmp/fixture/dataset.json
   state=$tmp/mikoshi.json
   mkdir -p "$tmp/fixture"
   export MIKOSHI_URL=http://mikoshi.test:8080 MIKOSHI_STATE=$state
   export BUNREI_URL=http://bunrei.test:8081 BUNREI_READY=200 MIKOSHI_INGEST=completed
+  export DATASET_UPLOAD=$stubs/dataset-upload
   jq -n --arg root "$root" '{contexts: [{id: $root, parent_id: null, name: "root",
     kind: "explicit", filter: null, created_at: "2026-01-01T00:00:00Z"}], items: [],
-    records: []}' >"$state"
+    records: [], uploads: 0}' >"$state"
   jq -n '{
     contexts: [
       {name: "tour", contexts: [{name: "docs"}, {name: "scan"}]},
@@ -40,11 +46,12 @@ write_fixture() {
   }' >"$definition"
   write_stub curl "root=$root
 $(cat <<'STUB'
-method=GET data='' url='' disposition=''
+method=GET data='' url='' disposition='' sha=''
 while (($#)); do
   case $1 in
     -X) method=$2; shift ;;
-    --data-raw) data=$2; shift ;;
+    --data-raw) data=$2; sha=$(printf '%s' "$2" | sha256sum | cut -d' ' -f1); shift ;;
+    --data-binary) data=$(<"${2#@}"); sha=$(sha256sum <"${2#@}" | cut -d' ' -f1); shift ;;
     -H) [[ $2 == Content-Disposition:* ]] && disposition=$2; shift ;;
     -w) shift ;;
     -*) ;;
@@ -87,12 +94,44 @@ case "$method $path" in
     jq -e . <<<"$data" >/dev/null 2>&1 || problem 400 "the body is not JSON"
     count=$(jq '.records | length' "$MIKOSHI_STATE")
     id=$(printf '00000000-0000-0000-0002-%012d' "$((count + 1))")
-    jq --arg id "$id" --arg name "$name" --arg data "$data" --arg next "$MIKOSHI_INGEST" '
-      .records += [$data] | .items += [{id: $id, type: "record", name: $name,
-      media_type: "application/json", ingest: "pending", contexts: [],
-      next: ($next | split(" "))}]' "$MIKOSHI_STATE" >"$MIKOSHI_STATE.new"
+    jq --arg id "$id" --arg name "$name" --arg data "$data" --arg sha "$sha" \
+      --arg next "$MIKOSHI_INGEST" '.records += [$data] | .items += [{id: $id, type: "record",
+      name: $name, media_type: "application/json", sha256: $sha, ingest: "pending",
+      contexts: [], next: ($next | split(" "))}]' "$MIKOSHI_STATE" >"$MIKOSHI_STATE.new"
     mv "$MIKOSHI_STATE.new" "$MIKOSHI_STATE"
     reply 201 "$(item "$id")"
+    ;;
+  "GET /api/items")
+    size=$(param size)
+    size=${size:-20}
+    ((size <= 100)) || problem 400 "size must be at most 100"
+    offset=0
+    cursor=$(param cursor)
+    page=$(param page)
+    if [[ -n $cursor ]]; then
+      offset=${cursor#o}
+    elif [[ -n $page ]]; then
+      offset=$(((page - 1) * size))
+    fi
+    reply 200 "$(jq -c --argjson offset "$offset" --argjson size "$size" '
+      [.items[] | del(.next)] | ($offset + $size) as $end
+      | {items: .[$offset:$end], size: $size, more: (length > $end)}
+      + (if length > $end then {next: "o\($end)"} else {} end)' "$MIKOSHI_STATE")"
+    ;;
+  "PUT /api/contexts/"*/items/*)
+    id=${path#/api/contexts/}
+    id=${id%%/*}
+    item=${path##*/}
+    known "$id" || problem 404 "no context"
+    jq -e --arg id "$item" 'any(.items[]; .id == $id)' "$MIKOSHI_STATE" >/dev/null ||
+      problem 404 "no item"
+    jq -e --arg id "$id" 'any(.contexts[]; .id == $id and .kind == "query")' \
+      "$MIKOSHI_STATE" >/dev/null && problem 409 "a query context takes no reference"
+    jq --arg id "$id" --arg item "$item" '.items |= map(if .id == $item
+      and (.contexts | index($id) | not) then .contexts += [$id] else . end)' "$MIKOSHI_STATE" \
+      >"$MIKOSHI_STATE.new"
+    mv "$MIKOSHI_STATE.new" "$MIKOSHI_STATE"
+    reply 204 ""
     ;;
   "GET /api/items/"*)
     id=${path#/api/items/}
@@ -169,7 +208,8 @@ case "$method $path" in
       reply 409 "$(jq -nc --argjson count "$count" '{status: 409,
         detail: "the delete is not confirmed", descendants: $count}')"
     fi
-    jq --argjson subtree "$subtree" '.contexts |= map(select(.id | IN($subtree[]) | not))' \
+    jq --argjson subtree "$subtree" '.contexts |= map(select(.id | IN($subtree[]) | not))
+      | .items[].contexts |= map(select(IN($subtree[]) | not))' \
       "$MIKOSHI_STATE" >"$MIKOSHI_STATE.new"
     mv "$MIKOSHI_STATE.new" "$MIKOSHI_STATE"
     reply 204 ""
@@ -178,6 +218,71 @@ esac
 problem 405 "the stub takes no $method $path"
 STUB
 )"
+  write_stub dataset-upload "$(cat <<'STUB'
+file='' name=''
+while (($#)); do
+  case $1 in
+    -file) file=$2; shift ;;
+    -name) name=$2; shift ;;
+    -url) shift ;;
+  esac
+  shift
+done
+[[ -f $file ]] || { echo "dataset-upload: open $file: no such file" >&2; exit 1; }
+name=${name:-${file##*/}}
+sha=$(sha256sum <"$file" | cut -d' ' -f1)
+found=$(jq -c --arg name "$name" --arg sha "$sha" 'first(.items[] | select(.type == "file"
+  and .name == $name and .sha256 == $sha)) // empty | del(.next)' "$MIKOSHI_STATE")
+if [[ -n $found ]]; then
+  echo "$found"
+  exit 0
+fi
+id=$(printf '00000000-0000-0000-0003-%012d' "$(($(jq .uploads "$MIKOSHI_STATE") + 1))")
+jq --arg id "$id" --arg name "$name" --arg sha "$sha" --arg next "$MIKOSHI_INGEST" '
+  .uploads += 1 | .items += [{id: $id, type: "file", name: $name, sha256: $sha,
+  ingest: "pending", contexts: [], next: ($next | split(" "))}]' "$MIKOSHI_STATE" \
+  >"$MIKOSHI_STATE.new"
+mv "$MIKOSHI_STATE.new" "$MIKOSHI_STATE"
+jq -c --arg id "$id" 'first(.items[] | select(.id == $id)) | del(.next)' "$MIKOSHI_STATE"
+STUB
+)"
+}
+
+# Writes a stand-in copy of dataset/dataset.json and its records (dataset), in which each file's
+# content is its id and a newline, and its pinned sha256 and size are that content's; a
+# docs-corpus checkout pinning the corpus files' stand-ins in its MANIFEST.json at tag v0.2.0
+# (DOCS_CORPUS); and a cache (DATASET_CACHE) holding every non-live file's stand-in.
+write_dataset() {
+  local id sha pins='{}'
+  dataset=$tmp/dataset/dataset.json
+  mkdir -p "$tmp/dataset" "$tmp/corpus" "$tmp/cache"
+  export DATASET_CACHE=$tmp/cache DOCS_CORPUS=$tmp/corpus
+  cp -R "$repo/dataset/records" "$tmp/dataset/"
+  while IFS= read -r id; do
+    sha=$(printf '%s\n' "$id" | sha256sum | cut -d' ' -f1)
+    pins=$(jq -c --arg id "$id" --arg sha "$sha" --argjson bytes "$((${#id} + 1))" \
+      '.[$id] = {sha256: $sha, bytes: $bytes}' <<<"$pins")
+  done < <(jq -r '.files[].id' "$repo/dataset/dataset.json")
+  jq --argjson pins "$pins" '.files |= map($pins[.id] as $pin
+    | if has("corpus") then . elif has("bytes") then . + $pin else .sha256 = $pin.sha256 end)' \
+    "$repo/dataset/dataset.json" >"$dataset"
+  jq --argjson pins "$pins" '{version: 1, files: [.files[] | select(has("corpus"))
+    | {path: .corpus} + $pins[.id]]}' "$dataset" >"$tmp/corpus/MANIFEST.json"
+  git -C "$tmp/corpus" init -q
+  git -C "$tmp/corpus" add .
+  git -C "$tmp/corpus" -c user.name=test -c user.email=test@example.org commit -qm corpus
+  git -C "$tmp/corpus" tag v0.2.0
+  while IFS= read -r id; do
+    printf '%s\n' "$id" >"$tmp/cache/$(jq -r --arg id "$id" '.[$id].sha256' <<<"$pins")"
+  done < <(jq -r '.files[] | select(.live != true) | .id' "$dataset")
+}
+
+# Prints the summary line of a load: load_summary <name> followed by the counts of contexts
+# created, existing, differing, and skipped, of items created and existing, and of references
+# created, existing, and skipped.
+load_summary() {
+  echo "$1: contexts $2 created, $3 exists, $4 differ, $5 skipped; items $6 created, $7 exists;" \
+    "references $8 created, $9 exists, ${10} skipped"
 }
 
 # Adds a context to the stub's state and prints its id: seed <id> <parent id> <name> [filter].

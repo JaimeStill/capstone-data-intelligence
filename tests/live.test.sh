@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Tests for scripts/dataset-live.sh, run against the fixture definition and the real
-# dataset/dataset.json through tests/mikoshi.sh's curl stub of Mikoshi's contexts API in place of a
-# running Mikoshi.
+# Tests for scripts/dataset-live.sh, run against the fixture definition and a stand-in copy of the
+# real dataset/dataset.json through tests/mikoshi.sh's curl stub of Mikoshi's contexts and items
+# APIs and its uploader stub in place of a running Mikoshi.
 # shellcheck source=tests/mikoshi.sh
 source "$(dirname "$0")/mikoshi.sh"
 
@@ -15,13 +15,13 @@ test_a_cycle_on_an_empty_store_passes() {
   assert_equal "status" "$status" 0
   assert_equal "err" "$err" ""
   assert_equal "summaries" "$(grep -E '^(==|dataset-live|/)' <<<"$out")" "== dataset tree load
-$definition: 9 created, 0 exists, 0 differ, 0 skipped
+$(load_summary "$definition" 9 0 0 0 0 0 0 0 0)
 == dataset tree load
-$definition: 0 created, 9 exists, 0 differ, 0 skipped
+$(load_summary "$definition" 0 9 0 0 0 0 0 0 0)
 == dataset tree reset
 $definition: 3 deleted, 0 absent
 == dataset tree load
-$definition: 9 created, 0 exists, 0 differ, 0 skipped
+$(load_summary "$definition" 9 0 0 0 0 0 0 0 0)
 == the tree through the API
 dataset-live: passed, 9 contexts against http://mikoshi.test:8080"
   assert_contains "a query context checked" "$out" "context views/long: query, as declared"
@@ -35,16 +35,19 @@ test_a_cycle_over_a_loaded_tree_passes_and_keeps_other_contexts() {
   run_dataset tree load "$definition"
   run_live "$definition"
   assert_equal "status" "$status" 0
-  assert_contains "first load" "$out" "$definition: 0 created, 9 exists, 0 differ, 0 skipped"
+  assert_contains "first load" "$out" "$(load_summary "$definition" 0 9 0 0 0 0 0 0 0)"
   assert_equal "foreign" "$(context_at foreign)" '{"parent":"root","kind":"explicit","filter":null}'
 }
 
 test_the_real_dataset_passes_a_cycle() {
   write_fixture
-  run_live "$repo/dataset/dataset.json"
+  write_dataset
+  run_live "$dataset"
   assert_equal "status" "$status" 0
-  assert_contains "last load" "$out" \
-    "$repo/dataset/dataset.json: 18 created, 0 exists, 0 differ, 0 skipped"
+  assert_equal "err" "$err" ""
+  assert_contains "first load" "$out" "$(load_summary "$dataset" 18 0 0 0 43 0 48 0 0)"
+  assert_contains "second load" "$out" "$(load_summary "$dataset" 0 18 0 0 0 43 0 48 0)"
+  assert_contains "last load" "$out" "$(load_summary "$dataset" 18 0 0 0 0 43 48 0 0)"
   assert_contains "passed" "$out" "dataset-live: passed, 18 contexts"
 }
 
