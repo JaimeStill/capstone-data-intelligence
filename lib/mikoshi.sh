@@ -153,3 +153,13 @@ mikoshi_delete() {
 mikoshi_record() {
   mikoshi_call POST /api/items "@$2" "Content-Disposition: attachment; filename=\"$1\""
 }
+
+# Deletes the item with the id given, with every reference that places it. Prints mikoshi_call's
+# reason and fails when Mikoshi refuses.
+mikoshi_delete_item() {
+  local reason
+  reason=$(mikoshi_call DELETE "/api/items/$1") || {
+    echo "$reason"
+    return 1
+  }
+}

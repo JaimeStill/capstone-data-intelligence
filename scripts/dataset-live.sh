@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # dataset-live proves the dataset's tree load and reset against a real Mikoshi: it runs
 # `dataset tree load`, a second `tree load` that creates nothing, `tree reset`, and a last
-# `tree load` that creates every declared context and places every reference again, over the items
-# the reset leaves, asserting each step's summary counts, then reads the tree back through
-# Mikoshi's contexts API and asserts each declared context exists at its path with its declared
-# kind and filter. It prints each step's output and exits non-zero at the first mismatch. The reset
-# deletes the definition's top-level contexts with their subtrees and leaves every other context
-# in Mikoshi as it is.
+# `tree load` that creates every declared context, item, and reference again, asserting each
+# step's summary counts, then reads the tree back through Mikoshi's contexts API and asserts each
+# declared context exists at its path with its declared kind and filter. It prints each step's
+# output and exits non-zero at the first mismatch. The reset deletes every item matching a file or
+# record of the definition, at least the ones the loads left and any live file's or duplicate
+# besides, and the definition's top-level contexts with their subtrees, and leaves every other item
+# and context in Mikoshi as it is.
 # Run it through `mise run dataset:live`; `mise run check` never runs it.
 #
 # Prerequisites, none of which it starts:
@@ -65,8 +66,15 @@ if ! [[ $summary =~ $pattern ]] || ((BASH_REMATCH[1] + BASH_REMATCH[2] != total)
 fi
 
 step "contexts 0 created, $total exists, 0 differ, 0 skipped; items 0 created, $items exists; references 0 created, $refs exists, 0 skipped" tree load
-step "$tops deleted, 0 absent" tree reset
-step "contexts $total created, 0 exists, 0 differ, 0 skipped; items 0 created, $items exists; references $refs created, 0 exists, 0 skipped" tree load
+echo "== dataset tree reset"
+reset=$("$root/bin/dataset" tree reset "$definition") || fail "dataset tree reset exited $?"
+printf '%s\n' "$reset"
+summary=${reset##*$'\n'}
+pattern="^.*: items ([0-9]+) deleted; contexts $tops deleted, 0 absent\$"
+if ! [[ $summary =~ $pattern ]] || ((BASH_REMATCH[1] < items)); then
+  fail "dataset tree reset summary is [$summary], want at least $items items and $tops contexts deleted, none absent"
+fi
+step "contexts $total created, 0 exists, 0 differ, 0 skipped; items $items created, 0 exists; references $refs created, 0 exists, 0 skipped" tree load
 
 echo "== the tree through the API"
 declare -A ids=([/]=$(mikoshi_root)) children=()

@@ -2,8 +2,8 @@
 # The dataset definition's check, its load, and its reset, sourced by lib/dataset.sh: lib/tree.jq
 # validates the definition and documents its format, this library adds the record bodies beside
 # it, which jq can't see, loads the declared contexts, the files and records as items, and their
-# references into Mikoshi through lib/mikoshi.sh and cmd/dataset-upload, and deletes the declared
-# contexts.
+# references into Mikoshi through lib/mikoshi.sh and cmd/dataset-upload, and deletes the items
+# that match the files and records and the declared contexts.
 
 # Runs jq with the program given, which may call lib/tree.jq's definitions, and the remaining
 # arguments, printing raw strings.
@@ -254,28 +254,75 @@ dataset_tree_load() {
   ((differ == 0))
 }
 
-# Deletes the top-level contexts the definition at the path given declares, each with its whole
-# subtree, from Mikoshi, after validating the definition as dataset_tree_check does; the definition
-# is named in its output as the second argument, or as the path when there is none. Matches each
+# Resets Mikoshi from the definition at the path given, named in its output as the second
+# argument, or as the path when there is none, after validating it as dataset_tree_check does.
+# First reads every file's sha256, the live files' included, as dataset_source_pins does, and
+# refuses before any call to Mikoshi when one can't be read; never reads the cache.
+#
+# Deletes every item that matches a file or a record by type, name, and sha256 among every item
+# Mikoshi holds: a file by its name and pinned sha256, a record by the name <id>.json and the
+# sha256 of its body. Each match goes, duplicates included, with its references, in the
+# definition's order, printing "file <id>: deleted (item <item id>)" or "record <id>: deleted (item
+# <item id>)".
+#
+# Then deletes each top-level context the definition declares, with its whole subtree, matching it
 # by name among every child of Mikoshi's root, printing "context <name>: deleted (<n>
-# descendants)", or "context <name>: absent" when there is none, then
-# "<name>: <n> deleted, <n> absent". Leaves every other context, and the root, as it is; refuses
-# when Mikoshi is unreachable, and stops at the first call Mikoshi refuses.
+# descendants)", or "context <name>: absent" when there is none. Then prints "<name>: items <n>
+# deleted; contexts <n> deleted, <n> absent". Leaves every other item and context, and the root,
+# as it is; refuses when Mikoshi is unreachable, and stops at the first call Mikoshi refuses.
 dataset_tree_reset() {
-  local path=$1 name=${2:-$1} names root reason children top found count
-  local deleted=0 absent=0
+  local path=$1 name=${2:-$1} names pins records root reason children items top found count
+  local id fname sha file type item_id key
+  local deleted=0 absent=0 items_deleted=0
+  local -a identities=()
+  local -A matches=()
   dataset_tree_check "$path" "$name" >/dev/null || return
   names=$(dataset_tree_jq '.contexts[].name' "$path") || return
+  pins=$(dataset_source_pins "$path" "$name" live) || return
+  records=$(dataset_tree_jq 'list("records")[] | .id' "$path") || return
   root=$(mikoshi_root)
   if ! reason=$(mikoshi_call GET "/api/contexts/$root"); then
     echo "dataset: $name: $reason" >&2
     return 1
   fi
+  if ! items=$(mikoshi_items); then
+    echo "dataset: $name: $items" >&2
+    return 1
+  fi
+  items=$(jq -r '.[] | [.type, .name, .sha256, .id] | join("\u001f")' <<<"$items") || return
+  while IFS=$'\x1f' read -r type fname sha id; do
+    [[ -n $type ]] || continue
+    matches[$type$'\x1f'$fname$'\x1f'$sha]+=" $id"
+  done <<<"$items"
+  while IFS=$'\x1f' read -r id fname sha; do
+    [[ -n $id ]] || continue
+    identities+=("file"$'\x1f'"$id"$'\x1f'"$fname"$'\x1f'"$sha")
+  done <<<"$pins"
+  while IFS= read -r id; do
+    [[ -n $id ]] || continue
+    sha=$(sha256sum "$(dirname "$path")/records/$id.json" | cut -d' ' -f1)
+    identities+=("record"$'\x1f'"$id"$'\x1f'"$id.json"$'\x1f'"$sha")
+  done <<<"$records"
+
+  for file in "${identities[@]}"; do
+    IFS=$'\x1f' read -r type id fname sha <<<"$file"
+    key=$type$'\x1f'$fname$'\x1f'$sha
+    found=${matches[$key]:-}
+    unset 'matches[$key]'
+    for item_id in $found; do
+      if ! reason=$(mikoshi_delete_item "$item_id"); then
+        echo "dataset: $name: $type $id: $reason" >&2
+        return 1
+      fi
+      echo "$type $id: deleted (item $item_id)"
+      items_deleted=$((items_deleted + 1))
+    done
+  done
+
   if ! children=$(mikoshi_children "$root"); then
     echo "dataset: $name: $children" >&2
     return 1
   fi
-
   while IFS= read -r top <&3; do
     [[ -n $top ]] || continue
     found=$(jq -r --arg name "$top" 'first(.[] | select(.name == $name) | .id) // empty' \
@@ -293,5 +340,5 @@ dataset_tree_reset() {
     deleted=$((deleted + 1))
   done 3<<<"$names"
 
-  echo "$name: $deleted deleted, $absent absent"
+  echo "$name: items $items_deleted deleted; contexts $deleted deleted, $absent absent"
 }

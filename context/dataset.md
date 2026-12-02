@@ -53,7 +53,7 @@ command. `mise run check` runs `dataset tree check`.
 | Variable | Read by | Default |
 |---|---|---|
 | `MIKOSHI_URL` | `tree load`, `tree reset`, `dataset:live` | `http://localhost:5000` |
-| `DOCS_CORPUS` | `source fetch`, `tree load` | `~/architecture/docs-corpus`, read at tag v0.2.0 |
+| `DOCS_CORPUS` | `source fetch`, `tree load`, `tree reset` | `~/architecture/docs-corpus`, read at tag v0.2.0 |
 | `DATASET_CACHE` | `source fetch`, `tree load` | `dataset/.cache/` |
 | `DATASET_UPLOAD` | `tree load` | `cmd/dataset-upload`, built with the root's Go for each load |
 

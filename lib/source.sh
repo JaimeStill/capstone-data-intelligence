@@ -2,7 +2,8 @@
 # The dataset's file cache, sourced by lib/dataset.sh: fetches each file a definition names into
 # the cache, dataset/.cache/ unless DATASET_CACHE names another, as <cache>/<sha256>, placing a file
 # only once it matches its pinned sha256 and size, and finds there the files the tree's load
-# uploads. lib/tree.jq documents the definition's format.
+# uploads; reads each file's pinned sha256, which the tree's load and reset match items by.
+# lib/tree.jq documents the definition's format.
 
 # Prints one line a file of the definition at the path given, its fields separated by the unit
 # separator, \x1f: its id, name, provenance, the provenance's value (empty for a manual file),
@@ -40,22 +41,20 @@ dataset_source_manifest() {
   fi
 }
 
-# Prints one line a non-live file of the definition at the path given, named in its output as the
-# second argument, or as the path when there is none, its fields separated by the unit separator,
-# \x1f: its id, name, sha256, and path in the cache, which DATASET_CACHE names as for
-# dataset_source_fetch. A corpus file's sha256 comes from docs-corpus's MANIFEST.json at tag
-# v0.2.0, in the checkout DOCS_CORPUS names. When a file isn't in the cache, or its sha256 can't be
-# read, prints each to stderr as "dataset: <name>: file <id>: <message>", naming
-# `dataset source fetch` for a file not in the cache, every one at once, and fails. Checks only
-# that each file is there; dataset_source_fetch verified it when it placed it.
-dataset_source_cached() {
-  local path=$1 name=${2:-$1} rows cache corpus manifest='' corpus_error='' id fname source sha
-  local refusal
+# Prints one line a file of the definition at the path given, named in its output as the second
+# argument, or as the path when there is none, its fields separated by the unit separator, \x1f:
+# its id, name, and sha256; a live file only when the third argument is live. A corpus file's
+# sha256 comes from docs-corpus's MANIFEST.json at tag v0.2.0, in the checkout DOCS_CORPUS names.
+# When a file's sha256 can't be read, prints each to stderr as "dataset: <name>: file <id>:
+# <message>", every one at once, and fails. Reads no file's content.
+dataset_source_pins() {
+  local path=$1 name=${2:-$1} rows corpus manifest='' corpus_error='' id fname source sha refusal
   local -a lines=() refusals=()
-  rows=$(dataset_tree_jq '.files[] | select(.live != true)
-    | [.id, .name, .corpus // "", .sha256 // ""] | join("\u001f")' "$path") || return
+  # shellcheck disable=SC2016 # The $ names are jq's variables, not the shell's.
+  rows=$(dataset_tree_jq '.files[] | select($live or .live != true)
+    | [.id, .name, .corpus // "", .sha256 // ""] | join("\u001f")' \
+    --argjson live "$([[ ${3:-} == live ]] && echo true || echo false)" "$path") || return
   corpus=${DOCS_CORPUS:-$HOME/architecture/docs-corpus}
-  cache=$(realpath -m -- "${DATASET_CACHE:-$(dirname "${BASH_SOURCE[0]}")/../dataset/.cache}")
   while IFS=$'\x1f' read -r id fname source sha <&3; do
     [[ -n $id ]] || continue
     if [[ -n $source ]]; then
@@ -73,12 +72,37 @@ dataset_source_cached() {
         continue
       fi
     fi
+    lines+=("$id"$'\x1f'"$fname"$'\x1f'"$sha")
+  done 3<<<"$rows"
+  if ((${#refusals[@]})); then
+    for refusal in "${refusals[@]}"; do
+      echo "dataset: $name: $refusal" >&2
+    done
+    return 1
+  fi
+  ((${#lines[@]} == 0)) || printf '%s\n' "${lines[@]}"
+}
+
+# Prints one line a non-live file of the definition at the path given, named in its output as the
+# second argument, or as the path when there is none, its fields separated by the unit separator,
+# \x1f: its id, name, sha256, as dataset_source_pins reads it, and path in the cache, which
+# DATASET_CACHE names as for dataset_source_fetch. Refuses as dataset_source_pins does; then, when
+# a file isn't in the cache, prints each to stderr as "dataset: <name>: file <id>: <message>",
+# naming `dataset source fetch`, every one at once, and fails. Checks only that each file is
+# there; dataset_source_fetch verified it when it placed it.
+dataset_source_cached() {
+  local path=$1 name=${2:-$1} pins cache id fname sha refusal
+  local -a lines=() refusals=()
+  pins=$(dataset_source_pins "$path" "$name") || return
+  cache=$(realpath -m -- "${DATASET_CACHE:-$(dirname "${BASH_SOURCE[0]}")/../dataset/.cache}")
+  while IFS=$'\x1f' read -r id fname sha <&3; do
+    [[ -n $id ]] || continue
     if [[ ! -f $cache/$sha ]]; then
       refusals+=("file $id: $fname is not in the cache at $cache/$sha; run \`dataset source fetch\`")
       continue
     fi
     lines+=("$id"$'\x1f'"$fname"$'\x1f'"$sha"$'\x1f'"$cache/$sha")
-  done 3<<<"$rows"
+  done 3<<<"$pins"
   if ((${#refusals[@]})); then
     for refusal in "${refusals[@]}"; do
       echo "dataset: $name: $refusal" >&2

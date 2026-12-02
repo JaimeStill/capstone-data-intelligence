@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
-# dataset:summary=Deletes the definition's top-level contexts and their subtrees from Mikoshi
-# `dataset tree reset [definition]`: deletes each top-level context dataset/dataset.json, or the
-# definition given, declares from Mikoshi at MIKOSHI_URL, with everything under it, and leaves
-# every other context as it is, so the next `dataset tree load` rebuilds the tree; prints a line
-# per top-level context and a summary, and exits 1 if Mikoshi refuses or can't be reached. Needs
-# curl and jq. lib/tree.sh documents the reset.
+# dataset:summary=Deletes the definition's items and its top-level contexts with their subtrees from Mikoshi
+# `dataset tree reset [definition]`: deletes from Mikoshi at MIKOSHI_URL every item whose type,
+# name, and sha256 match a file or record of dataset/dataset.json, or the definition given, the
+# live files' included, then each top-level context the definition declares, with everything under
+# it, and leaves every other item and context as it is, so the next `dataset tree load` rebuilds
+# the tree and its items; prints a line per item deleted and per top-level context and a summary.
+# Refuses before any call to Mikoshi when a file's sha256 can't be read, and exits 1 if Mikoshi
+# refuses or can't be reached. Needs curl and jq, and git for docs-corpus's MANIFEST.json at
+# DOCS_CORPUS; never reads the cache. lib/tree.sh documents the reset.
 set -euo pipefail
 
 dir=$(dirname "$(readlink -f -- "${BASH_SOURCE[0]}")")

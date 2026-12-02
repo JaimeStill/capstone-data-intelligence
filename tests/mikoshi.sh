@@ -4,7 +4,8 @@
 # children reads in pages of at most 100 by cursor, its create, and its delete confirmed by the
 # descendant count, which withdraws the subtree's references; its /readyz; its items read in pages
 # in creation order; its record items, whose sha256 is the posted bytes', and whose ingest moves
-# through the states MIKOSHI_INGEST lists, one a read; its references; and Bunrei's /readyz at
+# through the states MIKOSHI_INGEST lists, one a read; its references; its item delete, which
+# takes the item's references with it; and Bunrei's /readyz at
 # BUNREI_URL, answering BUNREI_READY. An uploader stub, which DATASET_UPLOAD names, emulates
 # cmd/dataset-upload over the same state: it answers with the file item of the same name and
 # sha256, or creates one. Beside them sit a fixture definition, a stand-in copy of the real

@@ -19,7 +19,7 @@ $(load_summary "$definition" 9 0 0 0 0 0 0 0 0)
 == dataset tree load
 $(load_summary "$definition" 0 9 0 0 0 0 0 0 0)
 == dataset tree reset
-$definition: 3 deleted, 0 absent
+$definition: items 0 deleted; contexts 3 deleted, 0 absent
 == dataset tree load
 $(load_summary "$definition" 9 0 0 0 0 0 0 0 0)
 == the tree through the API
@@ -47,8 +47,33 @@ test_the_real_dataset_passes_a_cycle() {
   assert_equal "err" "$err" ""
   assert_contains "first load" "$out" "$(load_summary "$dataset" 18 0 0 0 43 0 48 0 0)"
   assert_contains "second load" "$out" "$(load_summary "$dataset" 0 18 0 0 0 43 0 48 0)"
-  assert_contains "last load" "$out" "$(load_summary "$dataset" 18 0 0 0 0 43 48 0 0)"
+  assert_contains "reset" "$out" "$dataset: items 43 deleted; contexts 3 deleted, 0 absent"
+  assert_contains "last load" "$out" "$(load_summary "$dataset" 18 0 0 0 43 0 48 0 0)"
   assert_contains "passed" "$out" "dataset-live: passed, 18 contexts"
+}
+
+test_a_live_files_item_is_reset_with_the_rest() {
+  write_fixture
+  write_dataset
+  jq --arg sha "$(printf 'ghost-tape-no-10\n' | sha256sum | cut -d' ' -f1)" '.items += [{
+    id: "c0000000-0000-0000-0000-000000000001", type: "file", name: "ghost-tape-no-10.ogg",
+    sha256: $sha, ingest: "completed", contexts: []}]' "$state" >"$state.new"
+  mv "$state.new" "$state"
+  run_live "$dataset"
+  assert_equal "status" "$status" 0
+  assert_contains "reset" "$out" "$dataset: items 44 deleted; contexts 3 deleted, 0 absent"
+  assert_contains "last load" "$out" "$(load_summary "$dataset" 18 0 0 0 43 0 48 0 0)"
+}
+
+test_a_reset_that_leaves_the_items_fails_the_last_load() {
+  write_fixture
+  write_dataset
+  sed -i "s/'.items |= map(select(.id != \$id))'/'.'/" "$stubs/curl"
+  run_live "$dataset"
+  assert_equal "status" "$status" 1
+  assert_contains "reset" "$out" "$dataset: items 43 deleted; contexts 3 deleted, 0 absent"
+  assert_equal "err" "$err" "dataset-live: dataset tree load summary is [$(load_summary "$dataset" \
+    18 0 0 0 0 43 48 0 0)], want [$(load_summary "$dataset" 18 0 0 0 43 0 48 0 0)]"
 }
 
 test_a_context_that_differs_fails_the_first_load() {
