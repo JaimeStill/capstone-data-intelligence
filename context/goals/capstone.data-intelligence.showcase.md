@@ -132,7 +132,9 @@
 
 ## Progress
 
-slices 0/12 committed · standards — · spec — · editor —
+slices 5/12 committed (docproc 7d2b7d8, go-web-sdk bbb5dd3, go-ai 2f4ba11, docinfer f0d2b22,
+bunrei e097a13) · standards — · spec — · editor —
+- escalation, before slice 6: merge and tag each library at its checkpoint ahead of SHIP? (open)
 
 ## Decisions
 
