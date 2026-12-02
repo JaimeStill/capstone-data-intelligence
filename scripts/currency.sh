@@ -164,7 +164,6 @@ outdated_dockerfile_args() {
 	done
 }
 
-
 stale=0
 trailing() {
 	local reason
@@ -236,7 +235,6 @@ report_dockerfile_args() {
 		if [ -n "$name" ]; then trailing "$dockerfile" "$name" "$pinned" "$latest"; fi
 	done <<<"$scanned"
 }
-
 
 upgrade_mise_tools() {
 	local scanned name pinned latest
@@ -356,7 +354,6 @@ upgrade_dockerfile_args() {
 		sed -i -E "s#^(ARG +$arg=)$key( *)\$#\\1$latest\\2#" "$dockerfile"
 	done <<<"$scanned"
 }
-
 
 root=$(pwd -P)
 top=$(git rev-parse --show-toplevel 2>/dev/null || echo "$root")
