@@ -53,7 +53,7 @@ description = "Bump the mise tools, PEP 723 script packages, action pins, image 
 run = "bash scripts/currency.sh upgrade"
 
 [tasks.render]
-description = "Render every diagram of the deck, compiling each presentation/assets/*.typ with Typst and rasterizing it with resvg 2560 pixels wide on the deck's dark background; writes an SVG and a PNG beside each source"
+description = "Render every diagram of the deck, compiling each presentation/assets/*.typ with Typst and rasterizing it with resvg 3840 pixels wide on the deck's dark background; writes an SVG and a PNG beside each source"
 run = "bash scripts/render.sh"
 
 [tasks.present]

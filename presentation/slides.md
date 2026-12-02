@@ -3,6 +3,8 @@ theme:
   name: terminal-dark
   override:
     default:
+      margin:
+        percent: 4
       colors:
         background: "1f1f28"
         foreground: "dcd7ba"
@@ -295,6 +297,156 @@ speaker_note: |
 <!-- font_size: 1 -->
 
 Part 3
+
+<!-- end_slide -->
+
+The groundwork came first
+===
+
+<!-- font_size: 2 -->
+
+150 days of workflow, libraries, principles, and spikes, before the first capstone commit.
+
+<!-- font_size: 1 -->
+
+<!-- new_lines: 1 -->
+
+![image:width:95%](assets/groundwork.png)
+
+<!--
+speaker_note: |
+  Dates: history.md, section 1. 30 June to 27 November is the 150 days (section 6).
+  The workflow is marathon: 46 releases, v0.1.0 to v0.26.0, in five months.
+  Earlier R&D predates the 150 days and informed the design (section 7): don't claim it all
+  started on 30 June.
+  Several key libraries were only about two weeks old when the capstone began.
+-->
+
+<!-- end_slide -->
+
+Spikes graduate into libraries and standards
+===
+
+<!-- font_size: 2 -->
+
+Each spike answers one question. A proven answer sinks to the lowest level at which it is generic.
+
+<!-- font_size: 1 -->
+
+<!-- new_lines: 1 -->
+
+![image:width:90%](assets/graduation.png)
+
+<!--
+speaker_note: |
+  The rule is quoted from the architecture's own overview (history.md, section 2).
+  37 spikes in all, 31 of them in the research wave (section 1).
+  An answer can be corrected later: the engine spike said llama.cpp, and vLLM superseded it.
+  The AI pipeline's evented, browser-followed parts moved into the capstone still unproven.
+-->
+
+<!-- end_slide -->
+
+Lessons learned became the workflow
+===
+
+<!-- font_size: 2 -->
+
+Each time the workflow failed, the fix went into how it runs: fewer stops, reviewers kept apart, rules turned into checks.
+
+<!-- font_size: 1 -->
+
+<!-- new_lines: 1 -->
+
+![image:width:95%](assets/factory.png)
+
+<!--
+speaker_note: |
+  Source: history.md, section 3.
+  The architect engages twice per task since the software-factory redesign; before it, about
+  seven stops per task.
+  Standards and spec review run in separate contexts, so work that follows every convention
+  but builds the wrong thing can't pass on its conventions.
+  Prose rules are where agents write justifications, so rules became checks whose failure
+  names the fix.
+  A retro ranks a design change that makes the mistake impossible ahead of a check that catches it.
+-->
+
+<!-- end_slide -->
+
+Layers are the edges of an agent's work
+===
+
+<!-- font_size: 2 -->
+
+An agent works inside one layer. Standards and releases flow down; findings and decisions flow back up.
+
+<!-- font_size: 1 -->
+
+<!-- new_lines: 1 -->
+
+![image:width:80%](assets/edges.png)
+
+<!--
+speaker_note: |
+  Source: history.md, section 5. Services take published library versions only, never a local copy.
+  Findings queue as pending edits for a library's next release; Mikoshi's record holds items
+  for six repositories.
+  Two of Bunrei's decisions became architecture principles at sync (section 3, item 15).
+  Three contract notes on the first morning let both services be built side by side.
+-->
+
+<!-- end_slide -->
+
+The capstone repositories: under a week
+===
+
+<!-- new_lines: 1 -->
+
+<!-- font_size: 2 -->
+
+<!-- list_item_newlines: 2 -->
+
+* **Built on the groundwork.** Three repositories, created in the same minute on 27 November.
+* **Day one.** Six shared contracts, the compose stack, and the demo dataset, by mid-afternoon.
+* **Gaps went down a layer.** When a service needed something, a library gained it: 64 library releases in six days.
+* **Running, not finished.** Both services run from published images with live ingest; the acceptance run is still ahead.
+
+<!--
+speaker_note: |
+  "Under a week" is the capstone repositories, on the 150 days before them. Never the whole system.
+  Created 27 November, 07:27. Foundation goal: all six tasks between 07:27 and 15:12 (history.md, section 4).
+  Mikoshi's first service PR merged 1 h 47 min after the repository was generated; Bunrei was
+  complete in about two and a half days.
+  As of 2 December: over 800 commits and 84 merged PRs across the three repositories.
+  64 library release tags from 27 November on, against 297 before.
+  Remaining: Mikoshi 27 of 38 tasks, the showcase 7 of 10; the 299-file acceptance run and the
+  recovery scenario aren't shown end to end yet (section 7).
+-->
+
+<!-- end_slide -->
+
+One fix, six repositories, two hours
+===
+
+<!-- font_size: 2 -->
+
+The demo load found three defects. One task fixed each in the library it belonged to, released them in order, and proved it live.
+
+<!-- font_size: 1 -->
+
+<!-- new_lines: 1 -->
+
+![image:width:100%](assets/ingestfixes.png)
+
+<!--
+speaker_note: |
+  The ingest-fixes task, 2 December (history.md, section 5; tag dates in each repository).
+  The three defects: a silent audio window came back as the transcription instruction; the root
+  kept its own media-type table; an upload the browser gave no type was refused.
+  Each fix went into the library that owned it, not into Bunrei or the root.
+  Brief approved 08:03; merged 10:03 after a live load of the demo dataset.
+-->
 
 <!-- end_slide -->
 
