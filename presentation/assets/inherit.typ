@@ -1,13 +1,14 @@
-// inherit: reusable features standardized at each layer. Each concern a service needs is a library,
-// released by tag; Athena takes them up one package at a time, as each is next touched, and a new
-// capability generated from the service template starts with them, pinned.
+// inherit: what one capability builds, the next inherits. The workspace and the document
+// processor, generated from the service template and running, pushed their gaps down into one
+// library per concern, released by tag, 64 releases of them; a new capability starts with all of
+// them at once, pinned.
 #import "design/sv2.typ": *
 #show: canvas
 
 #let S = 2.0
 #let W = 118pt * S
 #let G = 0.9 * tokens.space-between-shapes
-#let e-plan = (paint: role.client, thickness: tokens.stroke-emphasis, dash: "dashed")
+#let e-wait = (paint: role.gateway, thickness: tokens.stroke-emphasis, dash: "dotted")
 
 #let cell(accent, what, lib) = block(
   width: 100%, inset: 8pt * S, radius: tokens.radius-shape, stroke: tokens.stroke-default + accent,
@@ -15,16 +16,33 @@
     text(size: tokens.size-caption * S, fill: palette.ink, what),
     text(size: tokens.size-label * S, weight: tokens.weight-bold, fill: accent, lib)))
 
+#let built(glyph, title) = block(
+  width: 100%, inset: tokens.pad-inside-shape * S, radius: tokens.radius-shape,
+  stroke: tokens.stroke-default + role.std,
+  align(left, grid(columns: (auto, auto), column-gutter: tokens.gap-cell,
+    text(size: 20pt * S, fill: role.std, glyph),
+    stack(dir: ttb, spacing: tokens.gap-structured-text * S,
+      text(size: tokens.size-title * S, weight: tokens.weight-bold, fill: role.std, title),
+      text(size: tokens.size-label * S, fill: palette.ink-muted, style: "italic",
+        [generated from the service \ template · running])))))
+
 #diagram(
-  spacing: (G, 1.3 * tokens.space-between-shapes),
+  spacing: (G, 1.7 * tokens.space-between-shapes),
   mark-scale: 130%,
 
-  sys((0.5, 0), role.client, "\u{F233}", "Athena",
-    fn: [takes up a package \ as each is next touched],
-    body: [the web client last], ref: <ath>, w: 2 * W, size: S),
-  sys((2.5, 0), role.gateway, "\u{F067}", "A new capability",
-    fn: [generated from \ the service template],
-    body: [starts with upload, events, \ storage, migrations, and \ the model client, pinned], ref: <new>, w: 2 * W, size: S),
+  node((0.6, 0), name: <built>, shape: "rect", fill: none, stroke: none, inset: 0pt,
+    grid(columns: (1.95 * W, 1.95 * W), column-gutter: G,
+      built("\u{F1C0}", "The workspace"),
+      built("\u{F0C5}", "The document processor"))),
+  node((2.6, 0), name: <new>,
+    block(width: 1.75 * W, align(left, grid(columns: (auto, auto), column-gutter: tokens.gap-cell,
+      text(size: 20pt * S, fill: role.gateway, "\u{F067}"),
+      stack(dir: ttb, spacing: tokens.gap-structured-text * S,
+        text(size: tokens.size-title * S, weight: tokens.weight-bold, fill: role.gateway, "A new capability"),
+        text(size: tokens.size-label * S, fill: palette.ink-muted, style: "italic",
+          [starts with all of them, pinned]))))),
+    shape: "rect", fill: palette.surface, stroke: e-wait,
+    inset: tokens.pad-inside-shape * S, corner-radius: tokens.radius-shape),
 
   scope-header((1.5, 2), "One library per concern · released by tag", ref: <lh>, size: S),
   node((1.5, 3), name: <libs>,
@@ -43,8 +61,8 @@
     shape: "rect", fill: none, stroke: none, inset: 0pt),
   scope((<lh>, <libs>), accent: role.std),
 
-  node((0.5, 2), [], name: <ta>, shape: "rect", inset: 0pt, stroke: none, fill: none),
-  node((2.5, 2), [], name: <tn>, shape: "rect", inset: 0pt, stroke: none, fill: none),
-  flow(<ath>, <ta>, stroke: e-plan, label: "one at a time", side: left, size: S),
-  flow(<new>, <tn>, label: "all at once", side: right, size: S),
+  node((0.6, 2), [], name: <ta>, shape: "rect", inset: 0pt, stroke: none, fill: none),
+  node((2.6, 2), [], name: <tn>, shape: "rect", inset: 0pt, stroke: none, fill: none),
+  flow(<built>, <ta>, label: [gaps went down a layer: \ 64 releases], side: right, size: S),
+  flow(<new>, <tn>, stroke: e-wait, label: "all at once", lfill: role.gateway, side: right, size: S),
 )

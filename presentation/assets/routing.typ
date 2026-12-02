@@ -1,14 +1,12 @@
 // routing: Athena's model traffic through the model gateway. Athena's server and its ingest become
 // two keyed consumers of the one endpoint, chat as interactive and ingest as bulk, beside the
-// capstone's services and any capability that comes next; the gateway routes each model to its
-// local host and overflows to the cloud.
+// capstone's services; the gateway routes each model to its local host and overflows to the cloud.
 #import "design/sv2.typ": *
 #show: canvas
 
 #let S = 1.5
 #let C = 205pt * S
 #let e-plan = (paint: role.client, thickness: tokens.stroke-emphasis, dash: "dashed")
-#let e-wait = (paint: role.gateway, thickness: tokens.stroke-emphasis, dash: "dotted")
 #let planned(pos, accent, stroke, glyph, title, fn, ref) = node(pos, name: ref,
   block(width: C, align(left, grid(columns: (auto, auto), column-gutter: tokens.gap-cell,
     text(size: 20pt * S, fill: accent, glyph),
@@ -26,26 +24,24 @@
   planned((0, 1), role.client, e-plan, "\u{F1B3}", "Athena · ingest", "bulk key: served after", <ai>),
   sys((0, 2), role.std, "\u{F1C0}", "The capstone's services",
     fn: "the workspace · the document processor", ref: <cap>, w: C, size: S),
-  planned((0, 3), role.gateway, e-wait, "\u{F067}", "The next capability", "its own key", <nx>),
 
-  sys((1, 1.5), role.gateway, "\u{F0E8}", "The model gateway",
+  sys((1, 1), role.gateway, "\u{F0E8}", "The model gateway",
     fn: "one keyed endpoint",
     body: [• one address per model \
       • a key per consumer \
       • the key's class sets its priority \
       • a log of every request], ref: <gw>, w: 215pt * S, size: S),
 
-  sys((2, 0.75), role.engine, "\u{F2DB}", "Local model hosts",
+  sys((2, 0.4), role.engine, "\u{F2DB}", "Local model hosts",
     fn: "our own hardware, served first",
     body: [GPU layout leaves the application], ref: <loc>, w: 195pt * S, size: S),
-  sys((2, 2.25), role.cloud, "\u{F0C2}", "Cloud overflow",
+  sys((2, 1.6), role.cloud, "\u{F0C2}", "Cloud overflow",
     fn: "agent · vision · audio",
     body: [only when a local host can't answer], ref: <az>, w: 195pt * S, size: S),
 
   flow(<ac>, <gw>, stroke: e-plan, size: S),
   flow(<ai>, <gw>, stroke: e-plan, size: S),
   flow(<cap>, <gw>, size: S),
-  flow(<nx>, <gw>, stroke: e-wait, size: S),
   flow(<gw>, <loc>, label: "route", pos: 0.4, size: S),
   flow(<gw>, <az>, stroke: e-fb, label: "overflow", pos: 0.4, lfill: role.cloud, size: S),
 )

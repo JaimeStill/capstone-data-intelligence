@@ -39,7 +39,7 @@ Jaime Still
 
 <!--
 speaker_note: |
-  Four parts, then live demonstrations, then questions.
+  Five parts, with live demonstrations before the last, then questions.
 -->
 
 <!-- end_slide -->
@@ -190,7 +190,7 @@ Each service owns its data. Only HTTP calls and standard events cross between th
 
 <!--
 speaker_note: |
-  This is the whole system in one picture. The workspace is the system of record: it holds the
+  This is the whole system in one picture. The workspace owns the knowledge: it holds the
   files, the contexts people organize them into, and the chat. The document processor does one job. It turns a file into text, chunks, and vectors, and
   it never knows who called it, so any other consumer could use it in exactly the same way. Each
   service owns its own data, and only calls and events cross between them: the workspace asks for
@@ -559,6 +559,7 @@ speaker_note: |
 
 <!-- end_slide -->
 
+
 <!-- jump_to_middle -->
 
 <!-- alignment: center -->
@@ -573,7 +574,7 @@ Part 4
 
 <!--
 speaker_note: |
-  What this means for Athena, and for the capabilities that come next.
+  What this means for Athena.
 -->
 
 <!-- end_slide -->
@@ -607,35 +608,6 @@ speaker_note: |
 
 <!-- end_slide -->
 
-An adoption path that strengthens Athena
-===
-
-<!-- font_size: 2 -->
-
-Six steps, each shipping and reversible on its own. Auth stays Athena's, and so does its strategy.
-
-<!-- font_size: 1 -->
-
-<!-- new_lines: 1 -->
-
-![image:width:88%](assets/adoption.png)
-
-<!--
-speaker_note: |
-  The path is six steps, and each one ships, and can be reversed, on its own. It starts with the
-  cheapest step, pointing Athena's model calls at the gateway, and ends with the largest, the web
-  client. In between come a new search index built beside the current one, ingest through
-  the document processor, one model client, and agentic chat as a new surface. Auth stays Athena's, along with its
-  strategy, its document product, and its data, and any agent search tool has to carry Athena's
-  access rules with it. These are proposals, and a design review with the Athena team is planned.
-  The figure numbers the steps in order, top row first, and the dashed box is what stays Athena's.
-  The order matters: the cheapest, most reversible step goes first, so every step after it rests
-  on something already proven.
-  Sources: the Athena dossier; context/athena.md.
--->
-
-<!-- end_slide -->
-
 Every model call through one door
 ===
 
@@ -657,14 +629,14 @@ Athena's model client already speaks the protocol the gateway serves: step one n
 
 <!--
 speaker_note: |
-  Step one is the simplest. Athena's chat and its ingest each get their own key, chat as
+  The first step on the path is the simplest. Athena's chat and its ingest each get their own key, chat as
   interactive and ingest as bulk. Chat is then served first even while a large ingest runs, the
   same priority we saw measured on the gateway, and deciding which model runs on which GPU stops being
   the application's job. Athena's model client already speaks the protocol the gateway serves, so this
   step needs keys and an address, not code. Where Athena leads today, with model types the gateway
   doesn't route yet, routing changed at runtime, and several cloud vendors, it keeps its own until
   the gateway catches up. In the figure, Athena's chat and ingest join the capstone's services as
-  consumers of the one endpoint, beside the next capability, each with its own key. Nothing about
+  consumers of the one endpoint, each with its own key. Nothing about
   Athena's own features changes in this step, which is why it's the most reversible one on the
   path.
   Sources: the Athena dossier; ai-hosting docs/gateway.md, "Priority".
@@ -707,62 +679,68 @@ speaker_note: |
 
 <!-- end_slide -->
 
-Chat that can act, in any capability
+
+Chat that can act
 ===
 
 <!-- font_size: 2 -->
 
-The agent loop sits outside any one application: tools, approvals, sessions, and sub-agents. It is where an agent harness starts.
+The loop sits outside the application, so Athena's chat gains tools, approvals, and every feature the harness layer evolves over time: skills, commands, MCP.
 
 <!-- font_size: 1 -->
 
 <!-- new_lines: 1 -->
 
-![image:width:95%](assets/harness.png)
+![image:width:95%](assets/athena-chat.png)
 
 <!--
 speaker_note: |
   Today Athena's chat answers through a fixed retrieval path. On the agent loop, that retrieval
-  becomes the search tool, and its document generators become tools the model can call, under the
-  same allow, ask, and deny rules. Today's chat stays until the new surface reaches parity. The
-  loop is still graduating out of the workspace; it isn't a library yet. Alongside it, a spike has
-  already shown that Go can drive an external agent harness, and the experiment that takes
-  the workspace's loop as its design input is planned. This is where an agent harness starts. In the
-  figure, the workspace's chat, a proposed Athena chat, and the next capability each bring their own
-  tools to the one loop, and the loop calls models through one client and the gateway. That separation,
-  the loop in one place and each capability's tools in its own, is what lets agentic chat reach
-  more than one application.
-  Sources: the Athena dossier; history.md, section 5; resources.md, "Agent artifacts".
+  becomes a search tool, and its document generators become tools the model can call, under the
+  same allow, ask, and deny rules. Because the loop sits outside the
+  application, what that layer gains over time, skills, commands, MCP, reaches Athena's chat
+  without Athena building it. The workspace's chat already runs on this loop, and you'll see it in
+  the demonstrations. The loop is still graduating out of the workspace; it isn't a library yet,
+  and today's chat stays until the new surface reaches parity. In the figure, the workspace's chat
+  and a proposed Athena chat each bring their own tools to the one loop, which calls models through
+  one client and the gateway. That's the agentic capability, decoupled from Athena. Where the loop
+  leads is Part 5.
+  Sources: the Athena dossier; resources.md, "Agent artifacts".
 -->
 
 <!-- end_slide -->
 
-What one capability builds, the next inherits
+An adoption path that strengthens Athena
 ===
 
 <!-- font_size: 2 -->
 
-Each concern is a library, released by tag. Athena takes them up as it touches each package; a new capability starts with them.
+Six steps, each shipping and reversible on its own. Auth stays Athena's, and so does its strategy.
 
 <!-- font_size: 1 -->
 
 <!-- new_lines: 1 -->
 
-![image:width:88%](assets/inherit.png)
+![image:width:88%](assets/adoption.png)
+
+<!-- new_lines: 1 -->
+
+<!-- alignment: center -->
+
+A proposal, with a design review with the Athena team first.
 
 <!--
 speaker_note: |
-  Each concern a service needs is a library, released by tag. Athena can take them up one package
-  at a time, as it next touches each one. A new capability, generated from the service template,
-  starts with all of them, pinned: upload, events, storage, migrations, and the model client. Both
-  capstone services began exactly that way. The limits are real: the libraries are still before
-  their 1.0, the web standard is a draft, and hybrid search is still a pattern inside the workspace, not
-  a library. For any existing application, the web client is the largest step, and it goes last.
-  The grid in the figure is the set: composition, HTTP and upload, events, SQL, storage, the model
-  client, document extraction, the model stages, telemetry, and the web client packages. That's
-  the bet behind standardizing at the right level: the next capability should start further ahead
-  than the last one did.
-  Sources: history.md, sections 4 and 7; the Athena dossier.
+  Put together, the path is six steps, and each one ships, and can be reversed, on its own. It
+  starts with the cheapest step, pointing Athena's model calls at the gateway, and ends with the
+  largest, the web client. In between come a new search index built beside the current one, ingest
+  through the document processor, one model client, and agentic chat as a new surface. Along the
+  way, Athena takes up the shared libraries one package at a time, as it next touches each one,
+  with the web client last. Auth stays Athena's, along with its strategy, its document product, and
+  its data, and any agent search tool has to carry Athena's access rules with it. The figure numbers
+  the steps in order, top row first, and the dashed box is what stays Athena's. And all of it is a
+  proposal: a design review with the Athena team comes first.
+  Sources: the Athena dossier; context/athena.md; history.md, section 4.
 -->
 
 <!-- end_slide -->
@@ -775,64 +753,175 @@ speaker_note: |
 
 <span style="color: green">Demonstrations</span>
 
+<!-- end_slide -->
+
+<!-- jump_to_middle -->
+
+<!-- alignment: center -->
+
+<!-- font_size: 3 -->
+
+<span style="color: green">Where Elemental Architecture Leads</span>
+
 <!-- font_size: 1 -->
 
 Part 5
 
-<!-- end_slide -->
-
-The argument, shown
-===
-
-<!-- new_lines: 1 -->
-
-<!-- font_size: 2 -->
-
-<!-- list_item_newlines: 2 -->
-
-* **Standardize where it has the greatest impact.** Shared contracts, shared libraries, and one gateway for every model.
-* **Build capabilities that interoperate.** Two services and a web client, built against those standards, with room for the next consumer.
-* **That is the foundation of an agentic software factory.** With agents working inside each layer's edges, the capstone repositories took under a week, on 150 days of groundwork.
-
 <!--
 speaker_note: |
-  To bring it back to the argument. We standardized at the levels with the greatest impact: shared
-  contracts, shared libraries, and one gateway for every model call. We built capabilities that
-  interoperate against them, two services and a web client, and the ingest service is built so a
-  second consumer can use it as it is. And that is what makes an agentic software factory work:
-  one architect, with agents working inside each layer's edges, built the capstone repositories in
-  under a week, on the groundwork before them. Everything in the demonstrations sits on those layers. Standards first,
-  then capabilities, then the factory: each step is what makes the next one possible. The same
-  layers are open to Athena, and to whatever capability comes next.
-  Sources: history.md, sections 4 and 6.
+  Four steps out from what you just watched, from the most proven to the least: what the next
+  capability inherits, where the agent loop leads, and who owns the data, then the argument and
+  what comes next.
 -->
 
 <!-- end_slide -->
 
-What comes next
+What one capability builds, the next inherits
+===
+
+<!-- font_size: 2 -->
+
+A new capability starts from the service template with every library pinned. Both services you just saw started that way.
+
+<!-- font_size: 1 -->
+
+<!-- new_lines: 1 -->
+
+![image:width:88%](assets/inherit.png)
+
+<!--
+speaker_note: |
+  Everything you just watched sits on these libraries. Both services were generated from the same
+  service template, so each started with them already wired in: upload, events, storage,
+  migrations, and the model client, pinned. When a service needed something it didn't have, the
+  gap went down a layer, into a library: 64 releases in six days. So a new capability starts from
+  the same template with all of it, at once. Athena takes the same libraries one at a time; that
+  was Part 4. The limits are real: the libraries are still before their 1.0, the web standard is a
+  draft, and hybrid search is still a pattern inside the workspace, not a library yet. Top left in
+  the figure are the two running services, top right a new capability, and below them the grid of
+  libraries, one per concern. That's the bet: each capability should start further ahead than the
+  last one did.
+  Sources: history.md, sections 4 and 7.
+-->
+
+<!-- end_slide -->
+
+From agent loop to agent harness
+===
+
+<!-- font_size: 2 -->
+
+The loop behind the chat you just saw is written to leave the workspace. A harness is where it leads, and every feature a harness evolves, skills, commands, and MCP, would reach each capability that uses it.
+
+<!-- font_size: 1 -->
+
+<!-- new_lines: 1 -->
+
+![image:width:92%](assets/harness.png)
+
+<!-- alignment: center -->
+
+A direction: the loop is graduating, and the harness experiment is planned.
+
+<!--
+speaker_note: |
+  The chat you just saw runs on an agent loop: tools under allow, ask, and deny rules, approvals
+  recorded and resumed, sessions, and sub-agents. It's written to leave the workspace. It depends
+  only on the model client and the standard library, and it's graduating toward that library. Where
+  it leads is an agent harness, so that the next capability brings only its own tools. A spike has
+  already answered one question: Go can drive an external harness, and resume after a hard kill.
+  An experiment that takes the workspace's loop as its design input is planned, to settle where a
+  harness lives. Once there is one, every feature it evolves, skills, commands, MCP, reaches each
+  capability that uses it. The thin line on the right is the factory itself: its own agents run on
+  an external harness today, so it has a stake in where this lands. This is a direction: none of
+  it is a harness yet.
+  Sources: resources.md, "Agent artifacts"; history.md, section 5.
+-->
+
+<!-- end_slide -->
+
+Every fact has one owner
+===
+
+<!-- font_size: 2 -->
+
+Authoritative data platforms, layered and interoperable: each owns its facts, and only queries, commands, and events cross a boundary.
+
+<!-- font_size: 1 -->
+
+<!-- new_lines: 1 -->
+
+![image:width:100%](assets/ownership.png)
+
+<!-- new_lines: 1 -->
+
+<!-- alignment: center -->
+
+A direction: both services keep this rule today; the standard for every domain is planned.
+
+<!--
+speaker_note: |
+  The two services already keep this rule. The workspace owns its contexts, items, and chat; the
+  document processor owns its jobs and their results; each has its own database. Between them
+  cross only commands and queries over HTTP, and the job's events on the stream: ask, change, and
+  announce. The next standard writes that rule down for every domain. Each platform owns its
+  facts, and refers to another's by ID, never keeping a copy as the truth. Think of how an
+  organization works: you don't put the whole organization in a single open room; you organize it
+  so departments can orchestrate tasks across their boundaries. Data platforms can work the same
+  way, layered and interoperable with each other. And an ownership boundary is also a clean edge
+  for an agent: one platform, its facts, and its contract. On the left is the capstone today; on
+  the right, the same rule one level up. This is a direction; the standard is planned.
+  Sources: context/stack.md; context/protocol.md; context/events.md; history.md, section 7.
+-->
+
+<!-- end_slide -->
+
+The argument, and where it leads
 ===
 
 <!-- new_lines: 1 -->
 
 <!-- font_size: 2 -->
 
+<!-- column_layout: [1, 1] -->
+
+<!-- column: 0 -->
+
+<span style="color: green">**Shown**</span>
+
 <!-- list_item_newlines: 2 -->
 
-* **The acceptance run.** The full docs-corpus v0.2.0 load, measured against its baseline.
-* **The agent loop graduates.** From the workspace toward a library any capability can use.
-* **The gateway across hosts.** Spreading one model's load over two hosts waits on a second workstation.
-* **Athena's path is a proposal.** A design review with the Athena team comes first.
+* **Standardize where it has the greatest impact.** Shared libraries and one gateway, under both services you saw.
+* **Build capabilities that interoperate.** Two services that meet only through calls and events.
+* **That is the foundation of an agentic software factory.** The capstone repositories in under a week, on 150 days of groundwork.
+
+<!-- column: 1 -->
+
+<span style="color: green">**Next**</span>
+
+<!-- list_item_newlines: 2 -->
+
+* **The acceptance run.** The full corpus, measured.
+* **The agent loop graduates.** Toward a library.
+* **The gateway across hosts.** It waits on hardware.
+* **Athena's path is a proposal.** A design review comes first.
+* **Data platforms are a direction.** The standard is planned.
+
+<!-- reset_layout -->
 
 <!--
 speaker_note: |
-  What comes next stays close to the evidence. The acceptance run over the full test corpus is
-  still ahead, and the workspace has eleven tasks left. The agent loop is graduating toward a library,
-  and the harness experiment is planned to build on it. Spreading one model's load across hosts is
-  a gateway feature that waits on hardware. And the adoption path for Athena is a proposal: the
-  next step is a design review with the Athena team. None of these is finished, and none is
-  claimed as finished; each has a clear next step. If any of these is what you want to dig into,
-  that's a good place to start. With that, I'll take your questions.
-  Sources: context/README.md; history.md, section 7; resources.md, "Model routing".
+  So, the argument, shown. We standardized where it has the greatest impact, and you saw both
+  services stand on shared libraries and one gateway. We built capabilities that interoperate, and
+  you saw the workspace and the document processor work together through calls and events alone.
+  And that is the foundation of an agentic software factory: the capstone repositories took under a
+  week, on 150 days of groundwork. What comes next stays close to the evidence. The acceptance run
+  over the full corpus is still ahead. The agent loop graduates toward a library. Spreading one
+  model's load across hosts waits on hardware. Athena's path is a proposal, and data platforms are a
+  direction. So here's the ask: a design review with the Athena team, to test the path against
+  what Athena needs, and the acceptance run, to measure what you've seen. With that, I'll take your
+  questions.
+  Sources: history.md, sections 4, 6, and 7; resources.md, "Model routing".
 -->
 
 <!-- end_slide -->

@@ -1,14 +1,15 @@
-// harness: the agentic capability, decoupled. The agent loop, graduating out of the workspace toward
-// the model client library, serves any capability's chat: each brings its own tools, under its own
-// rules, and the loop calls models through the model client and the model gateway. Beside it, the agent harness work it starts: the answered spike,
-// and the planned experiment.
+// harness: from agent loop to agent harness, a direction. The workspace's chat, running, and the
+// next capability, with its own tools, both use the agent loop, graduating out of the workspace;
+// the loop calls models through one client and the model gateway, and it is the design input to an
+// agent harness, where the spike has answered that Go can drive an external harness and a planned
+// experiment settles where it lives; the factory's own agents run on an external harness today.
 #import "design/sv2.typ": *
 #show: canvas
 
 #let S = 2.1
 #let C = 165pt * S
-#let e-plan = (paint: role.client, thickness: tokens.stroke-emphasis, dash: "dashed")
 #let e-wait = (paint: role.gateway, thickness: tokens.stroke-emphasis, dash: "dotted")
+#let e-thin = (paint: role.cloud, thickness: tokens.stroke-thin, dash: "dashed")
 #let card(pos, accent, stroke, glyph, title, fn, body, ref, w: C) = node(pos, name: ref,
   block(width: w, align(left, grid(columns: (auto, auto), column-gutter: tokens.gap-cell,
     text(size: 20pt * S, fill: accent, glyph),
@@ -27,30 +28,33 @@
   mark-scale: 130%,
 
   card((0, 0), role.std, tokens.stroke-default + role.std, "\u{F1C0}", "Workspace chat",
-    "running", [tools: search, read, \ and sub-agents], <mik>),
-  card((1, 0), role.client, e-plan, "\u{F233}", "Athena chat",
-    "a new surface · proposed", [tools: its retrieval \ and document generators], <ath>),
-  card((2, 0), role.gateway, e-wait, "\u{F067}", "Next capability",
-    "its own tools", none, <nx>),
+    "running", none, <mik>),
+  card((2, 0), role.gateway, e-wait, "\u{F067}", "The next capability",
+    "its own tools", none, <nx>, w: 1.3 * C),
 
   card((1, 1), role.gateway, e-wait, "\u{F021}", "Agent loop",
     "graduating: in the workspace today, a library next",
     [• tools under allow · ask · deny rules \
       • approvals recorded, then resumed \
       • sessions behind a store interface \
-      • sub-agents in the background], <loop>, w: 1.8 * C),
+      • sub-agents in the background], <loop>, w: 1.85 * C),
 
   sys((0, 2), role.engine, "\u{F0E8}", "Model client",
-    fn: [one client, through \ the model gateway], ref: <ai>, w: C, size: S),
+    fn: [one model client → \ the gateway], ref: <ai>, w: C, size: S),
 
   card((2, 2), role.cloud, tokens.stroke-default + role.cloud, "\u{F0C3}", "Agent harness",
-    "the work the loop starts",
+    "where the loop leads · a direction",
     [• answered: Go can drive \ #h(1em) an external harness \
-      • planned: an experiment \ #h(1em) settles where it lives], <hx>, w: 1.2 * C),
+      • planned: an experiment \ #h(1em) settles where it lives], <hx>, w: 1.4 * C),
+
+  node((2.6, 1), name: <fx>, shape: "rect", fill: none, stroke: none, inset: 6pt * S,
+    stack(dir: ttb, spacing: 5pt * S,
+      text(size: tokens.size-label * S, weight: tokens.weight-bold, fill: role.cloud, "the factory's agents"),
+      text(size: tokens.size-label * S, fill: palette.ink-subtle, "today: an external harness"))),
 
   flow(<mik>, <loop>, stroke: e-aux, size: S),
-  flow(<ath>, <loop>, stroke: e-plan, size: S),
   flow(<nx>, <loop>, stroke: e-wait, size: S),
   flow(<loop>, <ai>, stroke: e-aux, size: S),
   flow(<loop>, <hx>, stroke: e-fb, label: "design input", lfill: role.cloud, size: S),
+  flow(<hx>, <fx>, stroke: e-thin, size: S),
 )

@@ -18,7 +18,7 @@
     body: [• context tree · upload \
       • search · chat], ref: <web>, w: 150pt * S, size: S),
   sys((1, 1), role.std, "\u{F1C0}", "The workspace",
-    fn: "knowledge system of record",
+    fn: "where the knowledge lives",
     body: [• contexts over files and records \
       • hybrid search · chat agent \
       • ingest: follows job events], ref: <mik>, w: 205pt * S, size: S),
