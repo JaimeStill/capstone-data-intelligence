@@ -1,5 +1,5 @@
 // adoption: a stepwise path by which Athena takes up the elemental layers, each step shipping and
-// reversible on its own: models, the embedding space, ingest, the model client, agentic chat, and
+// reversible on its own: models, the search index, ingest, the model client, agentic chat, and
 // infrastructure over time. Beneath it, what stays Athena's.
 #import "design/sv2.typ": *
 #show: canvas
@@ -14,13 +14,13 @@
   spacing: (G, 1.3 * tokens.space-between-shapes),
   mark-scale: 130%,
 
-  step((0, 0), 1, role.gateway, "\u{F0E8}", "Models", "two keys on Torii",
+  step((0, 0), 1, role.gateway, "\u{F0E8}", "Models", "two keys on the gateway",
     [chat interactive, ingest bulk: \ no code change], <s1>),
-  step((1, 0), 2, role.engine, "\u{F0EC}", "Embeddings", "a new space, built beside",
-    [the current space serves \ until the new one is ready], <s2>),
-  step((2, 0), 3, role.engine, "\u{F0C5}", "Ingest", "Athena as a Bunrei consumer",
+  step((1, 0), 2, role.engine, "\u{F0EC}", "Embeddings", "a new index, built beside",
+    [the current index serves \ until the new one is ready], <s2>),
+  step((2, 0), 3, role.engine, "\u{F0C5}", "Ingest", "Athena calls the processor",
     [Athena keeps its own data \ and its own tables], <s3>),
-  step((0, 1), 4, role.engine, "\u{F0AD}", "Model client", "go-ai behind its interfaces",
+  step((0, 1), 4, role.engine, "\u{F0AD}", "Model client", "the shared client, behind interfaces",
     [the vendor adapters reduce \ to one client], <s4>),
   step((1, 1), 5, role.cloud, "\u{F086}", "Agentic chat", "a new surface",
     [beside today's chat \ until it reaches parity], <s5>),

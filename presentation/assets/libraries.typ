@@ -1,6 +1,6 @@
 // libraries: two thin services over a shared library stack. Each service's own code is the top
 // row; the client stack, the processing and model libraries, and the platform libraries beneath
-// are shared. Mikoshi's agent loop is drawn as graduating, not yet a library.
+// are shared. The workspace's agent loop is drawn as graduating, not yet a library.
 #import "design/sv2.typ": *
 #show: canvas
 
@@ -19,10 +19,10 @@
   spacing: (G, 1.7 * tokens.space-between-shapes),
   mark-scale: 130%,
 
-  sys((0.5, 0), role.gateway, "\u{F1C0}", "Mikoshi",
+  sys((0.5, 0), role.gateway, "\u{F1C0}", "The workspace",
     fn: "its own domains only",
     body: [contexts · items · search · chat], ref: <mik>, w: 2 * W, size: S),
-  sys((2.5, 0), role.gateway, "\u{F0C5}", "Bunrei",
+  sys((2.5, 0), role.gateway, "\u{F0C5}", "The document processor",
     fn: "its own domains only",
     body: [jobs · uploads · profiles], ref: <bun>, w: 2 * W, size: S),
 
@@ -30,16 +30,16 @@
     fn: "four packages", ref: <web>, w: W, size: S),
   node((1, 1), name: <loop>, block(width: W + 20pt * S, stack(dir: ttb, spacing: 5pt * S,
       text(size: tokens.size-title * S, weight: tokens.weight-bold, fill: role.gateway, "Agent loop"),
-      text(size: tokens.size-label * S, fill: palette.ink-muted, style: "italic", "graduating, in Mikoshi"))),
+      text(size: tokens.size-label * S, fill: palette.ink-muted, style: "italic", "graduating, in the workspace"))),
     shape: "rect", fill: none, stroke: e-wait, inset: tokens.pad-inside-shape * S,
     corner-radius: tokens.radius-shape),
-  sys((2, 1), role.engine, "\u{F0EB}", "docinfer",
-    fn: "the model stages", ref: <inf>, w: W, size: S),
-  sys((3, 1), role.engine, "\u{F0C4}", "docproc",
+  sys((2, 1), role.engine, "\u{F0EB}", "Model stages",
+    fn: "OCR, vision, audio, embedding", ref: <inf>, w: W, size: S),
+  sys((3, 1), role.engine, "\u{F0C4}", "Extraction",
     fn: "takes files apart", ref: <proc>, w: W, size: S),
 
-  sys((1.5, 2), role.engine, "\u{F0E8}", "go-ai",
-    fn: "one model client for every Torii role", ref: <ai>, w: 2 * W, size: S),
+  sys((1.5, 2), role.engine, "\u{F0E8}", "Model client",
+    fn: "one client for every model, through the gateway", ref: <ai>, w: 2 * W, size: S),
   sys((3, 2), palette.ink-muted, "\u{F120}", "System tools",
     fn: "ffmpeg, LibreOffice…", ref: <tools>, w: W, size: S),
 
@@ -47,12 +47,12 @@
   node((1.5, 3.3), name: <plat>,
     block(width: 4 * W + 3 * G + 150pt * S,
       grid(columns: (1fr,) * 6, column-gutter: 8pt * S,
-        cell("go-core", [lifecycle \ events]),
-        cell("go-web-sdk", [service \ upload]),
-        cell("go-messaging", [outbox \ queues]),
-        cell("go-database", [pool \ migrations]),
-        cell("go-storage", [object \ store]),
-        cell("sqlate", [SQL \ statements]))),
+        cell("Composition", [lifecycle \ events]),
+        cell("Web service", [HTTP \ upload]),
+        cell("Messaging", [outbox \ queues]),
+        cell("Database", [pool \ migrations]),
+        cell("Storage", [object \ store]),
+        cell("SQL", [authored \ statements]))),
     shape: "rect", fill: none, stroke: none, inset: 0pt),
   scope((<ph>, <plat>), accent: role.std),
 

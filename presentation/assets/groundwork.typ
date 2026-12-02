@@ -30,7 +30,7 @@
     body: [31 of 37 spikes: \ models, AI, the web], ref: <wave>, w: W, size: S),
   sys((2, 1), role.std, "\u{F0E3}", "The graduation wave",
     fn: "12 to 26 Nov",
-    body: [go-ai, docproc, docinfer, \ the web stack, ai-hosting], ref: <grad>, w: W, size: S),
+    body: [the model client, processing, \ the web stack, the gateway], ref: <grad>, w: W, size: S),
 
   scope((<gh>, <wf>, <lib>, <spike>, <fac>, <wave>, <grad>), accent: role.std),
 

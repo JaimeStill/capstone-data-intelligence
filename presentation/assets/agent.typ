@@ -1,4 +1,4 @@
-// agent: Mikoshi's chat agent loop, answering through hybrid search. A model call may ask for
+// agent: the workspace's chat agent loop, answering through hybrid search. A model call may ask for
 // tools; every call passes a policy of allow, deny or ask; an ask waits for a person; the search
 // tool ranks the context's chunks on words and on meaning and merges the two; results feed the next
 // model call; sub-agents reach another context only with approval; sessions persist. The loop is
@@ -22,7 +22,7 @@
     fn: "in one context",
     body: [the answer streams back \ as it is written], ref: <ask>, w: W, size: S),
   sys((1, 0), role.gateway, "\u{F0E8}", "Model call",
-    fn: "Torii's agent role",
+    fn: "the gateway's agent model",
     body: [writes the answer, \ or asks for tools], ref: <model>, w: W, size: S),
   sys((2, 0), role.std, "\u{F0E3}", "Policy",
     fn: "allow · deny · ask",
@@ -52,7 +52,7 @@
         text(size: tokens.size-title * S, weight: tokens.weight-bold, fill: role.gateway,
           "Graduating toward a library, not one yet"),
         text(size: tokens.size-caption * S, fill: palette.ink,
-          [it lives in Mikoshi, its imports held to go-ai and the standard library, so it can move out]))),
+          [it lives in the workspace, built only on the shared model client and Go's standard library, so it can move out]))),
     shape: "rect", fill: none, stroke: e-wait, inset: tokens.pad-inside-shape * S,
     corner-radius: tokens.radius-shape),
 

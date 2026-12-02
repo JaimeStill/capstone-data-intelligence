@@ -1,6 +1,6 @@
-// harness: the agentic capability, decoupled. The agent loop, graduating out of Mikoshi toward go-ai,
-// serves any capability's chat: each brings its own tools, under its own rules, and the loop calls
-// models through go-ai and Torii. Beside it, the agent harness work it starts: the answered spike,
+// harness: the agentic capability, decoupled. The agent loop, graduating out of the workspace toward
+// the model client library, serves any capability's chat: each brings its own tools, under its own
+// rules, and the loop calls models through the model client and the model gateway. Beside it, the agent harness work it starts: the answered spike,
 // and the planned experiment.
 #import "design/sv2.typ": *
 #show: canvas
@@ -26,7 +26,7 @@
   spacing: (1.2 * tokens.space-between-shapes, 1.4 * tokens.space-between-shapes),
   mark-scale: 130%,
 
-  card((0, 0), role.std, tokens.stroke-default + role.std, "\u{F1C0}", "Mikoshi chat",
+  card((0, 0), role.std, tokens.stroke-default + role.std, "\u{F1C0}", "Workspace chat",
     "running", [tools: search, read, \ and sub-agents], <mik>),
   card((1, 0), role.client, e-plan, "\u{F233}", "Athena chat",
     "a new surface · proposed", [tools: its retrieval \ and document generators], <ath>),
@@ -34,14 +34,14 @@
     "its own tools", none, <nx>),
 
   card((1, 1), role.gateway, e-wait, "\u{F021}", "Agent loop",
-    "graduating: in Mikoshi today, a library next",
+    "graduating: in the workspace today, a library next",
     [• tools under allow · ask · deny rules \
       • approvals recorded, then resumed \
       • sessions behind a store interface \
       • sub-agents in the background], <loop>, w: 1.8 * C),
 
-  sys((0, 2), role.engine, "\u{F0E8}", "go-ai → Torii",
-    fn: [one model client, \ one routing point], ref: <ai>, w: C, size: S),
+  sys((0, 2), role.engine, "\u{F0E8}", "Model client",
+    fn: [one client, through \ the model gateway], ref: <ai>, w: C, size: S),
 
   card((2, 2), role.cloud, tokens.stroke-default + role.cloud, "\u{F0C3}", "Agent harness",
     "the work the loop starts",

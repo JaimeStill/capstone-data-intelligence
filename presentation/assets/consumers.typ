@@ -1,6 +1,7 @@
-// consumers: Bunrei as a shared ingest service. It never knows its caller, so Mikoshi, Athena, and
-// any capability that comes next each submit files through its client module and follow its job
-// events, while each keeps its own data and its own rules about who sees it.
+// consumers: the document processor as a shared ingest service. It never knows its caller, so the
+// workspace, Athena, and any capability that comes next each submit files through its client
+// module and follow its job events, while each keeps its own data and its own rules about who sees
+// it.
 #import "design/sv2.typ": *
 #show: canvas
 
@@ -23,18 +24,18 @@
   spacing: (1.4 * tokens.space-between-shapes, 3.4 * tokens.space-between-shapes),
   mark-scale: 130%,
 
-  consumer((0, 0), role.std, tokens.stroke-default + role.std, "\u{F1C0}", "Mikoshi",
+  consumer((0, 0), role.std, tokens.stroke-default + role.std, "\u{F1C0}", "The workspace",
     "the first consumer · running", [its contexts, search, and chat], <mik>),
   consumer((1, 0), role.client, e-plan, "\u{F233}", "Athena",
     "a second consumer · proposed", [its own data, access rules, \ and search], <ath>),
   consumer((2, 0), role.gateway, e-wait, "\u{F067}", "The next capability",
     "the same client, the same events", [whatever it needs the text for], <nx>),
 
-  sys((1, 1), role.engine, "\u{F0C5}", "Bunrei",
+  sys((1, 1), role.engine, "\u{F0C5}", "The document processor",
     fn: "bytes in, chunks and vectors out · never knows its caller",
     body: [• takes each file apart, runs the model stages \
       • a client module: everything that crosses its boundary \
-      • a profile names the models and the embedding space], ref: <bun>, w: 2.2 * C, size: S),
+      • a profile names the models it uses], ref: <bun>, w: 2.2 * C, size: S),
 
   flow(<mik>, <bun>, label: "submit", side: right, bend: -12deg, size: S),
   flow(<bun>, <mik>, stroke: e-fb, label: "job events", lfill: role.cloud, side: right, bend: -12deg, size: S),

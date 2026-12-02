@@ -38,7 +38,7 @@
   sys((3, 2), role.engine, "\u{F02D}", "Libraries",
     fn: "released by tag",
     body: [any service or application can use them], ref: <lib>, w: W, size: S),
-  sys((3, 3), role.gateway, "\u{F0E8}", "Torii",
+  sys((3, 3), role.gateway, "\u{F0E8}", "The model gateway",
     fn: "one routing point for every model",
     body: [local hosts first, the cloud for overflow], ref: <gw>, w: W, size: S),
   scope((<eh>, <svc>, <lib>, <gw>), accent: role.std),

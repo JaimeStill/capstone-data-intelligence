@@ -1,8 +1,9 @@
-// recovery: ingest and processing reporting as events, built to survive a killed replica. Each Bunrei
-// job is a stream of events, from queued through its parts, batches and checkpoints to a final
-// tally, which Mikoshi follows. When a replica dies mid-job, the work queue redelivers the job to
-// another, which replays finished model results from the cache, resumes from the last checkpoint,
-// and completes with a final tally that Mikoshi checks before it calls the content ingested.
+// recovery: ingest and processing reporting as events, built to survive a killed replica. Each job of
+// the document processor is a stream of events, from queued through its parts, batches and
+// checkpoints to a final tally, which the workspace follows. When a replica dies mid-job, the work
+// queue redelivers the job to another, which replays finished model results from the cache, resumes
+// from the last checkpoint, and completes with a final tally that the workspace checks before it
+// calls the content ingested.
 #import "design/sv2.typ": *
 #show: canvas
 
@@ -16,7 +17,7 @@
   mark-scale: 130%,
 
   sys((0, 0), role.cloud, "\u{F0E7}", "Work queue",
-    fn: "Mikoshi submits each file once",
+    fn: "the workspace submits each file once",
     body: [up to 5 deliveries, \ then set aside], ref: <q>, w: W, size: S),
   sys((1, 0), role.risk, "\u{F00D}", "Replica A · killed",
     fn: "mid-job",
@@ -36,7 +37,7 @@
         pill[completed + final tally])
       one writer at a time: \ two replicas can't race], ref: <subj>, w: W, size: S),
 
-  sys((2, 2.3), role.std, "\u{F00C}", "Mikoshi follows",
+  sys((2, 2.3), role.std, "\u{F00C}", "The workspace follows",
     fn: "every event, from a saved cursor",
     body: [commits each batch once; \ ingested only when its count \ matches the final tally], ref: <chk>, w: W, size: S),
 

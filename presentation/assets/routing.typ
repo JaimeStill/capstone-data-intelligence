@@ -1,7 +1,7 @@
-// routing: Athena's model traffic through Torii. Athena's server and its ingest become two keyed
-// consumers of the one endpoint, chat as interactive and ingest as bulk, beside the capstone's
-// services and any capability that comes next; Torii routes each alias to its local host and
-// overflows to the cloud.
+// routing: Athena's model traffic through the model gateway. Athena's server and its ingest become
+// two keyed consumers of the one endpoint, chat as interactive and ingest as bulk, beside the
+// capstone's services and any capability that comes next; the gateway routes each model to its
+// local host and overflows to the cloud.
 #import "design/sv2.typ": *
 #show: canvas
 
@@ -24,13 +24,13 @@
 
   planned((0, 0), role.client, e-plan, "\u{F086}", "Athena · chat", "interactive key: served first", <ac>),
   planned((0, 1), role.client, e-plan, "\u{F1B3}", "Athena · ingest", "bulk key: served after", <ai>),
-  sys((0, 2), role.std, "\u{F1C0}", "Mikoshi · Bunrei",
-    fn: "the capstone's consumers", ref: <cap>, w: C, size: S),
+  sys((0, 2), role.std, "\u{F1C0}", "The capstone's services",
+    fn: "the workspace · the document processor", ref: <cap>, w: C, size: S),
   planned((0, 3), role.gateway, e-wait, "\u{F067}", "The next capability", "its own key", <nx>),
 
-  sys((1, 1.5), role.gateway, "\u{F0E8}", "Torii",
+  sys((1, 1.5), role.gateway, "\u{F0E8}", "The model gateway",
     fn: "one keyed endpoint",
-    body: [• one address per model alias \
+    body: [• one address per model \
       • a key per consumer \
       • the key's class sets its priority \
       • a log of every request], ref: <gw>, w: 215pt * S, size: S),
