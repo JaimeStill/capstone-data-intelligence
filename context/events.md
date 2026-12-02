@@ -187,14 +187,14 @@ Mikoshi emits these types, each with its command: `mikoshi.context.created` (cre
 
 ## The browser's transport
 
-The browser reads Mikoshi's stream; Bunrei's events stay service-to-service. Mikoshi's relay,
-`event-relay`, serves its JetStream stream under web-app-sdk's
-[wire contract](https://github.com/standards-lab/web-app-sdk/blob/2e26e68d9d091b7950b15ea7aad14182e36d5fa7/docs/events.md#wire-contract),
-writing each event's CloudEvents JSON-format document itself. Its client's
+The browser reads only Mikoshi's relay, `event-relay`: under web-app-sdk's
+[wire contract](https://github.com/standards-lab/web-app-sdk/blob/2e26e68d9d091b7950b15ea7aad14182e36d5fa7/docs/events.md#wire-contract)
+it merges Mikoshi's stream with its jobs' Bunrei events, as CloudEvents JSON. Its client's
 [`sseSequence`](https://github.com/standards-lab/web-app-sdk/blob/v0.3.0/dist/events/sse.d.ts#L43),
 with `attempts` 10 and `delay` 2000, is an
 [`EventSequence`](https://github.com/standards-lab/web-app-sdk/blob/v0.3.0/dist/events.d.ts#L84)
-whose cursor is the stream sequence, so any replica resumes any read.
+whose cursor, both streams' creation times and sequences, resumes anywhere, refused once either
+is recreated.
 
 This settles evidence 15 against NATS over WebSocket through web-app-sdk's
 [`natsSequence`](https://github.com/standards-lab/web-app-sdk/blob/v0.3.0/dist/events/nats.d.ts#L36),
