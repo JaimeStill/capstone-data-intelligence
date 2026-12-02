@@ -157,3 +157,5 @@ slices 0/3 committed · standards — · spec — · editor —
   capstone-data-intelligence to its repos, which each carry a copy of the secrets lint.
 - architecture · `standards/go-elemental/principles/release-and-ci.md`, containers: an image is
   self-contained, building every artifact it embeds inside its own Dockerfile.
+- coordinator · roadmap/capstone.data-intelligence.showcase.toml: `mikoshi-image`'s summary and
+  proof name Mikoshi on 127.0.0.1:5000 (not 8080) and Bunrei on 3000.
