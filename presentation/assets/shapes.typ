@@ -1,13 +1,13 @@
 // shapes: Athena today and Athena on shared layers. Today document processing and model access are
 // built inside Athena, for Athena alone: not reusable and not a standard. Carved out, they become
-// shared layers beneath it, and Athena keeps its own service boundary, largely as it is, beside any
-// other service that builds on the same layers.
+// two adjacent shared layers, the document processor calling the model gateway, and Athena keeps its
+// own service boundary, largely as it is; any other service builds on the same two layers.
 #import "design/sv2.typ": *
 #show: canvas
 
 #let S = 1.5
 #let W = 255pt * S
-#let G = 0.8 * tokens.space-between-shapes
+#let G = 2.0 * tokens.space-between-shapes
 #diagram(
   spacing: (G, 1.3 * tokens.space-between-shapes),
   mark-scale: 130%,
@@ -29,23 +29,25 @@
     fill: none, stroke: none),
 
   scope-header((2.5, 0), "Elemental · Athena on shared layers", sub: "reusable, released by version: a standard every service shares", ref: <eh>, accent: role.std, size: S),
-  sys((2, 1), role.client, "\u{F233}", "Athena",
+  sys((2.5, 1), role.client, "\u{F233}", "Athena",
     fn: "its own service boundary",
     body: [largely as it is today], ref: <a2>, w: W, size: S),
-  sys((3, 1), role.client, "\u{F233}", "Any other service",
+  sys((2, 2), role.engine, "\u{F15C}", "The document processor",
+    fn: "carved out once",
+    body: [a service any consumer calls], ref: <d2>, w: W, size: S),
+  sys((3, 2), role.gateway, "\u{F0E8}", "The model gateway",
+    fn: "with go-ai, carved out once",
+    body: [one door for every model], ref: <g2>, w: W, size: S),
+  sys((2.5, 3), role.client, "\u{F233}", "Any other service",
     fn: "the workbench, and the next",
     body: [builds on the same layers], ref: <o2>, w: W, size: S),
-  sys((2.5, 2), role.engine, "\u{F15C}", "The document processor",
-    fn: "carved out once",
-    body: [a service any consumer calls], ref: <d2>, w: 2 * W + G, size: S),
-  sys((2.5, 3), role.gateway, "\u{F0E8}", "The model gateway",
-    fn: "with go-ai, carved out once",
-    body: [one door for every model, for every service], ref: <g2>, w: 2 * W + G, size: S),
   scope((<eh>, <a2>, <o2>, <d2>, <g2>), accent: role.std),
 
   edge(<a1>, <d1>, "-|>", stroke: e-aux),
   edge(<d1>, <m1>, "-|>", stroke: e-aux),
-  edge((2, 1), (2, 2), "-|>", snap-to: (<a2>, <d2>), stroke: e-req),
-  edge((3, 1), (3, 2), "-|>", snap-to: (<o2>, <d2>), stroke: e-req),
+  edge((2.25, 1), (2.25, 2), "-|>", snap-to: (<a2>, <d2>), stroke: e-req),
+  edge((2.75, 1), (2.75, 2), "-|>", snap-to: (<a2>, <g2>), stroke: e-req),
+  edge((2.25, 3), (2.25, 2), "-|>", snap-to: (<o2>, <d2>), stroke: e-req),
+  edge((2.75, 3), (2.75, 2), "-|>", snap-to: (<o2>, <g2>), stroke: e-req),
   edge(<d2>, <g2>, "-|>", stroke: e-req),
 )
