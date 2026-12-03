@@ -88,10 +88,6 @@ the Athena dossier (patterns only: document processing and model routing built i
 architect, slide 18 review (Athena stays largely as it is; features built inside it are not
 reusable and set no standard beyond it).
 
-## Every model call through one door
-
-the Athena dossier; ai-hosting docs/gateway.md, "Priority".
-
 ## Ingest as a service anyone can call
 
 context/athena.md, as suggestions to Athena; history.md, section 3 (item 15).

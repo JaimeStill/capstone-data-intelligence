@@ -285,27 +285,6 @@ Built inside Athena, document processing and model access serve Athena alone: no
 
 <!-- end_slide -->
 
-Every model call through one door
-===
-
-<!-- font_size: 2 -->
-
-Athena's chat and ingest become two keyed consumers of the gateway: chat is served first while ingest runs, and the GPU layout leaves the application.
-
-<!-- font_size: 1 -->
-
-<!-- new_lines: 1 -->
-
-![image:width:100%](assets/routing.png)
-
-<!-- new_lines: 1 -->
-
-<!-- alignment: center -->
-
-Athena's model client already speaks the protocol the gateway serves: step one needs keys and an address, not code.
-
-<!-- end_slide -->
-
 Ingest as a service anyone can call
 ===
 
