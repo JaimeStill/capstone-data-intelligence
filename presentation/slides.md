@@ -106,6 +106,21 @@ Each service owns its data; only HTTP calls and standard events cross between th
 
 <!-- end_slide -->
 
+The event stream
+===
+
+<!-- font_size: 2 -->
+
+Services never call each other to report progress. Each raises standard events, and each event names the one that caused it, so any flow can be traced end to end.
+
+<!-- font_size: 1 -->
+
+<!-- new_lines: 1 -->
+
+![image:width:100%](assets/events.png)
+
+<!-- end_slide -->
+
 The client
 ===
 

@@ -24,6 +24,12 @@ The libraries: history.md, section 4 (release tags from 27 November to 2 Decembe
 go.mod (docproc, docinfer, go-ai, go-web-sdk, go-core, go-database, sqlate, go-messaging,
 go-storage); each library's README for its one-line purpose.
 
+## The event stream
+
+context/events.md ("Envelope", "Lineage and layer", "Bunrei's job types", "Mikoshi's events");
+the workbench's domain/ingest/messaging.go (each follow event committed with its job event's id
+as causationid).
+
 ## The client
 
 the workbench's web/package.json; the four packages' package.json files (only web-components
