@@ -270,12 +270,12 @@ Part 4
 
 <!-- end_slide -->
 
-Two shapes of one capability
+Carve out what every service needs
 ===
 
 <!-- font_size: 2 -->
 
-In a monolith, ingest, search, and chat share one codebase and one release. Elemental puts each concern at its own layer, and Athena can take them up one at a time.
+Built inside Athena, document processing and model access serve Athena alone: no other service can reuse them, and they set no standard beyond it. Carved out into shared layers, they become standards any service builds on, and Athena keeps its own service boundary, largely as it is.
 
 <!-- font_size: 1 -->
 

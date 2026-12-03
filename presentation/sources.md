@@ -82,9 +82,11 @@ architect, slide 15 review.
 
 history.md, section 5 (2 December: approved 08:03, merged 10:03).
 
-## Two shapes of one capability
+## Carve out what every service needs
 
-the Athena dossier (patterns only); history.md, section 7.
+the Athena dossier (patterns only: document processing and model routing built in-process); the
+architect, slide 18 review (Athena stays largely as it is; features built inside it are not
+reusable and set no standard beyond it).
 
 ## Every model call through one door
 
