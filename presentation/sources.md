@@ -47,10 +47,6 @@ embedding clients are go-ai (internal/app/infrastructure.go, domain.go); search 
 rankings by reciprocal rank fusion (domain/search/fusion.go). The loop's promotion into go-ai once
 its API is fleshed out, and MCP for remote data later: the architect, slide 9 review.
 
-## Built so a job survives a killed replica
-
-the document processor's docs/events.md; context/events.md; resources.md, "What the capstone can show".
-
 ## The libraries
 
 history.md, section 4 (release tags from 27 November to 2 December).

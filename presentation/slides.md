@@ -151,25 +151,6 @@ One rule per tool, allow, ask, or deny, keeps a person in control of every actio
 
 <!-- end_slide -->
 
-Built so a job survives a killed replica
-===
-
-<!-- font_size: 2 -->
-
-Each job is a stream of standard events, so another replica can finish a killed one's job, and the tally is checked before it counts.
-
-<!-- font_size: 1 -->
-
-<!-- new_lines: 1 -->
-
-![image:width:72%](assets/recovery.png)
-
-<!-- alignment: center -->
-
-The recovery path is built into both services. Showing it live waits on a second replica, which the acceptance task adds.
-
-<!-- end_slide -->
-
 The libraries
 ===
 
