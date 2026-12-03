@@ -125,20 +125,20 @@ test_the_real_dataset_resets_after_its_load() {
   assert_equal "status" "$status" 0
   assert_equal "err" "$err" ""
   assert_equal "summary" "$(tail -n 1 <<<"$out")" \
-    "$dataset: items 43 deleted; contexts 3 deleted, 0 absent"
-  assert_equal "file lines" "$(grep -c '^file .*: deleted (item .*)$' <<<"$out")" 35
+    "$dataset: items 46 deleted; contexts 3 deleted, 0 absent"
+  assert_equal "file lines" "$(grep -c '^file .*: deleted (item .*)$' <<<"$out")" 38
   assert_equal "record lines" "$(grep -c '^record .*: deleted (item .*)$' <<<"$out")" 8
   assert_contains "a file's line" "$out" "file fm-5-0: deleted (item $fm)"
   assert_equal "order" "$(grep -o '^[a-z]*' <<<"$out" | uniq | tr '\n' ' ')" \
     "file record context "
   assert_equal "items left" "$(jq '.items | length' "$state")" 0
-  assert_equal "item deletes" "$(calls | grep -c -- '-X DELETE .*/api/items/')" 43
+  assert_equal "item deletes" "$(calls | grep -c -- '-X DELETE .*/api/items/')" 46
   assert_equal "contexts left" "$(jq -c '[.contexts[].name]' "$state")" '["root"]'
 }
 
 test_a_live_files_item_and_a_duplicate_are_deleted() {
   write_fixture
-  write_dataset
+  write_live_dataset
   run_dataset tree load "$dataset"
   psyops=$(jq -r '.contexts[] | select(.name == "psyops") | .id' "$state")
   seed_item c0000000-0000-0000-0000-000000000001 file ghost-tape-no-10.ogg \
@@ -164,7 +164,7 @@ file ghost-tape-no-10: deleted (item c0000000-0000-0000-0000-000000000002)"
     "record leaflet-catalog: deleted (item c0000000-0000-0000-0000-000000000005)"
   assert_equal "fm-5-0 lines" "$(grep -c '^file fm-5-0: deleted' <<<"$out")" 2
   assert_equal "summary" "$(tail -n 1 <<<"$out")" \
-    "$dataset: items 48 deleted; contexts 3 deleted, 0 absent"
+    "$dataset: items 49 deleted; contexts 3 deleted, 0 absent"
   assert_equal "items left" "$(jq '.items | length' "$state")" 0
 }
 
@@ -188,7 +188,7 @@ test_items_that_differ_from_every_identity_survive() {
   assert_equal "status" "$status" 0
   assert_equal "err" "$err" ""
   assert_equal "summary" "$(tail -n 1 <<<"$out")" \
-    "$dataset: items 43 deleted; contexts 3 deleted, 0 absent"
+    "$dataset: items 46 deleted; contexts 3 deleted, 0 absent"
   assert_equal "survivors" "$(jq -c '[.items[] | {id: .id[-1:], contexts}]' "$state")" \
     '[{"id":"1","contexts":["'"$foreign"'"]},{"id":"2","contexts":["'"$foreign"'"]},{"id":"3","contexts":[]},{"id":"4","contexts":[]},{"id":"5","contexts":[]},{"id":"6","contexts":[]}]'
   assert_equal "survivor lines" "$(grep -c 'c0000000' <<<"$out" || true)" 0
@@ -202,7 +202,7 @@ test_reset_needs_no_cache_but_reads_the_corpus_manifest() {
   run_dataset tree reset "$dataset"
   assert_equal "status" "$status" 0
   assert_equal "summary" "$(tail -n 1 <<<"$out")" \
-    "$dataset: items 43 deleted; contexts 3 deleted, 0 absent"
+    "$dataset: items 46 deleted; contexts 3 deleted, 0 absent"
 }
 
 test_an_unreadable_corpus_manifest_is_refused_before_any_call() {

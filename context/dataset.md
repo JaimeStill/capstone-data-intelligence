@@ -10,9 +10,10 @@ pinned sha256.
 
 The definition declares three top-level explicit contexts, side by side:
 
-- `tour` holds 10 docs-corpus v0.2.0 files that show the platform's capabilities: EUR-Lex in four
+- `tour` holds 11 docs-corpus v0.2.0 files that show the platform's capabilities: EUR-Lex in four
   languages, one in a non-Latin script; a signed 3D portfolio over 4 MiB; a scanned document; a
-  Japanese `.msg` mail; and a HEIC image, a OneNote file, and a zip inside a zip.
+  Japanese `.msg` mail and Apache Tika's `testPST.pst` Outlook store; and a HEIC image, a OneNote
+  file, and a zip inside a zip.
 - `share` is an organization's file share: 27 files in five branches (psyops, operations
   planning, intelligence, information operations, admin). Most come from public government
   sources. Four are authored office files of a fictional unit's exercise, which
@@ -35,14 +36,17 @@ its source and rights as found, caveats included.
 
 ## Live entries and live steps
 
-The presenter makes some changes in Mikoshi's web client during the presentation, and the
-definition declares them so the check can validate them:
+The definition format lets a definition declare changes the presenter makes in Mikoshi's web
+client, so the check can validate them:
 
-- A file flagged `live` is added in the client. There are two: Ghost Tape No. 10, and OPORD v2,
-  a new entry that supersedes OPORD v1.
-- `live_steps` lists the context changes made in the client, in order: a create, a rename, and a
-  move. The check validates each step against the tree the steps before it leave, and the load
+- A file flagged `live` is added in the client: the load never uploads it, and the reset deletes
+  it.
+- `live_steps` lists the context changes made in the client, in order: each a create, a rename, or
+  a move. The check validates each step against the tree the steps before it leave, and the load
   never creates a context that a step creates.
+
+The definition currently declares neither: the demo uploads files in the client ad hoc, outside
+the definition, so `tree load`, `tree reset`, and `dataset:live` handle every file alike.
 
 ## Commands
 

@@ -47,16 +47,16 @@ test_the_real_dataset_passes_a_cycle() {
   run_live "$dataset"
   assert_equal "status" "$status" 0
   assert_equal "err" "$err" ""
-  assert_contains "first load" "$out" "$(load_summary "$dataset" 18 0 0 0 43 0 48 0 0)"
-  assert_contains "second load" "$out" "$(load_summary "$dataset" 0 18 0 0 0 43 0 48 0)"
-  assert_contains "reset" "$out" "$dataset: items 43 deleted; contexts 3 deleted, 0 absent"
-  assert_contains "last load" "$out" "$(load_summary "$dataset" 18 0 0 0 43 0 48 0 0)"
-  assert_contains "read back" "$out" "items: 43 as declared; references: 48 in place"
+  assert_contains "first load" "$out" "$(load_summary "$dataset" 18 0 0 0 46 0 51 0 0)"
+  assert_contains "second load" "$out" "$(load_summary "$dataset" 0 18 0 0 0 46 0 51 0)"
+  assert_contains "reset" "$out" "$dataset: items 46 deleted; contexts 3 deleted, 0 absent"
+  assert_contains "last load" "$out" "$(load_summary "$dataset" 18 0 0 0 46 0 51 0 0)"
+  assert_contains "read back" "$out" "items: 46 as declared; references: 51 in place"
   assert_contains "an item read back" "$out" \
     "record tdy-travel-request: item 00000000-0000-0000-0002-000000000016, ingest pending"
   assert_contains "ingested" "$out" "every item's ingest completed, "
   assert_contains "passed" "$out" \
-    "dataset-live: passed, 18 contexts, 43 items, and 48 references against http://mikoshi.test:8080"
+    "dataset-live: passed, 18 contexts, 46 items, and 51 references against http://mikoshi.test:8080"
 }
 
 test_the_real_dataset_passes_once_every_ingest_completes() {
@@ -66,12 +66,12 @@ test_the_real_dataset_passes_once_every_ingest_completes() {
   assert_equal "status" "$status" 0
   assert_equal "err" "$err" ""
   assert_contains "running" "$out" \
-    "file eurlex-2011-833-en (item 00000000-0000-0000-0003-000000000036): ingest running"
+    "file eurlex-2011-833-en (item 00000000-0000-0000-0003-000000000039): ingest running"
   assert_contains "completed" "$out" \
-    "file eurlex-2011-833-en (item 00000000-0000-0000-0003-000000000036): ingest completed"
+    "file eurlex-2011-833-en (item 00000000-0000-0000-0003-000000000039): ingest completed"
   assert_equal "completed items" "$(jq '[.items[] | select(.ingest == "completed")] | length' \
-    "$state")" 43
-  assert_contains "passed" "$out" "dataset-live: passed, 18 contexts, 43 items"
+    "$state")" 46
+  assert_contains "passed" "$out" "dataset-live: passed, 18 contexts, 46 items"
 }
 
 test_an_item_whose_ingest_fails_fails_naming_the_item() {
@@ -101,20 +101,20 @@ test_a_reference_the_last_load_did_not_place_fails_the_read_back() {
   MIKOSHI_IGNORE='PUT /api/contexts/*/items/00000000-0000-0000-0002-000000000016' \
     run_live "$dataset"
   assert_equal "status" "$status" 1
-  assert_contains "last load" "$out" "$(load_summary "$dataset" 18 0 0 0 43 0 48 0 0)"
+  assert_contains "last load" "$out" "$(load_summary "$dataset" 18 0 0 0 46 0 51 0 0)"
   assert_equal "err" "$err" \
     "dataset-live: reference record tdy-travel-request in share/admin: absent after the load"
 }
 
 test_a_live_files_item_is_reset_with_the_rest() {
   write_fixture
-  write_dataset
+  write_live_dataset
   seed_item c0000000-0000-0000-0000-000000000001 file ghost-tape-no-10.ogg \
     "$(sha_of ghost-tape-no-10)"
   run_live "$dataset"
   assert_equal "status" "$status" 0
-  assert_contains "reset" "$out" "$dataset: items 44 deleted; contexts 3 deleted, 0 absent"
-  assert_contains "last load" "$out" "$(load_summary "$dataset" 18 0 0 0 43 0 48 0 0)"
+  assert_contains "reset" "$out" "$dataset: items 45 deleted; contexts 3 deleted, 0 absent"
+  assert_contains "last load" "$out" "$(load_summary "$dataset" 18 0 0 0 44 0 49 0 0)"
 }
 
 test_a_reset_that_leaves_the_items_fails_the_last_load() {
@@ -122,9 +122,9 @@ test_a_reset_that_leaves_the_items_fails_the_last_load() {
   write_dataset
   MIKOSHI_IGNORE='DELETE /api/items/*' run_live "$dataset"
   assert_equal "status" "$status" 1
-  assert_contains "reset" "$out" "$dataset: items 43 deleted; contexts 3 deleted, 0 absent"
+  assert_contains "reset" "$out" "$dataset: items 46 deleted; contexts 3 deleted, 0 absent"
   assert_equal "err" "$err" "dataset-live: dataset tree load summary is [$(load_summary "$dataset" \
-    18 0 0 0 0 43 48 0 0)], want [$(load_summary "$dataset" 18 0 0 0 43 0 48 0 0)]"
+    18 0 0 0 0 46 51 0 0)], want [$(load_summary "$dataset" 18 0 0 0 46 0 51 0 0)]"
 }
 
 test_a_context_that_differs_fails_the_first_load() {

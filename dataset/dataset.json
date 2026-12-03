@@ -160,6 +160,14 @@
       "corpus": "email/generated/msg/05-japanese.msg"
     },
     {
+      "id": "test-pst",
+      "name": "testPST.pst",
+      "contexts": [
+        "tour/mail"
+      ],
+      "corpus": "email/pst/tika/testPST.pst"
+    },
+    {
       "id": "example-heic",
       "name": "example.heic",
       "contexts": [
@@ -254,7 +262,6 @@
       "contexts": [
         "share/psyops"
       ],
-      "live": true,
       "url": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Operation_Wandering_Soul_Vietnam_War_%28Ghost_Tape_Number_10%29_-_Record_by_US_military.ogg",
       "sha256": "8247643775e92d4f51b0bada3d829dda7f7a279f5610920dbcfe256e48cb75a7",
       "bytes": 3228201,
@@ -308,7 +315,6 @@
       "contexts": [
         "share/operations-planning/exercise-quiet-harbor"
       ],
-      "live": true,
       "supersedes": "opord-26-03-v1",
       "generated": "opord-26-03-v2.docx",
       "sha256": "332762671109b898d329a6d2be3083ade4246d0cc7645dfb43b47c44074c90b1"
@@ -551,22 +557,6 @@
       "contexts": [
         "share/admin"
       ]
-    }
-  ],
-  "live_steps": [
-    {
-      "op": "create",
-      "path": "share/intelligence/vlf-channel-shift"
-    },
-    {
-      "op": "rename",
-      "path": "share/information-operations",
-      "name": "information-advantage"
-    },
-    {
-      "op": "move",
-      "path": "share/operations-planning/exercise-quiet-harbor",
-      "parent": "share"
     }
   ]
 }
