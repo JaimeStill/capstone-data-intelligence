@@ -230,7 +230,7 @@ Layers are the edges of an agent's work
 
 <!-- font_size: 2 -->
 
-An agent works inside one layer: one boundary, one focused context. Standards and releases flow down; findings and decisions flow back up.
+An agent starts inside one layer with one focused context, not the whole architecture. When designing an update or troubleshooting an issue, it traverses up and down the stack only as far as the work needs.
 
 <!-- font_size: 1 -->
 

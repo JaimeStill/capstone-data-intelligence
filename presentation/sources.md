@@ -75,7 +75,8 @@ review.
 
 ## Layers are the edges of an agent's work
 
-history.md, sections 3 (item 15) and 5.
+history.md, sections 3 (item 15) and 5; the generic layered architecture and the traversal: the
+architect, slide 15 review.
 
 ## Three repositories in under a week
 
