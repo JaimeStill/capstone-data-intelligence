@@ -64,7 +64,7 @@
   edge((2, 1), (2.5, 1), (2.5, 0), "-", snap-to: (<dec>, none), stroke: e-req, ..lbl("approve", label-pos: 0.72, label-side: right)),
   edge((3, 0), (4, 0), (4, 2), (3, 2), "-|>", snap-to: (<tools>, <sub>), stroke: e-req,
     ..lbl("sub-agent", label-pos: 0.5, label-side: left)),
-  edge((3, 0), (3, -0.62), (1, -0.62), (1, 0), "-|>", snap-to: (<tools>, <model>), stroke: e-resp,
+  edge((3, 0), (3, -0.95), (1, -0.95), (1, 0), "-|>", snap-to: (<tools>, <model>), stroke: e-resp,
     ..lbl("results → next model call")),
   edge(<model>, <sess>, "-|>", stroke: e-aux, ..lbl("commit", label-side: left)),
 ),
