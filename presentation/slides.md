@@ -289,13 +289,13 @@ Where Elemental Architecture Leads
 
 <!-- alignment: center -->
 
-Libraries interconnect to build services; systems interconnect to build organizations.
+Libraries interconnect to build systems; systems interconnect to build organizations.
 
 <!-- font_size: 1 -->
 
 <!-- new_lines: 1 -->
 
-![image:width:90%](assets/vision.png)
+![image:width:82%](assets/vision.png)
 
 <!-- new_lines: 1 -->
 
