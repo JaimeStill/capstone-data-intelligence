@@ -1,30 +1,30 @@
-// groundwork: the 150 days before the repositories, in six phases: the workflow, the first
-// libraries and principles, the first spike to graduate, the software-factory redesign, the
-// research wave, and the graduation wave; then the three repositories built on them.
+// groundwork: the 150 days of foundation before the deconstructed system, in six phases: the
+// workflow, the principles and first libraries, the first spike, the software factory, the
+// research wave, and the graduation wave; then the three repositories built atop them.
 #import "design/sv2.typ": *
 #show: canvas
 
 #let S = 1.5
-#let W = 190pt * S
+#let W = 275pt * S
 #diagram(
-  spacing: (1.8 * tokens.space-between-shapes, 1.5 * tokens.space-between-shapes),
+  spacing: (1.8 * tokens.space-between-shapes, 3.8 * tokens.space-between-shapes),
   mark-scale: 130%,
 
-  scope-header((1, -0.65), "150 days of groundwork · 30 Jun to 26 Nov", ref: <gh>, size: S),
+  scope-header((1, -0.65), "150 days of foundation · 30 Jun to 26 Nov", ref: <gh>, size: S),
 
   sys((0, 0), role.gateway, "\u{F0AD}", "The workflow",
     fn: "from 30 Jun",
-    body: [an agent workflow, \ released as it grew], ref: <wf>, w: W, size: S),
+    body: [agentic software workflow, \ continuously improved (kaizen)], ref: <wf>, w: W, size: S),
   sys((1, 0), role.std, "\u{F0E3}", "Libraries, principles",
     fn: "from 19 Aug",
-    body: [the first libraries, \ then the architecture], ref: <lib>, w: W, size: S),
+    body: [architecture principles and initial \ libraries, hand-crafted from experience], ref: <lib>, w: W, size: S),
   sys((2, 0), role.engine, "\u{F0C3}", "The first spike",
     fn: "2 to 4 Sep",
-    body: [a question answered, \ then a library], ref: <spike>, w: W, size: S),
+    body: [experiment in isolation to \ refine an idea into a standard], ref: <spike>, w: W, size: S),
 
   sys((0, 1), role.gateway, "\u{F013}", "A software factory",
     fn: "1 to 5 Oct",
-    body: [the workflow redesigned: \ two touches per task], ref: <fac>, w: W, size: S),
+    body: [the agent proved it could build on its own; \ the process turned to rigorous planning and \ results-based verification over code review], ref: <fac>, w: W, size: S),
   sys((1, 1), role.engine, "\u{F0C3}", "The research wave",
     fn: "9 Oct to 21 Nov",
     body: [31 of 37 spikes: \ models, AI, the web], ref: <wave>, w: W, size: S),
@@ -34,10 +34,9 @@
 
   scope((<gh>, <wf>, <lib>, <spike>, <fac>, <wave>, <grad>), accent: role.std),
 
-  node((2, 2), [], stroke: none, inset: 0pt),
-  sys((2, 3), role.client, "\u{F1B3}", "The repositories",
+  sys((2, 2), role.client, "\u{F1B3}", "Deconstructed system",
     fn: "from 27 Nov",
-    body: [three repositories, \ built on all of it], ref: <cap>, w: W, size: S),
+    body: [three repositories, \ built atop this foundation], ref: <cap>, w: W, size: S),
 
   flow(<wf>, <lib>, size: S),
   flow(<lib>, <spike>, size: S),

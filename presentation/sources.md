@@ -59,7 +59,7 @@ embedding clients are go-ai (internal/app/infrastructure.go, domain.go); search 
 rankings by reciprocal rank fusion (domain/search/fusion.go). The loop's promotion into go-ai once
 its API is fleshed out, and MCP for remote data later: the architect, slide 9 review.
 
-## The groundwork came first
+## The foundation was laid first
 
 history.md, sections 1, 6, and 7 (30 June to 27 November).
 

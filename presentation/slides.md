@@ -180,12 +180,12 @@ Part 3
 
 <!-- end_slide -->
 
-The groundwork came first
+The foundation was laid first
 ===
 
 <!-- font_size: 2 -->
 
-150 days of workflow, libraries, principles, and spikes, before the first commit to these repositories.
+Spent the first 150 days meticulously crafting the workflow, libraries, principles, and spikes from the ground up. The deconstructed system was built from this foundation.
 
 <!-- font_size: 1 -->
 
