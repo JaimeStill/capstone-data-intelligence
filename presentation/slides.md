@@ -96,7 +96,7 @@ The system
 
 <!-- font_size: 2 -->
 
-Each service owns its data. Only HTTP calls and standard events cross between them, so each is built and shipped on its own.
+Each service owns its data; only HTTP calls and standard events cross between them. Beneath both, shared libraries, each released by version.
 
 <!-- font_size: 1 -->
 
@@ -148,21 +148,6 @@ One rule per tool, allow, ask, or deny, keeps a person in control of every actio
 <!-- new_lines: 1 -->
 
 ![image:width:100%](assets/agent.png)
-
-<!-- end_slide -->
-
-The libraries
-===
-
-<!-- font_size: 2 -->
-
-One library per concern, built to shared standards and released by version, so every service shares it instead of rebuilding it.
-
-<!-- font_size: 1 -->
-
-<!-- new_lines: 1 -->
-
-![image:width:95%](assets/libraries.png)
 
 <!-- end_slide -->
 

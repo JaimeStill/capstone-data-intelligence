@@ -20,6 +20,10 @@ the orientation brief's line on layered boundaries (history.md, section 6).
 
 the progress page, 2 December; context/protocol.md and context/events.md.
 
+The libraries: history.md, section 4 (release tags from 27 November to 2 December); both services'
+go.mod (docproc, docinfer, go-ai, go-web-sdk, go-core, go-database, sqlate, go-messaging,
+go-storage); each library's README for its one-line purpose.
+
 ## The client
 
 the workbench's web/package.json; the four packages' package.json files (only web-components
@@ -46,10 +50,6 @@ The workbench's sdk/agent imports only go-ai and Go's standard library; its mode
 embedding clients are go-ai (internal/app/infrastructure.go, domain.go); search fuses the two
 rankings by reciprocal rank fusion (domain/search/fusion.go). The loop's promotion into go-ai once
 its API is fleshed out, and MCP for remote data later: the architect, slide 9 review.
-
-## The libraries
-
-history.md, section 4 (release tags from 27 November to 2 December).
 
 ## The groundwork came first
 
