@@ -32,7 +32,7 @@
 
   sys((2, 1), role.engine, "\u{F0C5}", "Document processor",
     fn: "image/v0.1.1 · 09:17",
-    body: [on all four], ref: <bun>, w: W, size: S),
+    body: [all 4 dependencies updated], ref: <bun>, w: W, size: S),
 
   sys((3, 1), role.client, "\u{F1B3}", "The container stack",
     fn: "pins the image · 09:25",
