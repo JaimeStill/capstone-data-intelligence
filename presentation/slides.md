@@ -282,18 +282,20 @@ Built inside Athena, document processing and model access serve Athena alone: no
 
 <!-- end_slide -->
 
-Where Elemental Architecture leads
+Where Elemental Architecture Leads
 ===
 
-<!-- new_lines: 2 -->
+<!-- font_size: 2 -->
 
-<!-- font_size: 3 -->
+<!-- alignment: center -->
 
-<!-- list_item_newlines: 3 -->
+Libraries interconnect to build services; systems interconnect to build an organization.
 
-* **Proven: every new capability inherits.** It starts from the service template with every library pinned, the way both services you just saw started.
-* **Next: the agent loop becomes a harness.** It promotes into go-ai once its API is fleshed out; MCP then brings in data from remote systems, and every capability built on go-ai gains what the harness gains.
-* **A direction: every fact has one owner.** Authoritative data platforms, layered and interoperable: each owns its facts, and only queries, commands, and events cross a boundary.
+<!-- font_size: 1 -->
+
+<!-- new_lines: 1 -->
+
+![image:width:100%](assets/vision.png)
 
 <!-- end_slide -->
 

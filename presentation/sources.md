@@ -88,8 +88,8 @@ the Athena dossier (patterns only: document processing and model routing built i
 architect, slide 18 review (Athena stays largely as it is; features built inside it are not
 reusable and set no standard beyond it).
 
-## Where Elemental Architecture leads
+## Where Elemental Architecture Leads
 
-Inherits: history.md, sections 4 and 7. The harness: the workbench's sdk/agent on go-ai; its
-promotion into go-ai and MCP later, the architect (slide 9 review). One owner: context/stack.md,
-context/protocol.md, context/events.md; history.md, section 7.
+A vision, not a claim of work done: the architect, slide 19 review. Systems of record meeting on
+one platform where only queries, commands, and events cross, each owning its facts around one
+Identity: the Identity Management Data Platform board, section 3, "Between authoritative domains".
