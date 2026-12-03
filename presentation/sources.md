@@ -24,10 +24,12 @@ The libraries: history.md, section 4 (release tags from 27 November to 2 Decembe
 go.mod (docproc, docinfer, go-ai, go-web-sdk, go-core, go-database, sqlate, go-messaging,
 go-storage); each library's README for its one-line purpose.
 
-## The event stream
+## Queries, commands, and events
 
-context/events.md ("Envelope", "Lineage and layer", "Bunrei's job types", "Mikoshi's events");
-the workbench's domain/ingest/messaging.go (each follow event committed with its job event's id
+context/protocol.md, "Transport" (Queries and Commands over HTTP, Events on NATS);
+standards-lab context/messaging.md, "Which commands emit events" (every state-changing command
+emits one event in its transaction). The chain: context/events.md ("Bunrei's job types", "Mikoshi's events"); the
+workbench's domain/ingest/messaging.go (each follow event committed with its job event's id
 as causationid).
 
 ## The client

@@ -106,12 +106,12 @@ Each service owns its data; only HTTP calls and standard events cross between th
 
 <!-- end_slide -->
 
-The event stream
+Queries, commands, and events
 ===
 
 <!-- font_size: 2 -->
 
-Services never call each other to report progress. Each raises standard events, and each event names the one that caused it, so any flow can be traced end to end.
+Queries read and commands change state; every change is announced as an event. An event can trigger another service's command, so work chains across the platform without any service calling another to report progress.
 
 <!-- font_size: 1 -->
 
