@@ -230,7 +230,7 @@ Layers are the edges of an agent's work
 
 <!-- font_size: 2 -->
 
-An agent works inside one layer. Standards and releases flow down; findings and decisions flow back up.
+An agent works inside one layer: one boundary, one focused context. Standards and releases flow down; findings and decisions flow back up.
 
 <!-- font_size: 1 -->
 
