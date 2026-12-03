@@ -66,10 +66,10 @@ while `/readyz` answers 200, probed with the image's bash as Bunrei's is. Compos
 `MIKOSHI_GATEWAY_TOKEN` to it as `MIKOSHI_EMBEDDING_TOKEN` and `MIKOSHI_AGENT_TOKEN`, so search
 and chat present Mikoshi's own interactive-class key, and an ingest's bulk load never slows them.
 The root's `fnox.toml` holds that key, which `hosting key issue` issued to the consumer
-`capstone-data-intelligence-mikoshi`, and only `stack:mikoshi` is granted it. Since the command
-writes only `AI_GATEWAY_TOKEN`, the key was issued into a scratch `fnox.toml` under
-`.agent/state/` and set into the root's as `MIKOSHI_GATEWAY_TOKEN`. A `MIKOSHI_EMBEDDING_TOKEN` or `MIKOSHI_AGENT_TOKEN` that
-the caller exports overrides that token.
+`capstone-data-intelligence-mikoshi`, and only `stack:mikoshi` is granted it. The command writes
+only `AI_GATEWAY_TOKEN`, so a reissue goes into a scratch `fnox.toml` under `.agent/state/` and is
+set into the root's as `MIKOSHI_GATEWAY_TOKEN`. A `MIKOSHI_EMBEDDING_TOKEN` or
+`MIKOSHI_AGENT_TOKEN` that the caller exports overrides that token.
 
 Mikoshi's migrations, which run at startup, create the `vector` extension in database `mikoshi`.
 From then on `stack:smoke` fails there with `extension "vector" already exists` until

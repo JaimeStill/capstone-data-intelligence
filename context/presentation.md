@@ -9,9 +9,9 @@ This note holds the rules the deck is written to, its sources, and what the live
 ## The deck
 
 [`presentation/slides.md`](../presentation/slides.md), "Elemental Architecture", is a presenterm
-deck. `mikoshi-service` filled its unnumbered Demonstrations divider with four slides, one per
-beat of the live run: startup and initialization, the workbench, file uploads, and chat against
-contexts. Each reads without the live run. Each figure is a Typst and Fletcher diagram in
+deck. Its unnumbered Demonstrations divider opens four slides, one per beat of the live run:
+startup and initialization, the workbench, file uploads, and chat against contexts. Each reads
+without the live run. Each figure is a Typst and Fletcher diagram in
 `presentation/assets/`, drawn on the deck's copy of open-inference-stack's SV-2 design in
 `presentation/assets/design/`. The deck has no speaker notes:
 [`presentation/sources.md`](../presentation/sources.md) keeps the source behind each slide's claims,
@@ -47,8 +47,8 @@ The general rules are in [`presentations.md`](presentations.md); these are the d
 
 ## What the live run depends on
 
-The live files, Ghost Tape No. 10 and OPORD v2, load with the dataset; the run makes no live
-edits to the tree.
+Every file, Ghost Tape No. 10 and OPORD v2 included, loads with the dataset; the run uploads
+files in the client ad hoc and makes no live edits to the tree.
 
 - **Ingest time.** From a clean stack (`stack:reset`, then `dataset:live`), the load's ingest
   finishes in about 15 minutes; one measured run took 892 seconds. It is staged before the talk.

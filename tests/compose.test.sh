@@ -10,9 +10,9 @@
 # capstone-mikoshi's published image at an exact version and names the stack's services and
 # Bunrei's /api root, connecting to the database and role the init script creates for it,
 # published on loopback, healthy only while its /readyz answers 200, starting once Bunrei and each
-# service it names is healthy, with no mount and no MIKOSHI_ENV, and with MIKOSHI_GATEWAY_TOKEN, never
-# AI_GATEWAY_TOKEN, as its embedding and agent tokens from the caller's environment only, but for
-# either token the caller sets itself.
+# service it names is healthy, with no mount and no MIKOSHI_ENV, and with MIKOSHI_GATEWAY_TOKEN,
+# never AI_GATEWAY_TOKEN, as its embedding and agent tokens from the caller's environment only, but
+# for either token the caller sets itself.
 # shellcheck source=tests/lib.sh
 source "$(dirname "$0")/lib.sh"
 
@@ -20,8 +20,8 @@ run_config() {
   local extra=$1
   shift
   # shellcheck disable=SC2086 # extra is a list of env assignments, split on purpose.
-  run env -u AI_GATEWAY_TOKEN -u MIKOSHI_GATEWAY_TOKEN -u MIKOSHI_EMBEDDING_TOKEN -u MIKOSHI_AGENT_TOKEN -u BUNREI_PORT \
-    -u MIKOSHI_PORT -u POSTGRES_PORT $extra docker compose \
+  run env -u AI_GATEWAY_TOKEN -u MIKOSHI_GATEWAY_TOKEN -u MIKOSHI_EMBEDDING_TOKEN \
+    -u MIKOSHI_AGENT_TOKEN -u BUNREI_PORT -u MIKOSHI_PORT -u POSTGRES_PORT $extra docker compose \
     --project-directory "$repo" -f "$repo/compose.yml" "$@"
 }
 
