@@ -87,6 +87,27 @@ the Athena dossier (patterns only: document processing and model routing built i
 architect, in review (Athena stays largely as it is; features built inside it are not
 reusable and set no standard beyond it).
 
+## Startup and initialization
+
+the root's mise.toml (`stack:reset`, `stack:mikoshi`, `dataset:live`); the dataset's definition,
+dataset/dataset.json, and context/dataset.md. The ingest time: context/presentation.md, "What the
+live run depends on".
+
+## The workbench
+
+the workbench's docs/client.md ("The layout", "The context tree", "The item view") and
+web/test/browser/theme.test.ts (the theme picked in Settings, kept on reload); docs/search.md ("The
+rankings and fusion").
+
+## File uploads
+
+the workbench's docs/client.md ("The Upload dialog", "The Stages", "The signal-flow view").
+
+## Chat against contexts
+
+the three prompts, as the architect scripted them. The sub-agent's ask and the saved analysis: the
+workbench's docs/chat.md ("Tool rules", "Sub-agents", "Saving an analysis from the model").
+
 ## Where Elemental Architecture Leads
 
 A vision, not a claim of work done: the architect, in review (one organization spanning

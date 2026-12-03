@@ -21,6 +21,7 @@ var datasetFiles = []datasetFile{
 	{"digitally-signed-3d-portfolio", "digitally-signed-3d-portfolio.pdf", "8f8131d879037c3ed620331615606e8ba2e2e830578a1373b0648375c73f8324", "application/pdf"},
 	{"old-scans-70", "old_scans-70.pdf", "f81700c42a2ea1fb76edb0ea9bece15764ad30f1956df5355aef06dc69636d26", "application/pdf"},
 	{"japanese-msg", "05-japanese.msg", "9738db032a72cd0ff26e0628073cc59fde39fb5614c763916aeab996c09b556d", "application/vnd.ms-outlook"},
+	{"test-pst", "testPST.pst", "f2a6b1d2cad00f574e3d1c1211c4b1c854d6526caea77213adc3da92b7813ae3", "application/vnd.ms-outlook-pst"},
 	{"example-heic", "example.heic", "7f8b363e4936c0666a25f64f3a92fda10bd8e5453be4592530b65a55dd98f3f2", "image/heic"},
 	{"handwriting-recognition-one", "handwriting_recognition.one", "2cff8769ccf0af6209d96d5e0650661077edba2d2bae4e4aa691f06caea35456", "application/onenote"},
 	{"zip-in-zip", "zip-in-zip.zip", "09852277c75cbb5bf60f0a439f3e22a8eed78cf60b0a017af969f829e9c56aef", "application/zip"},

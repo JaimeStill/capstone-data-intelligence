@@ -280,6 +280,89 @@ Built inside Athena, document processing and model access serve Athena alone: no
 
 <span style="color: green">Demonstrations</span>
 
+<!-- font_size: 2 -->
+
+<!-- new_lines: 1 -->
+
+On screen you'll see **Mikoshi**, the workbench, **Bunrei**, the document processor, and **Torii**, the model gateway: code names I gave the services for this effort, nothing more.
+
+<!-- end_slide -->
+
+Startup and initialization
+===
+
+<!-- new_lines: 4 -->
+
+<!-- font_size: 3 -->
+
+The stack comes up and the sample dataset loads, staged before the talk: ingest takes about 15 minutes.
+
+<!-- new_lines: 2 -->
+
+<!-- list_item_newlines: 3 -->
+
+* **A clean stack.** `mise run stack:reset`
+* **The services.** `mise run stack:mikoshi`
+* **The dataset.** `mise run dataset:live`
+
+<!-- end_slide -->
+
+The workbench
+===
+
+<!-- new_lines: 4 -->
+
+<!-- font_size: 3 -->
+
+<!-- list_item_newlines: 3 -->
+
+* **Settings.** The color theme, kept between visits.
+* **Help.** The keyboard shortcuts.
+* **The context tree.** Contexts nested like folders.
+* **Items.** Files, records, and saved analyses.
+* **Search.** Words and meaning in one ranking.
+
+<!-- end_slide -->
+
+File uploads
+===
+
+<!-- new_lines: 4 -->
+
+<!-- font_size: 3 -->
+
+<!-- list_item_newlines: 3 -->
+
+* **Several files at once.** Into one context.
+* **Upload progress.** Each file's bytes as they're sent.
+* **Stages.** Uploaded, queued, processed, ingested.
+* **Signal Flow.** Each event, live, layer by layer.
+
+<!-- end_slide -->
+
+Chat against contexts
+===
+
+<!-- new_lines: 2 -->
+
+<!-- font_size: 2 -->
+
+**An analysis, at `/share`**
+
+> Review the context in `information-operations`, `intelligence`, `operations-planning`, and `psyops` and help me understand how each element achieves an effective edge in combat operations, along with the synergistic characteristics of each layer.
+
+<!-- new_lines: 1 -->
+
+**A sub-agent, asking permission to search `/`**
+
+> Use a sub-agent to see if there are any additional resources in `/` that would augment this analysis
+
+<!-- new_lines: 1 -->
+
+**Saving the analysis**
+
+> Save this analysis to the `/share` context.
+
 <!-- end_slide -->
 
 Where Elemental Architecture Leads

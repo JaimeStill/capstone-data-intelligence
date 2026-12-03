@@ -260,9 +260,10 @@ STUB
 # Writes a stand-in copy of dataset/dataset.json and its records (dataset), in which each file's
 # content is its id and a newline, and its pinned sha256 and size are that content's; a
 # docs-corpus checkout pinning the corpus files' stand-ins in its MANIFEST.json at tag v0.2.0
-# (DOCS_CORPUS); and a cache (DATASET_CACHE) holding every non-live file's stand-in.
+# (DOCS_CORPUS); and a cache (DATASET_CACHE) holding every non-live file's stand-in. The jq filter
+# given, if any, rewrites the stand-in definition before the cache is filled.
 write_dataset() {
-  local id sha pins='{}'
+  local id sha pins='{}' edit=${1:-.}
   dataset=$tmp/dataset/dataset.json
   mkdir -p "$tmp/dataset" "$tmp/corpus" "$tmp/cache"
   export DATASET_CACHE=$tmp/cache DOCS_CORPUS=$tmp/corpus
@@ -273,8 +274,8 @@ write_dataset() {
       '.[$id] = {sha256: $sha, bytes: $bytes}' <<<"$pins")
   done < <(jq -r '.files[].id' "$repo/dataset/dataset.json")
   jq --argjson pins "$pins" '.files |= map($pins[.id] as $pin
-    | if has("corpus") then . elif has("bytes") then . + $pin else .sha256 = $pin.sha256 end)' \
-    "$repo/dataset/dataset.json" >"$dataset"
+    | if has("corpus") then . elif has("bytes") then . + $pin else .sha256 = $pin.sha256 end)
+    | '"$edit" "$repo/dataset/dataset.json" >"$dataset"
   jq --argjson pins "$pins" '{version: 1, files: [.files[] | select(has("corpus"))
     | {path: .corpus} + $pins[.id]]}' "$dataset" >"$tmp/corpus/MANIFEST.json"
   git -C "$tmp/corpus" init -q
@@ -284,6 +285,13 @@ write_dataset() {
   while IFS= read -r id; do
     printf '%s\n' "$id" >"$tmp/cache/$(jq -r --arg id "$id" '.[$id].sha256' <<<"$pins")"
   done < <(jq -r '.files[] | select(.live != true) | .id' "$dataset")
+}
+
+# Writes the stand-in dataset as write_dataset does, with Ghost Tape No. 10 and OPORD v2 flagged
+# live.
+write_live_dataset() {
+  write_dataset '.files |= map(if .id | IN("ghost-tape-no-10", "opord-26-03-v2")
+    then .live = true else . end)'
 }
 
 # Prints the summary line of a load: load_summary <name> followed by the counts of contexts

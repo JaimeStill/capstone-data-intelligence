@@ -1,6 +1,6 @@
 # The presentation
 
-The `.showcase` `presentation` and `demonstrations` tasks build a 30–40 minute leadership talk,
+The `.showcase` `presentation` and `mikoshi-service` tasks build a 30–40 minute leadership talk,
 framed as a tech demo. The capstone and Mikoshi's web client illustrate a deeper argument and
 aren't products: standardize at the level with the greatest impact, build capabilities that
 interoperate against those standards, and that is the foundation of an agentic software factory.
@@ -9,9 +9,11 @@ This note holds the rules the deck is written to, its sources, and what the live
 ## The deck
 
 [`presentation/slides.md`](../presentation/slides.md), "Elemental Architecture", is a presenterm
-deck whose unnumbered Demonstrations divider `demonstrations` fills. Each figure is a Typst and
-Fletcher diagram in `presentation/assets/`, drawn on the deck's copy of open-inference-stack's SV-2
-design in `presentation/assets/design/`. The deck has no speaker notes:
+deck. Its unnumbered Demonstrations divider opens four slides, one per beat of the live run:
+startup and initialization, the workbench, file uploads, and chat against contexts. Each reads
+without the live run. Each figure is a Typst and Fletcher diagram in
+`presentation/assets/`, drawn on the deck's copy of open-inference-stack's SV-2 design in
+`presentation/assets/design/`. The deck has no speaker notes:
 [`presentation/sources.md`](../presentation/sources.md) keeps the source behind each slide's claims,
 and the mapping from role names to codenames. The mise tasks `render`, `present`, and `export` draw
 the figures, present the deck, and export it to HTML; the root's [`mise.toml`](../mise.toml)
@@ -33,6 +35,9 @@ The general rules are in [`presentations.md`](presentations.md); these are the d
   internal metrics, contributor figures, or security internals: this repository is public and
   Athena's is not.
 - Technical detail stays light throughout.
+- Two slides break the role-name rule, as the architect accepted. The Demonstrations divider names
+  Mikoshi, Bunrei, and Torii as the services' code names, since the live run shows them. "Startup
+  and initialization" shows the real `mise run` commands.
 
 ## Sources
 
@@ -45,16 +50,13 @@ The general rules are in [`presentations.md`](presentations.md); these are the d
 
 ## What the live run depends on
 
-These facts are for `demonstrations`, which pins Mikoshi's image, scripts the beats, captures each
-one in rehearsal as a backup slide, and runs the full rehearsal.
+Every file, Ghost Tape No. 10 and OPORD v2 included, loads with the dataset; the run uploads
+files in the client ad hoc and makes no live edits to the tree.
 
 - **Ingest time.** From a clean stack (`stack:reset`, then `dataset:live`), the load's ingest
-  finishes in about 15 minutes; one measured run took 892 seconds.
-- **The live files' ingest.** Mikoshi keeps a deleted item's ingest record for up to 24 hours,
-  until its orphan reclaimer runs. Within a day of a rehearsal, a live file added in the client
-  reads `completed` at once and shows no ingest. Only `stack:reset` brings back a visible live
-  ingest.
+  finishes in about 15 minutes; one measured run took 892 seconds. It is staged before the talk.
 - **The tour's scan.** `old_scans-70` is a page of an 1890s moral-reform journal, which a broad
   live search may surface.
+- **The tour's mail.** The mail context holds a PST, Tika's `testPST.pst`.
 - **The leaflets' OCR.** The Korea leaflet ingests as a description of its scene, with no OCR
   text. The Iraq leaflet is the strong OCR example.

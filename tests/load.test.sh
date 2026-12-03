@@ -161,19 +161,18 @@ test_the_real_dataset_loads_every_context_item_and_reference() {
   assert_equal "status" "$status" 0
   assert_equal "err" "$err" ""
   assert_equal "summary" "$(tail -n 1 <<<"$out")" \
-    "$(load_summary "$dataset" 18 0 0 0 43 0 48 0 0)"
-  assert_equal "file lines" "$(grep -c '^file .*: created$' <<<"$out")" 35
+    "$(load_summary "$dataset" 18 0 0 0 46 0 51 0 0)"
+  assert_equal "file lines" "$(grep -c '^file .*: created$' <<<"$out")" 38
   assert_equal "record lines" "$(grep -c '^record .*: created$' <<<"$out")" 8
-  assert_equal "reference lines" "$(grep -c '^reference .*: created$' <<<"$out")" 48
+  assert_equal "reference lines" "$(grep -c '^reference .*: created$' <<<"$out")" 51
   assert_equal "order" "$(grep -o '^[a-z]*' <<<"$out" | uniq | tr '\n' ' ')" \
     "context file record reference "
-  assert_equal "file items" "$(items_of file | jq length)" 35
+  assert_equal "file items" "$(items_of file | jq length)" 38
   assert_equal "record items" "$(items_of record | jq length)" 8
-  assert_equal "uploads" "$(calls | grep -c '^dataset-upload ')" 35
-  assert_equal "live-step context" "$(context_at share/intelligence/vlf-channel-shift)" ""
+  assert_equal "uploads" "$(calls | grep -c '^dataset-upload ')" 38
   assert_equal "information-operations" \
     "$(context_at share/information-operations | jq -r .parent)" share
-  assert_equal "references placed" "$(jq '[.items[].contexts | length] | add' "$state")" 48
+  assert_equal "references placed" "$(jq '[.items[].contexts | length] | add' "$state")" 51
   assert_equal "the collection plan's contexts" \
     "$(jq -r '.items[] | select(.name == "collection-plan.xlsx") | .contexts | length' "$state")" 2
   assert_equal "the memo in intelligence" "$(jq -r --arg id "$(jq -r '.contexts[]
@@ -184,7 +183,7 @@ test_the_real_dataset_loads_every_context_item_and_reference() {
 
 test_the_live_files_are_never_uploaded() {
   write_fixture
-  write_dataset
+  write_live_dataset
   run_dataset tree load "$dataset"
   assert_equal "status" "$status" 0
   assert_equal "live names" "$(jq '[.items[] | select(.name | IN("ghost-tape-no-10.ogg",
@@ -217,7 +216,7 @@ test_a_second_load_of_the_real_dataset_creates_nothing() {
   assert_equal "status" "$status" 0
   assert_equal "err" "$err" ""
   assert_equal "summary" "$(tail -n 1 <<<"$out")" \
-    "$(load_summary "$dataset" 0 18 0 0 0 43 0 48 0)"
+    "$(load_summary "$dataset" 0 18 0 0 0 46 0 51 0)"
   assert_equal "writes" "$(calls | grep -Ec -- '-X (POST|PUT|DELETE) |^dataset-upload ' || true)" 0
   assert_equal "state" "$(cat "$state")" "$(cat "$tmp/before.json")"
 }
@@ -231,9 +230,9 @@ test_a_file_already_uploaded_is_matched_by_name_and_sha256() {
   assert_equal "status" "$status" 0
   assert_contains "fm-5-0" "$out" "file fm-5-0: exists"
   assert_contains "fm-2-0, another sha256" "$out" "file fm-2-0: created"
-  assert_equal "uploads" "$(calls | grep -c '^dataset-upload ')" 34
+  assert_equal "uploads" "$(calls | grep -c '^dataset-upload ')" 37
   assert_equal "summary" "$(tail -n 1 <<<"$out")" \
-    "$(load_summary "$dataset" 18 0 0 0 42 1 48 0 0)"
+    "$(load_summary "$dataset" 18 0 0 0 45 1 51 0 0)"
   assert_equal "fm-5-0 placed" \
     "$(jq '.items[] | select(.id == "c0000000-0000-0000-0000-000000000001") | .contexts | length' "$state")" 1
 }
@@ -253,13 +252,13 @@ test_a_file_missing_from_the_cache_is_refused_before_any_call() {
 
 test_a_live_file_missing_from_the_cache_is_not_needed() {
   write_fixture
-  write_dataset
+  write_live_dataset
   rm -f "$DATASET_CACHE/$(sha_of ghost-tape-no-10)" "$DATASET_CACHE/$(sha_of opord-26-03-v2)"
   run_dataset tree load "$dataset"
   assert_equal "status" "$status" 0
   assert_equal "err" "$err" ""
   assert_equal "summary" "$(tail -n 1 <<<"$out")" \
-    "$(load_summary "$dataset" 18 0 0 0 43 0 48 0 0)"
+    "$(load_summary "$dataset" 18 0 0 0 44 0 49 0 0)"
 }
 
 test_a_reference_into_a_context_that_differs_is_reported_and_not_placed() {
@@ -278,7 +277,7 @@ test_a_reference_into_a_context_that_differs_is_reported_and_not_placed() {
   assert_contains "its other reference" "$out" \
     "reference record marking-guidance-memo in share/intelligence: created"
   assert_equal "summary" "$(tail -n 1 <<<"$out")" \
-    "$(load_summary "$dataset" 16 1 1 0 43 0 42 0 6)"
+    "$(load_summary "$dataset" 16 1 1 0 46 0 45 0 6)"
   assert_equal "references to admin" "$(jq '[.items[].contexts[]
     | select(. == "a0000000-0000-0000-0000-000000000002")] | length' "$state")" 0
   assert_equal "places into admin" \
@@ -301,7 +300,7 @@ test_a_reference_already_in_place_is_left_as_it_is() {
   assert_equal "places" "$(calls | grep -c -- '-X PUT ')" 1
   assert_contains "the one place" "$(calls | grep -- '-X PUT ')" "/api/contexts/$admin/items/$id"
   assert_equal "summary" "$(tail -n 1 <<<"$out")" \
-    "$(load_summary "$dataset" 0 18 0 0 0 43 1 47 0)"
+    "$(load_summary "$dataset" 0 18 0 0 0 46 1 50 0)"
 }
 
 test_an_uploader_refusal_stops_the_load_naming_the_file() {
