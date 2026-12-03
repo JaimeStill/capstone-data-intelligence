@@ -45,8 +45,8 @@ client, so the check can validate them:
   a move. The check validates each step against the tree the steps before it leave, and the load
   never creates a context that a step creates.
 
-The definition currently declares neither: the demo uploads files in the client ad hoc, outside
-the definition, so `tree load`, `tree reset`, and `dataset:live` handle every file alike.
+The definition declares neither: the demo uploads files in the client ad hoc, outside the
+definition, so `tree load`, `tree reset`, and `dataset:live` handle every file alike.
 
 ## Commands
 
