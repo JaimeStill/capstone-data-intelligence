@@ -236,7 +236,7 @@ An agent starts inside one layer with one focused context, not the whole archite
 
 <!-- new_lines: 1 -->
 
-![image:width:80%](assets/edges.png)
+![image:width:100%](assets/edges.png)
 
 <!-- end_slide -->
 
