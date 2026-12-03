@@ -1,6 +1,6 @@
 # The development stack's Mikoshi, from capstone-mikoshi's published image.
 # See context/stack.md
-FROM ghcr.io/jaimestill/capstone-mikoshi:0.1.0
+FROM ghcr.io/jaimestill/capstone-mikoshi:0.2.0
 
 ENV MIKOSHI_DATABASE_HOST=postgres \
     MIKOSHI_DATABASE_NAME=mikoshi \

@@ -54,7 +54,7 @@ the root's key, which ai-hosting's `hosting key issue` issued to the consumer
 [`compose/mikoshi.yml`](../compose/mikoshi.yml) runs Mikoshi under the compose profile `mikoshi`,
 so `stack:up` and `stack:bunrei` leave it out.
 [`compose/mikoshi/Dockerfile`](../compose/mikoshi/Dockerfile) pins capstone-mikoshi's published
-image, `ghcr.io/jaimestill/capstone-mikoshi:0.1.0`, in its `FROM`, so the build compiles nothing.
+image, `ghcr.io/jaimestill/capstone-mikoshi:0.2.0`, in its `FROM`, so the build compiles nothing.
 Its `MIKOSHI_*` variables, set over the image's base configuration with `MIKOSHI_ENV` unset, point
 Mikoshi at `nats`, `postgres`, and `seaweedfs` by service name with the published credentials
 above, at Bunrei's API root `http://bunrei:8080/api`, and at Torii's `embedding` and `agent`
@@ -63,8 +63,12 @@ client, which Mikoshi serves at `/`.
 
 Mikoshi starts once Bunrei, `nats`, `postgres`, and `seaweedfs` are healthy, and reports healthy
 while `/readyz` answers 200, probed with the image's bash as Bunrei's is. Compose passes
-`AI_GATEWAY_TOKEN` to it as `MIKOSHI_EMBEDDING_TOKEN` and `MIKOSHI_AGENT_TOKEN`, so search and
-chat present the root's bulk-class key. A `MIKOSHI_EMBEDDING_TOKEN` or `MIKOSHI_AGENT_TOKEN` that
+`MIKOSHI_GATEWAY_TOKEN` to it as `MIKOSHI_EMBEDDING_TOKEN` and `MIKOSHI_AGENT_TOKEN`, so search
+and chat present Mikoshi's own interactive-class key, and an ingest's bulk load never slows them.
+The root's `fnox.toml` holds that key, which `hosting key issue` issued to the consumer
+`capstone-data-intelligence-mikoshi`, and only `stack:mikoshi` is granted it. Since the command
+writes only `AI_GATEWAY_TOKEN`, the key was issued into a scratch `fnox.toml` under
+`.agent/state/` and set into the root's as `MIKOSHI_GATEWAY_TOKEN`. A `MIKOSHI_EMBEDDING_TOKEN` or `MIKOSHI_AGENT_TOKEN` that
 the caller exports overrides that token.
 
 Mikoshi's migrations, which run at startup, create the `vector` extension in database `mikoshi`.
@@ -119,8 +123,8 @@ interactive class; ai-hosting's
 [gateway document](https://github.com/standards-lab/ai-hosting/blob/6f7c1b327ef73f8dc8e78a5663b8c79fb24b76ea/docs/gateway.md#keys)
 defines the classes and their limits. `.bunrei` `jobs` and `.mikoshi` `hybrid-search` each issue
 their service's key with ai-hosting's `hosting key issue`, into that repository's own
-`fnox.toml`. The Bunrei and Mikoshi this stack runs present the root's own bulk-class key
-instead ([Bunrei](#bunrei), [Mikoshi](#mikoshi)).
+`fnox.toml`. The Bunrei this stack runs presents the root's own bulk-class key instead
+([Bunrei](#bunrei)), and its Mikoshi the root's interactive-class key ([Mikoshi](#mikoshi)).
 
 ## Running Mikoshi on the host
 

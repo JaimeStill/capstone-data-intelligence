@@ -76,8 +76,8 @@ secrets = ["AI_GATEWAY_TOKEN"]
 run = "docker compose --profile bunrei up -d --build --wait || { docker compose --profile bunrei logs; exit 1; }"
 
 [tasks."stack:mikoshi"]
-description = "Build and start the compose stack with Bunrei and Mikoshi, their bunrei and mikoshi profiles, granted AI_GATEWAY_TOKEN, the key Bunrei and Mikoshi send the model gateway, and wait until every service is healthy; print the stack's logs if it fails"
-secrets = ["AI_GATEWAY_TOKEN"]
+description = "Build and start the compose stack with Bunrei and Mikoshi, their bunrei and mikoshi profiles, granted AI_GATEWAY_TOKEN, the bulk-class key Bunrei sends the model gateway, and MIKOSHI_GATEWAY_TOKEN, Mikoshi's interactive-class key, and wait until every service is healthy; print the stack's logs if it fails"
+secrets = ["AI_GATEWAY_TOKEN", "MIKOSHI_GATEWAY_TOKEN"]
 run = "docker compose --profile bunrei --profile mikoshi up -d --build --wait || { docker compose --profile bunrei --profile mikoshi logs; exit 1; }"
 
 [tasks."stack:down"]
