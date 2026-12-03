@@ -1,62 +1,90 @@
-// vision: where Elemental Architecture leads. Systems interconnect to build an organization as
-// libraries interconnect to build services: Identity Management at the centre of a web of
-// authoritative domains, feeding each the one Identity; Athena beneath them as the organization's
-// contextual memory, ingesting what they record; and around them a global web of tactical mission
-// systems at the edge, in DDIL conditions, connecting back to the core when they can.
+// vision: where Elemental Architecture leads. One organization's data platform, spanning
+// headquarters at home and elements forward across the globe in DDIL conditions. Identity
+// Management sits at the centre of the home systems of record and every forward platform registers
+// with it; the enterprise network and communications join home and forward; Athena beneath is the
+// organization's contextual memory. One signal is traced in yellow: sensed forward, relayed by an
+// edge network, carried home, fused by Intelligence with Geospatial, and remembered by Athena. The
+// organization federates with other organizations' data platforms through the same queries,
+// commands, and events.
 #import "design/sv2.typ": *
 #show: canvas
 
 #let S = 1.5
-#let W = 118pt * S
-#let feed = tokens.stroke-emphasis + role.std
-#let mesh = (paint: palette.ink-subtle, thickness: tokens.stroke-default, dash: "dotted")
-#let edge-web = (paint: role.cloud, thickness: tokens.stroke-emphasis, dash: "dashed")
-#let ingest = tokens.stroke-emphasis + role.client
-#let slot(pos, ref) = node(pos, [], width: W, height: 34pt * S, stroke: none, inset: 0pt, name: ref)
+#let W = 122pt * S
+#let spoke = tokens.stroke-default + role.std
+#let ddil = (paint: role.cloud, thickness: tokens.stroke-emphasis, dash: "dashed")
+#let link = tokens.stroke-default + role.gateway
+#let signal = (paint: role.infra, thickness: 2.2 * tokens.stroke-emphasis)
+#let step(body) = (label: ilabel(body, fill: role.infra, size: S), label-fill: palette.surface,
+  label-sep: tokens.label-sep)
+#let slot(pos, ref) = node(pos, [], width: W, height: 30pt * S, stroke: none, inset: 0pt, name: ref)
 #diagram(
-  spacing: (1.5 * tokens.space-between-shapes, 1.5 * tokens.space-between-shapes),
-  mark-scale: 130%,
+  spacing: (1.4 * tokens.space-between-shapes, 3.4 * tokens.space-between-shapes),
+  mark-scale: 120%,
 
-  scope-header((0, -3.3), "Tactical edge · DDIL", accent: role.cloud,
-    sub: "a global web of mission systems: denied, disrupted, intermittent, limited", size: S),
-  sys((-4, -1), role.cloud, "\u{F072}", "Sensor platforms", fn: "drones, vehicles", ref: <t1>, w: 1.2 * W, size: S),
-  sys((-4, 1), role.cloud, "\u{F1EB}", "Communications", fn: "voice, data", ref: <t2>, w: 1.2 * W, size: S),
-  sys((4, -1), role.cloud, "\u{F05B}", "Weapons systems", fn: "targeting, fire control", ref: <t3>, w: 1.2 * W, size: S),
-  sys((4, 1), role.cloud, "\u{F0AC}", "Edge networks", fn: "nodes in the field", ref: <t4>, w: 1.2 * W, size: S),
+  scope-header((2, -0.3), "One organization's data platform",
+    sub: "in yellow, one signal: sensed forward, remembered at home", ref: <oh>, size: S),
 
-  scope-header((0, -1.9), "Systems of record", sub: "each owns its facts", ref: <ch>, size: S),
-  sys((0, 0), role.std, "\u{F2C1}", "Identity Management", fn: "one Identity for all",
-    ref: <id>, w: 1.25 * W, size: S),
-  sys((-2, -1), role.engine, "\u{F0D1}", "Logistics", fn: "people, materiel", ref: <d1>, w: W, size: S),
-  sys((2, -1), role.engine, "\u{F06E}", "Intelligence", fn: "analysis, reporting", ref: <d2>, w: W, size: S),
-  sys((-2, 1), role.engine, "\u{F132}", "Security", fn: "access, clearances", ref: <d3>, w: W, size: S),
-  sys((2, 1), role.engine, "\u{F0F0}", "Medical", fn: "readiness, care", ref: <d4>, w: W, size: S),
-  scope((<ch>, <id>, <d1>, <d2>, <d3>, <d4>), accent: role.engine),
-
-  slot((-2, 3), <al>), slot((2, 3), <ar>),
+  scope-header((1, 0.4), "Headquarters · at home", accent: role.engine,
+    sub: "systems of record, each owning its facts", ref: <hh>, size: S),
+  sys((0, 1), role.engine, "\u{F0D1}", "Logistics", fn: "people, materiel", body: [what is where], ref: <log>, w: W, size: S),
+  sys((1, 1), role.engine, "\u{F0C0}", "Personnel", fn: "assignments, readiness", body: [who is where], ref: <per>, w: W, size: S),
+  sys((2, 1), role.engine, "\u{F0F0}", "Medical", fn: "care, fitness", body: [fit to deploy], ref: <med>, w: W, size: S),
+  sys((0, 2), role.engine, "\u{F132}", "Security", fn: "access, clearances", body: [who may see what], ref: <sec>, w: W, size: S),
+  sys((1, 2), role.std, "\u{F2C1}", "Identity Management", fn: "every person and platform",
+    body: [minted once, used by all], ref: <id>, w: 1.2 * W, size: S),
+  sys((0, 3), role.engine, "\u{F278}", "Geospatial", fn: "authoritative places", body: [the common map], ref: <geo>, w: W, size: S),
+  sys((1, 3), role.engine, "\u{F06E}", "Intelligence", fn: "fusion, reporting", body: [what it means], ref: <int>, w: W, size: S),
+  slot((0, 4), <al>), slot((2, 4), <ar>),
   node(enclose: (<al>, <ar>), name: <ath>,
-    align(center + horizon, stack(dir: ttb, spacing: 6pt * S,
+    align(center + horizon, stack(dir: ttb, spacing: 5pt * S,
       text(size: tokens.size-title * S, weight: tokens.weight-bold, fill: role.client,
         [\u{F233}  Athena · the organization's contextual memory]),
       text(size: tokens.size-label * S, fill: palette.ink-muted, style: "italic",
         "ingests what every system records"))),
     shape: "rect", fill: palette.surface, stroke: tokens.stroke-emphasis + role.client,
     inset: 0pt, corner-radius: tokens.radius-shape),
+  scope((<hh>, <log>, <per>, <med>, <sec>, <id>, <geo>, <int>, <ath>), accent: role.engine),
 
-  ..(<d1>, <d2>, <d3>, <d4>).map(d => edge(<id>, d, "-|>", stroke: feed)),
-  edge(<d1>, <d2>, "-", stroke: mesh),
-  edge(<d1>, <d3>, "-", stroke: mesh),
-  edge(<d2>, <d4>, "-", stroke: mesh),
+  sys((3, 3), role.gateway, "\u{F0E8}", "Enterprise network", fn: "carries data home",
+    body: [the home backbone], ref: <net>, w: 1.2 * W, size: S),
+  sys((3, 4), role.gateway, "\u{F1EB}", "Communications", fn: "home and forward",
+    body: [voice and data links], ref: <com>, w: 1.2 * W, size: S),
 
-  edge(<d3>, (-2, 3), "-|>", snap-to: (<d3>, <ath>), stroke: ingest),
-  edge(<id>, (0, 3), "-|>", snap-to: (<id>, <ath>), stroke: ingest),
-  edge(<d4>, (2, 3), "-|>", snap-to: (<d4>, <ath>), stroke: ingest),
+  scope-header((4, 0.4), "Forward · across the globe", accent: role.cloud,
+    sub: "DDIL: denied, disrupted, intermittent, limited", ref: <fh>, size: S),
+  sys((4, 1), role.cloud, "\u{F05B}", "Weapons systems", fn: "targeting, fire control", body: [act on what is known], ref: <wpn>, w: W, size: S),
+  sys((4, 2), role.cloud, "\u{F072}", "Sensor platforms", fn: "drones, vehicles", body: [see the battlespace], ref: <sen>, w: W, size: S),
+  sys((4, 3), role.cloud, "\u{F0AC}", "Edge networks", fn: "relay from the field", body: [store and forward], ref: <edg>, w: W, size: S),
+  sys((4, 4), role.cloud, "\u{F0C0}", "Deployed units", fn: "teams, ships, aircraft", body: [people in the field], ref: <dep>, w: W, size: S),
+  scope((<fh>, <wpn>, <sen>, <edg>, <dep>), accent: role.cloud),
 
-  edge(<t1>, <t2>, "-", stroke: edge-web),
-  edge(<t3>, <t4>, "-", stroke: edge-web),
-  edge(<t1>, (-4, -2.75), (4, -2.75), <t3>, "-", stroke: edge-web),
-  edge(<t1>, <d1>, "<|-|>", stroke: edge-web),
-  edge(<t2>, <d3>, "<|-|>", stroke: edge-web),
-  edge(<t3>, <d2>, "<|-|>", stroke: edge-web),
-  edge(<t4>, <d4>, "<|-|>", stroke: edge-web),
+  scope((<oh>, <hh>, <fh>, <log>, <ath>, <net>, <com>, <dep>, <wpn>), accent: palette.ink-muted),
+
+  node((6.5, 2.5), align(center, stack(dir: ttb, spacing: 5pt * S,
+      text(size: tokens.size-title * S, weight: tokens.weight-bold, fill: palette.ink-muted, "Other"),
+      text(size: tokens.size-title * S, weight: tokens.weight-bold, fill: palette.ink-muted, "Organizational"),
+      text(size: tokens.size-title * S, weight: tokens.weight-bold, fill: palette.ink-muted, "Data Platforms"),
+      text(size: tokens.size-label * S, fill: palette.ink-subtle, style: "italic", [federated through \ queries, commands, \ and events]))),
+    shape: "rect", fill: palette.surface,
+    stroke: (paint: palette.ink-muted, thickness: tokens.stroke-emphasis, dash: "dashed"),
+    inset: tokens.pad-inside-shape * S, corner-radius: tokens.radius-shape, name: <oth>),
+
+  ..(<log>, <per>, <med>, <sec>, <int>).map(d => edge(<id>, d, "-|>", stroke: spoke)),
+  edge(<sen>, <id>, "-|>", stroke: ddil,
+    label: ilabel("registered", fill: role.cloud, size: S), label-pos: 0.12, label-side: right,
+    label-fill: palette.surface, label-sep: tokens.label-sep),
+  edge(<wpn>, (3, 1), (3, 2), (1.5, 2), "-|>", snap-to: (<wpn>, none), stroke: ddil),
+
+  edge(<sen>, <edg>, "-|>", stroke: signal, ..step("1 sense"), label-side: right),
+  edge(<edg>, <net>, "-|>", stroke: signal, ..step("2 relay"), label-side: left),
+  edge(<net>, <int>, "-|>", stroke: signal, ..step("3 carry home"), label-side: left),
+  edge(<geo>, <int>, "-|>", stroke: signal, ..step("4 fuse"), label-side: left),
+  edge((1, 3), (1, 4), "-|>", snap-to: (<int>, <ath>), stroke: signal, ..step("5 remember"), label-side: right),
+
+  edge(<net>, <com>, "<|-|>", stroke: link),
+  edge(<com>, <dep>, "<|-|>", stroke: ddil),
+  edge(<edg>, <dep>, "<|-|>", stroke: ddil),
+
+  edge((4.85, 2.5), <oth>, "<|-|>", snap-to: (none, <oth>), stroke: tokens.stroke-emphasis + palette.ink-muted),
 )
