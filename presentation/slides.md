@@ -280,6 +280,12 @@ Built inside Athena, document processing and model access serve Athena alone: no
 
 <span style="color: green">Demonstrations</span>
 
+<!-- font_size: 2 -->
+
+<!-- new_lines: 1 -->
+
+On screen you'll see **Mikoshi**, the workbench, **Bunrei**, the document processor, and **Torii**, the model gateway: code names I gave the services for this effort, nothing more.
+
 <!-- end_slide -->
 
 Startup and initialization
