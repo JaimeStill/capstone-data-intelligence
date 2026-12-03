@@ -282,20 +282,6 @@ Built inside Athena, document processing and model access serve Athena alone: no
 
 <!-- end_slide -->
 
-<!-- jump_to_middle -->
-
-<!-- alignment: center -->
-
-<!-- font_size: 3 -->
-
-<span style="color: green">Where Elemental Architecture Leads</span>
-
-<!-- font_size: 2 -->
-
-Part 4
-
-<!-- end_slide -->
-
 Where Elemental Architecture leads
 ===
 
