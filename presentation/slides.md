@@ -256,20 +256,6 @@ Processing sample files surfaced three defects. The agent traced each through th
 <!-- end_slide -->
 
 
-<!-- jump_to_middle -->
-
-<!-- alignment: center -->
-
-<!-- font_size: 3 -->
-
-<span style="color: green">From Monolithic to Elemental</span>
-
-<!-- font_size: 2 -->
-
-Part 4
-
-<!-- end_slide -->
-
 Carve out what every service needs
 ===
 
@@ -286,39 +272,13 @@ Built inside Athena, document processing and model access serve Athena alone: no
 <!-- end_slide -->
 
 
-Chat that can act
-===
-
-<!-- font_size: 2 -->
-
-The agent loop is built into the workbench and slated to promote into go-ai, so Athena's chat could gain tools, approvals, and every feature the harness layer evolves over time: skills, commands, MCP.
-
-<!-- font_size: 1 -->
-
-<!-- new_lines: 1 -->
-
-![image:width:100%](assets/athena-chat.png)
-
-<!-- end_slide -->
-
-An adoption path that strengthens Athena
-===
-
-<!-- font_size: 2 -->
-
-Six steps, each shipping and reversible on its own. Auth stays Athena's, and so does its strategy.
-
-<!-- font_size: 1 -->
-
-<!-- new_lines: 1 -->
-
-![image:width:100%](assets/adoption.png)
-
-<!-- new_lines: 1 -->
+<!-- jump_to_middle -->
 
 <!-- alignment: center -->
 
-A proposal, with a design review with the Athena team first.
+<!-- font_size: 3 -->
+
+<span style="color: green">Demonstrations</span>
 
 <!-- end_slide -->
 
@@ -328,7 +288,11 @@ A proposal, with a design review with the Athena team first.
 
 <!-- font_size: 3 -->
 
-<span style="color: green">Demonstrations</span>
+<span style="color: green">Where Elemental Architecture Leads</span>
+
+<!-- font_size: 2 -->
+
+Part 4
 
 <!-- end_slide -->
 

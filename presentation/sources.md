@@ -88,14 +88,6 @@ the Athena dossier (patterns only: document processing and model routing built i
 architect, slide 18 review (Athena stays largely as it is; features built inside it are not
 reusable and set no standard beyond it).
 
-## Chat that can act
-
-the Athena dossier; resources.md, "Agent artifacts".
-
-## An adoption path that strengthens Athena
-
-the Athena dossier; context/athena.md; history.md, section 4.
-
 ## Where Elemental Architecture leads
 
 Inherits: history.md, sections 4 and 7. The harness: the workbench's sdk/agent on go-ai; its
