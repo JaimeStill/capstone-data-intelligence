@@ -78,10 +78,6 @@ review.
 history.md, sections 3 (item 15) and 5; the generic layered architecture and the traversal: the
 architect, slide 15 review.
 
-## Three repositories in under a week
-
-history.md, sections 4 and 7 (created 07:27; the foundation goal done by 15:12; first service PR 1 h 47 min after the repository; the workbench at 27 of 38 tasks on 2 December).
-
 ## One task, six repositories, two hours
 
 history.md, section 5 (2 December: approved 08:03, merged 10:03).

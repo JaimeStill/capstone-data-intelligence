@@ -240,22 +240,6 @@ An agent starts inside one layer with one focused context, not the whole archite
 
 <!-- end_slide -->
 
-Three repositories in under a week
-===
-
-<!-- new_lines: 1 -->
-
-<!-- font_size: 2 -->
-
-<!-- list_item_newlines: 2 -->
-
-* **Built on the groundwork.** Three repositories, created in the same minute on 27 November.
-* **Day one.** Six foundation tasks: three shared contracts, the local stack, and the demo dataset among them, by mid-afternoon.
-* **Gaps went down a layer.** When a service needed something, a library gained it: 64 library releases in six days.
-* **Running, not finished.** Both services run from published images with live ingest; the acceptance run is still ahead.
-
-<!-- end_slide -->
-
 One task, six repositories, two hours
 ===
 
