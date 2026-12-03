@@ -90,6 +90,7 @@ reusable and set no standard beyond it).
 
 ## Where Elemental Architecture Leads
 
-A vision, not a claim of work done: the architect, slide 19 review. Systems of record meeting on
-one platform where only queries, commands, and events cross, each owning its facts around one
-Identity: the Identity Management Data Platform board, section 3, "Between authoritative domains".
+A vision, not a claim of work done: the architect, slide 19 review (Identity Management at the
+centre feeding every layer; Athena as the organization's contextual memory; a tactical edge web in
+DDIL conditions; owned, not licensed). Domains each owning their facts around one Identity: the
+Identity Management Data Platform board, section 3, "Between authoritative domains".
