@@ -285,27 +285,6 @@ Built inside Athena, document processing and model access serve Athena alone: no
 
 <!-- end_slide -->
 
-Ingest as a service anyone can call
-===
-
-<!-- font_size: 2 -->
-
-The document processor never knows its caller. Athena would be its second consumer, beside the workbench, and keep its own data and access rules.
-
-<!-- font_size: 1 -->
-
-<!-- new_lines: 1 -->
-
-![image:width:100%](assets/consumers.png)
-
-<!-- new_lines: 1 -->
-
-<!-- alignment: center -->
-
-A new embedding model is built beside the one in use, and takes over when it is ready.
-
-<!-- end_slide -->
-
 
 Chat that can act
 ===
