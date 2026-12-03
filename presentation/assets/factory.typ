@@ -1,44 +1,55 @@
-// factory: one task through the agentic workflow, each stage marked with the lesson it applies.
-// The architect approves the brief; an implementer builds each slice on quoted standards; two
-// reviewers run apart; an editor keeps the notes true; the architect accepts; and a retro turns a
-// mistake into a design change or a check.
+// factory: how the agentic software factory emerged over time. Work shifted from an agent assisting a
+// developer, through a laid foundation, to planned and verified tasks with two touches, and keeps
+// improving with every retro. Beneath, the method it runs: set the long-term goal, plan the steps
+// back from it, take one step at a time, and review and adjust after each.
 #import "design/sv2.typ": *
 #show: canvas
 
 #let S = 1.5
-#let W = 195pt * S
+#let W = 160pt * S
+#let lbl(body, ..args) = (label: ilabel(body, size: S), label-fill: palette.surface,
+  label-sep: tokens.label-sep, ..args.named())
 #diagram(
-  spacing: (2.4 * tokens.space-between-shapes, 1.6 * tokens.space-between-shapes),
+  spacing: (1.8 * tokens.space-between-shapes, 1.5 * tokens.space-between-shapes),
   mark-scale: 130%,
 
-  sys((0, 0), role.client, "\u{F007}", "Architect",
-    fn: "approves the brief",
-    body: [two touches per task, \ not seven stops], ref: <in>, w: W, size: S),
-  sys((1, 0), role.engine, "\u{F121}", "Implementer",
-    fn: "one slice at a time",
-    body: [loads the standards quoted, \ not whole], ref: <impl>, w: W, size: S),
-  sys((2, 0), role.std, "\u{F0E3}", "Two reviews, apart",
-    fn: "separate contexts",
-    body: [standards: is it built well? \ spec: is it the right thing?], ref: <rev>, w: W, size: S),
+  scope-header((1.5, -0.8), "Emerged over time · not overnight", ref: <th>, size: S),
+  sys((0, 0), role.client, "\u{F007}", "Developer-assisted",
+    fn: "from 30 Jun",
+    body: [the agent beside the \ developer; about seven \ stops per task], ref: <e1>, w: W, size: S),
+  sys((1, 0), role.std, "\u{F0E3}", "A foundation",
+    fn: "from 19 Aug",
+    body: [principles, libraries, \ and standards to \ build against], ref: <e2>, w: W, size: S),
+  sys((2, 0), role.gateway, "\u{F013}", "Planned and verified",
+    fn: "from 1 Oct",
+    body: [two touches: approve \ the plan, accept the \ verified result], ref: <e3>, w: W, size: S),
+  sys((3, 0), role.cloud, "\u{F021}", "Still improving",
+    fn: "every task, to this day",
+    body: [each retro becomes \ a design change \ or a check], ref: <e4>, w: W, size: S),
+  scope((<th>, <e1>, <e2>, <e3>, <e4>), accent: palette.border),
 
-  sys((2, 1), role.engine, "\u{F040}", "Editor",
-    fn: "keeps the notes current",
-    body: [notes state only what \ is true now], ref: <ed>, w: W, size: S),
-  sys((1, 1), role.client, "\u{F007}", "Architect",
-    fn: "accepts the result",
-    body: [the second touch: \ the session brief], ref: <out>, w: W, size: S),
-  sys((0, 1), role.cloud, "\u{F021}", "Retro",
-    fn: "a mistake, then a fix",
-    body: [a design change first, \ then a check], ref: <retro>, w: W, size: S),
+  scope-header((1.5, 1.2), "The method · planned from the goal back", accent: role.std, ref: <mh>, size: S),
+  sys((0, 2), role.std, "\u{F140}", "The long-term goal",
+    fn: "where the work ends up",
+    body: [conceptual \ architecture and \ requirements first], ref: <m1>, w: W, size: S),
+  sys((1, 2), role.std, "\u{F0CB}", "Plan back from it",
+    fn: "the incremental steps",
+    body: [each step small \ enough to build \ and verify], ref: <m2>, w: W, size: S),
+  sys((2, 2), role.engine, "\u{F121}", "One step at a time",
+    fn: "the agent builds",
+    body: [reviewed against \ the standards \ and the plan], ref: <m3>, w: W, size: S),
+  sys((3, 2), role.cloud, "\u{F021}", "Review and adjust",
+    fn: "velocity and course",
+    body: [the next step, \ or a correction \ to the plan], ref: <m4>, w: W, size: S),
+  node((2.5, 3), [], stroke: none, inset: 0pt, name: <ml>),
+  scope((<mh>, <m1>, <m2>, <m3>, <m4>, <ml>), accent: role.std),
 
-  sys((0, 2), role.infra, "\u{F00C}", "Checks, not prose",
-    fn: "a check names its own fix",
-    body: [a rule an agent kept \ breaking became a check], ref: <chk>, w: W, size: S),
-
-  flow(<in>, <impl>, size: S),
-  flow(<impl>, <rev>, size: S),
-  flow(<rev>, <ed>, size: S),
-  flow(<ed>, <out>, size: S),
-  flow(<out>, <retro>, stroke: e-fb, size: S),
-  flow(<retro>, <chk>, stroke: e-fb, size: S),
+  edge(<e1>, <e2>, "-|>", stroke: e-req),
+  edge(<e2>, <e3>, "-|>", stroke: e-req),
+  edge(<e3>, <e4>, "-|>", stroke: e-req),
+  edge(<m1>, <m2>, "-|>", stroke: e-req),
+  edge(<m2>, <m3>, "-|>", stroke: e-req),
+  edge(<m3>, <m4>, "-|>", stroke: e-req),
+  edge((3, 2), (3, 3), (2, 3), (2, 2), "-|>", snap-to: (<m4>, <m3>), stroke: e-fb,
+    ..lbl("the next step")),
 )

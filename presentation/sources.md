@@ -67,9 +67,11 @@ history.md, sections 1, 6, and 7 (30 June to 27 November).
 
 history.md, sections 1 and 2; the rule is quoted from the architecture's overview.
 
-## Lessons learned became the workflow
+## The factory emerged over time
 
-history.md, section 3.
+history.md, sections 1 and 3 (about seven stops per task under v0.15; two touches from v0.16.0,
+1 to 5 October; retros routed to a design change or a check). The method: the architect, slide 14
+review.
 
 ## Layers are the edges of an agent's work
 

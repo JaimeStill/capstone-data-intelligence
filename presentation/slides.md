@@ -210,12 +210,12 @@ Each spike answers one question. A proven answer sinks to the lowest level at wh
 
 <!-- end_slide -->
 
-Lessons learned became the workflow
+The factory emerged over time
 ===
 
 <!-- font_size: 2 -->
 
-Each time the workflow failed, the fix went into how it runs: fewer stops, reviewers kept apart, rules turned into checks.
+Work shifted from an agent assisting a developer to rigorous architecture and requirements planning, one verified step at a time. It isn't perfect, but it improves with every task.
 
 <!-- font_size: 1 -->
 
