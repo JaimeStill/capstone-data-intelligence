@@ -1,38 +1,47 @@
-// graduation: spikes answering one question each, and what each answer became: a library, a
-// gateway, or a standard, sunk to the lowest level at which it is generic.
+// graduation: spikes answering one question each, and what each answer became, named as the system
+// map names them: sqlate, go-messaging, go-ai with docproc and docinfer, the model gateway, and the
+// web packages, each sunk to the lowest level at which it is generic.
 #import "design/sv2.typ": *
 #show: canvas
 
 #let S = 1.5
 #let W = 255pt * S
+#let tag(pos, accent, glyph, title, fn, ref) = node(pos,
+  grid(columns: (auto, auto), column-gutter: tokens.gap-cell, align: (left + horizon, left + top),
+    text(size: 20pt * S, fill: accent, glyph),
+    block(width: W, stack(dir: ttb, spacing: tokens.gap-structured-text * S,
+      text(size: tokens.size-title * S, weight: tokens.weight-bold, fill: accent, title),
+      text(size: tokens.size-label * S, fill: palette.ink-muted, style: "italic", fn)))),
+  shape: "rect", fill: palette.surface, stroke: tokens.stroke-default + accent,
+  inset: tokens.pad-inside-shape, corner-radius: tokens.radius-shape, name: ref)
 #diagram(
-  spacing: (4.2 * tokens.space-between-shapes, 0.9 * tokens.space-between-shapes),
+  spacing: (3.4 * tokens.space-between-shapes, 0.9 * tokens.space-between-shapes),
   mark-scale: 130%,
 
   scope-header((0, -0.75), "Spikes · one question each", ref: <sh>, size: S),
   scope-header((1, -0.75), "What the answer became", ref: <gh>, size: S),
 
-  sys((0, 0), role.engine, "\u{F0C3}", "The SQL spike",
-    fn: "SQL from authored .sql files?", ref: <s1>, w: W, size: S),
-  sys((0, 1), role.engine, "\u{F0C3}", "The messaging spike",
-    fn: "one event contract, any broker?", ref: <s2>, w: W, size: S),
-  sys((0, 2), role.engine, "\u{F0C3}", "Six AI pipeline spikes",
-    fn: "a Go model client and processing?", ref: <s3>, w: W, size: S),
-  sys((0, 3), role.engine, "\u{F0C3}", "Five model-hosting spikes",
-    fn: "which engine, placement, gateway?", ref: <s4>, w: W, size: S),
-  sys((0, 4), role.engine, "\u{F0C3}", "The web spikes",
-    fn: "does a native web stack hold up?", ref: <s5>, w: W, size: S),
+  tag((0, 0), role.engine, "\u{F0C3}", "The SQL spike",
+    "SQL from authored .sql files?", <s1>),
+  tag((0, 1), role.engine, "\u{F0C3}", "The messaging spike",
+    "one event contract, any broker?", <s2>),
+  tag((0, 2), role.engine, "\u{F0C3}", "Six AI pipeline spikes",
+    "a Go model client and processing?", <s3>),
+  tag((0, 3), role.engine, "\u{F0C3}", "Five model-hosting spikes",
+    "which engine, placement, gateway?", <s4>),
+  tag((0, 4), role.engine, "\u{F0C3}", "The web spikes",
+    "does a native web stack hold up?", <s5>),
 
-  sys((1, 0), role.std, "\u{F02D}", "The SQL library",
-    fn: "a library", ref: <l1>, w: W, size: S),
-  sys((1, 1), role.std, "\u{F02D}", "The messaging libraries",
-    fn: "libraries: events, outbox, queues", ref: <l2>, w: W, size: S),
-  sys((1, 2), role.std, "\u{F02D}", "The model libraries",
-    fn: "model client, extraction, model stages", ref: <l3>, w: W, size: S),
-  sys((1, 3), role.gateway, "\u{F0E8}", "The model gateway",
-    fn: "and the local model hosts", ref: <l4>, w: W, size: S),
-  sys((1, 4), role.client, "\u{F0E3}", "A web standard and its packages",
-    fn: "a standard, and libraries", ref: <l5>, w: W, size: S),
+  tag((1, 0), role.std, "\u{F02D}", "sqlate",
+    "authored SQL, made composable", <l1>),
+  tag((1, 1), role.std, "\u{F02D}", "go-messaging",
+    "one contract: outbox, inbox, any broker", <l2>),
+  tag((1, 2), role.std, "\u{F02D}", "go-ai · docproc · docinfer",
+    "model client, extraction, model stages", <l3>),
+  tag((1, 3), role.gateway, "\u{F0E8}", "The model gateway",
+    "agentgateway, and the local model hosts", <l4>),
+  tag((1, 4), role.client, "\u{F0E3}", "Web packages",
+    "a web standard, and four packages", <l5>),
 
   flow(<s1>, <l1>, label: "proven", side: right, size: S),
   flow(<s2>, <l2>, label: "proven", side: right, size: S),
