@@ -1,11 +1,11 @@
 // vision: where Elemental Architecture leads. One organization's data platform, spanning
 // headquarters at home and elements forward across the globe in DDIL conditions. Identity
-// Management sits at the centre of the home systems of record and every forward platform registers
-// with it; the enterprise network and communications join home and forward; Athena beneath is the
-// organization's contextual memory. One signal is traced in yellow: sensed forward, relayed by an
-// edge network, carried home, fused by Intelligence with Geospatial, and remembered by Athena. The
-// organization federates with other organizations' data platforms through the same queries,
-// commands, and events.
+// Management sits at the centre of the home systems of record, and the forward sensor platforms and
+// weapons systems register with it; the enterprise network and communications join home and
+// forward; Athena beneath is the organization's contextual memory. One signal is traced in yellow:
+// sensed forward, relayed by an edge network, carried home, fused by Intelligence with Geospatial,
+// and remembered by Athena. The organization federates with other organizations' data platforms
+// through the same queries, commands, and events.
 #import "design/sv2.typ": *
 #show: canvas
 

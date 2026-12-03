@@ -1,8 +1,9 @@
 // system: the system in one picture, in layers. The workbench serves its own web client and calls
-// the document processor over HTTP. Beneath both, shared libraries released by version: the
-// capability libraries (docproc, docinfer, go-ai), the SDKs (go-web-sdk, go-core), and the
-// infrastructure libraries, each over one shared service on which every service owns its own
-// database, streams, and buckets. go-ai sends every model call to the model gateway.
+// the document processor over HTTP. Beneath both, shared libraries released by version: the web
+// packages the client is built from, the capability libraries (docproc, docinfer, go-ai), the SDKs
+// (go-web-sdk, go-core), and the infrastructure libraries, each over one shared service on which
+// every service owns its own database, streams, and buckets. go-ai sends every model call to the
+// model gateway.
 #import "design/sv2.typ": *
 #show: canvas
 
