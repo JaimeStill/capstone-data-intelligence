@@ -4,34 +4,32 @@ The `.showcase` `presentation` and `demonstrations` tasks build a 30–40 minute
 framed as a tech demo. The capstone and Mikoshi's web client illustrate a deeper argument and
 aren't products: standardize at the level with the greatest impact, build capabilities that
 interoperate against those standards, and that is the foundation of an agentic software factory.
-This note holds the deck's outline, the rules it is written to, and what the live run depends on.
+This note holds the rules the deck is written to, its sources, and what the live run depends on.
 
-## The outline
+## The deck
 
-1. **Orientation.** The thesis, and the framing: a tech demo, not a vertical slice.
-2. **Elemental Architecture.** A 5–6 slide tour of the capstone's layers: the system, the
-   web-native client, the chat agent and its sub-agents, search, ingest and processing, events, and
-   the libraries. The recovery scenario (a Bunrei replica killed mid-job) appears as a diagram.
-3. **Agentic Software Factory.** How the standards, spikes, and libraries came together; the
-   lessons learned and applied; layer boundaries as edges for agents' context and signal flow; the
-   capstone repositories built in under a week on that groundwork; and one fix carried across
-   libraries, a service, and the root in a single task.
-4. **Monolithic vs Elemental.** How Athena, and future capabilities, adopt the approach layer by
-   layer to grow stronger.
-5. **Demonstrations.** A divider that `presentation` leaves and `demonstrations` fills.
+[`presentation/slides.md`](../presentation/slides.md), "Elemental Architecture", is a presenterm
+deck whose unnumbered Demonstrations divider `demonstrations` fills. Each figure is a Typst and
+Fletcher diagram in `presentation/assets/`, drawn on the deck's copy of open-inference-stack's SV-2
+design in `presentation/assets/design/`. The deck has no speaker notes:
+[`presentation/sources.md`](../presentation/sources.md) keeps the source behind each slide's claims,
+and the mapping from role names to codenames. The mise tasks `render`, `present`, and `export` draw
+the figures, present the deck, and export it to HTML; the root's [`mise.toml`](../mise.toml)
+describes each.
 
 ## The rules
+
+The general rules are in [`presentations.md`](presentations.md); these are the deck's own.
 
 - Leadership's points emerge from the sections, and no slide lists them as a checklist. Those
   points: the agentic capability decoupled from Athena, one routing point to local and cloud
   models, reusable features standardized at each layer, and the start of an agent harness.
 - No claim goes past its evidence:
   - spreading one model alias's load across hosts is a gateway feature that waits on hardware;
-  - the agent loop is going through graduation toward a library;
-  - "under a week" means the capstone repositories, on the groundwork before them.
+  - the agent loop is going through graduation toward a library.
 - The talk isn't a competition with Athena. Auth was left out of the capstone on purpose, and
   Athena's strategy stands.
-- Athena appears at the level of patterns only. No slide or speaker note cites its file paths,
+- Athena appears at the level of patterns only. No slide or source entry cites its file paths,
   internal metrics, contributor figures, or security internals: this repository is public and
   Athena's is not.
 - Technical detail stays light throughout.
@@ -43,7 +41,7 @@ This note holds the deck's outline, the rules it is written to, and what the liv
   slides use.
 - **The Athena dossier**: kept locally in the gitignored `.agent/research/athena.md`.
 - **The [progress page](https://claude.ai/artifact/Sn4MG7bakjZJu7wYKtUnV1)**: each of its figures
-  is the spec for the deck's redraw, as Typst and Fletcher on open-inference-stack's SV-2 design.
+  is the spec for the deck's redraw of it.
 
 ## What the live run depends on
 

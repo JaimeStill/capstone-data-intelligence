@@ -1,0 +1,5 @@
+# The deck's export settings: the fixed terminal grid presenterm exports on.
+export:
+  dimensions:
+    columns: 192
+    rows: 55

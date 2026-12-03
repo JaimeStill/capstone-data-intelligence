@@ -10,12 +10,15 @@ task.run_auto_install = false
 [tools]
 "aqua:FiloSottile/age" = "1.4.0"
 "aqua:google/go-containerregistry" = "0.22.1"
+"aqua:mfontanini/presenterm" = "0.16.1"
 "github:standards-lab/claude-plugins" = { version = "0.26.0", version_prefix = "marathon/v" }
 fnox = "1.50.0"
 go = "1.27.4"
 golangci-lint = "2.15.0"
 jq = "1.8.2"
+resvg = "0.50.0"
 shellcheck = "0.11.0"
+typst = "0.15.1"
 uv = "0.13.12"
 yq = "4.54.3"
 
@@ -48,6 +51,20 @@ run = "bash scripts/currency.sh report"
 [tasks.upgrade]
 description = "Bump the mise tools, PEP 723 script packages, action pins, image tags, Dockerfile FROM tags, and Dockerfile source ARGs to their latest, but a held one; rewrites mise.toml, the scripts and their locks, the workflows, and the compose files and Dockerfiles"
 run = "bash scripts/currency.sh upgrade"
+
+[tasks.render]
+description = "Render every diagram of the deck, compiling each presentation/assets/*.typ with Typst and rasterizing it with resvg 3840 pixels wide on the deck's dark background; writes an SVG and a PNG beside each source"
+run = "bash scripts/render.sh"
+
+[tasks.present]
+description = "Present presentation/slides.md with presenterm, showing the diagrams mise run render last wrote; writes nothing"
+dir = "{{config_root}}/presentation"
+run = "presenterm slides.md"
+
+[tasks.export]
+description = "Export presentation/slides.md with presenterm on the fixed grid of presentation/export.yaml, parsing every slide, with the diagrams mise run render last wrote; writes presentation/slides.html, self-contained"
+dir = "{{config_root}}/presentation"
+run = "presenterm --config-file export.yaml --export-html --output slides.html slides.md"
 
 [tasks."stack:up"]
 description = "Build and start the compose stack and wait until every service is healthy; print the stack's logs if it fails"

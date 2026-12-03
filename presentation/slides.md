@@ -1,0 +1,314 @@
+---
+theme:
+  name: terminal-dark
+  override:
+    default:
+      margin:
+        percent: 4
+      colors:
+        background: "1f1f28"
+        foreground: "dcd7ba"
+    slide_title:
+      font_size: 3
+    code:
+      alignment: left
+      minimum_size: 48
+      minimum_margin:
+        percent: 4
+    footer:
+      style: template
+      center: "Elemental Architecture"
+      right: "{current_slide} / {total_slides}"
+---
+
+<!-- jump_to_middle -->
+
+<!-- font_size: 3 -->
+
+<!-- alignment: center -->
+
+<span style="color: green">Elemental Architecture</span>
+
+<!-- font_size: 2 -->
+
+How standardized layers build an agentic software factory
+
+<!-- new_lines: 1 -->
+
+Jaime Still
+
+<!-- end_slide -->
+
+<!-- jump_to_middle -->
+
+<!-- alignment: center -->
+
+<!-- font_size: 3 -->
+
+<span style="color: green">Orientation</span>
+
+<!-- font_size: 2 -->
+
+Part 1
+
+<!-- end_slide -->
+
+A tech demo, not a product
+===
+
+<!-- new_lines: 4 -->
+
+<!-- font_size: 3 -->
+
+<!-- list_item_newlines: 3 -->
+
+* **The task.** I was tasked with decoupling document ingestion and inference out of Athena, into reusable layers of their own. Auth stays out of scope, so the focus stays on those layers.
+* **The strategy.** This presentation illustrates an architecture strategy: standard components, layered into two services, a web client, and a gateway.
+* **The workbench.** The application is a workbench: a place to exercise the architecture underneath and watch it work.
+
+<!-- end_slide -->
+
+The strategy
+===
+
+<!-- new_lines: 2 -->
+
+![image:width:100%](assets/thesis.png)
+
+<!-- end_slide -->
+
+<!-- jump_to_middle -->
+
+<!-- alignment: center -->
+
+<!-- font_size: 3 -->
+
+<span style="color: green">Anatomy of an Elemental System</span>
+
+<!-- font_size: 2 -->
+
+Part 2
+
+<!-- end_slide -->
+
+The system
+===
+
+<!-- font_size: 2 -->
+
+Each service owns its data; only HTTP calls and standard events cross between them. Beneath both, shared libraries, each released by version.
+
+<!-- font_size: 1 -->
+
+<!-- new_lines: 1 -->
+
+![image:width:100%](assets/system.png)
+
+<!-- end_slide -->
+
+Queries, commands, and events
+===
+
+<!-- font_size: 2 -->
+
+Queries read and commands change state; every change is announced as an event. An event can trigger another service's command, so work chains across the platform without any service calling another to report progress.
+
+<!-- font_size: 1 -->
+
+<!-- new_lines: 1 -->
+
+![image:width:100%](assets/events.png)
+
+<!-- end_slide -->
+
+The client
+===
+
+<!-- font_size: 2 -->
+
+Browser standards, not a framework: less technical debt, a smaller supply-chain surface, and full control over how applications look and behave as the standards evolve.
+
+<!-- font_size: 1 -->
+
+<!-- new_lines: 1 -->
+
+![image:width:100%](assets/client.png)
+
+<!-- end_slide -->
+
+The model gateway: one door for every model
+===
+
+<!-- font_size: 2 -->
+
+Every model call routes between the go-ai model client library and the model gateway in one open standard, so local and cloud models are interchangeable.
+
+<!-- font_size: 1 -->
+
+<!-- new_lines: 1 -->
+
+![image:width:100%](assets/gateway.png)
+
+<!-- end_slide -->
+
+The chat agent
+===
+
+<!-- font_size: 2 -->
+
+One rule per tool, allow, ask, or deny, keeps a person in control of every action. Its search merges words and meaning into one ranking.
+
+<!-- font_size: 1 -->
+
+<!-- new_lines: 1 -->
+
+![image:width:100%](assets/agent.png)
+
+<!-- end_slide -->
+
+<!-- jump_to_middle -->
+
+<!-- alignment: center -->
+
+<!-- font_size: 3 -->
+
+<span style="color: green">Agentic Software Factory</span>
+
+<!-- font_size: 2 -->
+
+Part 3
+
+<!-- end_slide -->
+
+The foundation was laid first
+===
+
+<!-- font_size: 2 -->
+
+Spent the first 150 days meticulously crafting the workflow, libraries, principles, and spikes from the ground up. The deconstructed system was built from this foundation.
+
+<!-- font_size: 1 -->
+
+<!-- new_lines: 1 -->
+
+![image:width:100%](assets/groundwork.png)
+
+<!-- end_slide -->
+
+Spikes graduate into libraries and standards
+===
+
+<!-- font_size: 2 -->
+
+Each spike answers one question. A proven answer sinks to the lowest level at which it is generic.
+
+<!-- font_size: 1 -->
+
+<!-- new_lines: 1 -->
+
+![image:width:100%](assets/graduation.png)
+
+<!-- end_slide -->
+
+The factory emerged over time
+===
+
+<!-- font_size: 2 -->
+
+Work shifted from an agent assisting a developer to rigorous architecture and requirements planning, one verified step at a time. It isn't perfect, but it improves with every task.
+
+<!-- font_size: 1 -->
+
+<!-- new_lines: 1 -->
+
+![image:width:100%](assets/factory.png)
+
+<!-- end_slide -->
+
+Layers are the edges of an agent's work
+===
+
+<!-- font_size: 2 -->
+
+An agent starts inside one layer with one focused context, not the whole architecture. When designing an update or troubleshooting an issue, it traverses up and down the stack only as far as the work needs.
+
+<!-- font_size: 1 -->
+
+<!-- new_lines: 1 -->
+
+![image:width:100%](assets/edges.png)
+
+<!-- end_slide -->
+
+Fix the cause, not the symptom
+===
+
+<!-- font_size: 2 -->
+
+Processing sample files surfaced three defects. The agent traced each through the layers to the library where it began and fixed it there, then carried the fixes through each release to a working system: one task, six repositories, two hours.
+
+<!-- font_size: 1 -->
+
+<!-- new_lines: 1 -->
+
+![image:width:100%](assets/ingestfixes.png)
+
+<!-- end_slide -->
+
+
+Carve out what every service needs
+===
+
+<!-- font_size: 2 -->
+
+Built inside Athena, document processing and model access serve Athena alone: no other service can reuse them, and they set no standard beyond it. Carved out into shared layers, they become standards any service builds on, and Athena keeps its own service boundary, largely as it is.
+
+<!-- font_size: 1 -->
+
+<!-- new_lines: 1 -->
+
+![image:width:100%](assets/shapes.png)
+
+<!-- end_slide -->
+
+
+<!-- jump_to_middle -->
+
+<!-- alignment: center -->
+
+<!-- font_size: 3 -->
+
+<span style="color: green">Demonstrations</span>
+
+<!-- end_slide -->
+
+Where Elemental Architecture Leads
+===
+
+<!-- font_size: 2 -->
+
+<!-- alignment: center -->
+
+Libraries interconnect to build systems; systems interconnect to build organizations.
+
+<!-- font_size: 1 -->
+
+<!-- new_lines: 1 -->
+
+![image:width:82%](assets/vision.png)
+
+<!-- new_lines: 1 -->
+
+<!-- alignment: center -->
+
+Owned, not licensed: the cost to operate it, and the people to run it.
+
+<!-- end_slide -->
+
+<!-- jump_to_middle -->
+
+<!-- alignment: center -->
+
+<!-- font_size: 3 -->
+
+<span style="color: green">Questions</span>

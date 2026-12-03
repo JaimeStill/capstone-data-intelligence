@@ -22,5 +22,6 @@ takes their working detail in as its tasks settle it. Its goals live in the coor
 - **Athena mapping** (built): Bunrei's fields onto Athena's `chunks`, its move to multilingual-e5-large, and what stays Athena's, as suggestions to Athena, [`athena.md`](athena.md).
 - **Demo dataset** (built): the files, records, and context tree that the presentation loads into Mikoshi, and the `dataset` commands that fetch the files, load them with the records and references into Mikoshi, and reset the load, [`dataset.md`](dataset.md).
 - **Acceptance run** (planned): `capstone.data-intelligence.showcase`, `acceptance`.
-- **Presentation** (planned): `capstone.data-intelligence.showcase`, `presentation`; its outline and rules, [`presentation.md`](presentation.md).
+- **Presentation** (built): the presenterm deck and its Typst diagrams, the `render`, `present`, and `export` tasks, the sources behind its claims, and the rules the deck is written to, [`presentation.md`](presentation.md).
+- **Presentation standards** (built): the framing, structure, figure, layout, tooling, and process rules a deck here is written to, [`presentations.md`](presentations.md).
 - **Demonstrations** (planned): `capstone.data-intelligence.showcase`, `demonstrations`.
