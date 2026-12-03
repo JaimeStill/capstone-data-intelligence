@@ -14,13 +14,13 @@ auth out of scope by design (context/presentation.md, "The rules").
 
 ## The strategy
 
-the orientation brief's line on layered boundaries (history.md, section 6).
+the orientation brief's line on layered boundaries ([history.md](research/history.md), section 6).
 
 ## The system
 
 the progress page, 2 December; context/protocol.md and context/events.md.
 
-The libraries: history.md, section 4 (release tags from 27 November to 2 December); both services'
+The libraries: [history.md](research/history.md), section 4 (release tags from 27 November to 2 December); both services'
 go.mod (docproc, docinfer, go-ai, go-web-sdk, go-core, go-database, sqlate, go-messaging,
 go-storage); each library's README for its one-line purpose.
 
@@ -40,7 +40,7 @@ Google-owned project: https://lit.dev/blog/2025-10-14-openjs/ (14 October 2025).
 
 ## The model gateway: one door for every model
 
-ai-hosting docs/gateway.md, "Priority"; resources.md, "Model routing". go-ai at v0.7.0 in both
+ai-hosting docs/gateway.md, "Priority"; [resources.md](research/resources.md), "Model routing". go-ai at v0.7.0 in both
 services' go.mod: the workbench builds its agent and embedding clients on it directly; the
 document processor builds one client per model alias and hands them to docinfer, whose README
 says it calls go-ai directly. agentgateway is hosted by the Agentic AI Foundation, part of the
@@ -53,7 +53,7 @@ Responses (go-ai README), sent as Chat Completions.
 
 ## The chat agent
 
-resources.md, "Agent artifacts"; the progress page, "Hybrid search".
+[resources.md](research/resources.md), "Agent artifacts"; the progress page, "Hybrid search".
 The workbench's sdk/agent imports only go-ai and Go's standard library; its model and query
 embedding clients are go-ai (internal/app/infrastructure.go, domain.go); search fuses the two
 rankings by reciprocal rank fusion (domain/search/fusion.go). The loop's promotion into go-ai once
@@ -61,25 +61,25 @@ its API is fleshed out, and MCP for remote data later: the architect, in review.
 
 ## The foundation was laid first
 
-history.md, sections 1, 6, and 7 (30 June to 27 November).
+[history.md](research/history.md), sections 1, 6, and 7 (30 June to 27 November).
 
 ## Spikes graduate into libraries and standards
 
-history.md, sections 1 and 2; the rule is quoted from the architecture's overview.
+[history.md](research/history.md), sections 1 and 2; the rule is quoted from the architecture's overview.
 
 ## The factory emerged over time
 
-history.md, sections 1 and 3 (about seven stops per task under v0.15; two touches from v0.16.0,
+[history.md](research/history.md), sections 1 and 3 (about seven stops per task under v0.15; two touches from v0.16.0,
 1 to 5 October; retros routed to a design change or a check). The method: the architect, in review.
 
 ## Layers are the edges of an agent's work
 
-history.md, sections 3 (item 15) and 5; the generic layered architecture and the traversal: the
+[history.md](research/history.md), sections 3 (item 15) and 5; the generic layered architecture and the traversal: the
 architect, in review.
 
 ## Fix the cause, not the symptom
 
-history.md, section 5 (2 December: approved 08:03, merged 10:03).
+[history.md](research/history.md), section 5 (2 December: approved 08:03, merged 10:03).
 
 ## Carve out what every service needs
 
