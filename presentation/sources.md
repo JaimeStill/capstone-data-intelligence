@@ -57,7 +57,7 @@ resources.md, "Agent artifacts"; the progress page, "Hybrid search".
 The workbench's sdk/agent imports only go-ai and Go's standard library; its model and query
 embedding clients are go-ai (internal/app/infrastructure.go, domain.go); search fuses the two
 rankings by reciprocal rank fusion (domain/search/fusion.go). The loop's promotion into go-ai once
-its API is fleshed out, and MCP for remote data later: the architect, slide 9 review.
+its API is fleshed out, and MCP for remote data later: the architect, in review.
 
 ## The foundation was laid first
 
@@ -70,13 +70,12 @@ history.md, sections 1 and 2; the rule is quoted from the architecture's overvie
 ## The factory emerged over time
 
 history.md, sections 1 and 3 (about seven stops per task under v0.15; two touches from v0.16.0,
-1 to 5 October; retros routed to a design change or a check). The method: the architect, slide 14
-review.
+1 to 5 October; retros routed to a design change or a check). The method: the architect, in review.
 
 ## Layers are the edges of an agent's work
 
 history.md, sections 3 (item 15) and 5; the generic layered architecture and the traversal: the
-architect, slide 15 review.
+architect, in review.
 
 ## Fix the cause, not the symptom
 
@@ -85,12 +84,12 @@ history.md, section 5 (2 December: approved 08:03, merged 10:03).
 ## Carve out what every service needs
 
 the Athena dossier (patterns only: document processing and model routing built in-process); the
-architect, slide 18 review (Athena stays largely as it is; features built inside it are not
+architect, in review (Athena stays largely as it is; features built inside it are not
 reusable and set no standard beyond it).
 
 ## Where Elemental Architecture Leads
 
-A vision, not a claim of work done: the architect, slide 19 review (one organization spanning
+A vision, not a claim of work done: the architect, in review (one organization spanning
 headquarters at home and elements forward across the globe; Identity Management at the centre,
 with sensor platforms and weapons systems registered to it; edge networks relaying into the
 enterprise network; communications serving home and forward; Geospatial into Intelligence, and
