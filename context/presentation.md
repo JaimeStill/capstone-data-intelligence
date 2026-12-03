@@ -26,8 +26,7 @@ The general rules are in [`presentations.md`](presentations.md); these are the d
   models, reusable features standardized at each layer, and the start of an agent harness.
 - No claim goes past its evidence:
   - spreading one model alias's load across hosts is a gateway feature that waits on hardware;
-  - the agent loop is going through graduation toward a library;
-  - "under a week" means the capstone repositories, on the groundwork before them.
+  - the agent loop is going through graduation toward a library.
 - The talk isn't a competition with Athena. Auth was left out of the capstone on purpose, and
   Athena's strategy stands.
 - Athena appears at the level of patterns only. No slide or source entry cites its file paths,

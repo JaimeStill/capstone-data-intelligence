@@ -16,7 +16,11 @@ rasterized, since the presenter shows raster images only.
 - **Role names on slides, never codenames.** A system is the model gateway or the document
   processor, on slides, figures, and the file names a slide shows. The deck's sources file keeps
   the mapping for questions.
-- **Speak in the audience's terms:** no project jargon (codenames, "capstone") on a slide.
+- **Speak in the audience's terms.** No project jargon or internal shorthand appears on a slide
+  or figure: no codenames, "capstone", "argument", "the root", or "keyed consumers". A
+  coordination repository is not drawn as an architecture layer.
+- **No possessives on a slide or figure:** no "our", "my", or "we". Write "local hardware", not
+  "our own hardware".
 - **No claim goes past its evidence.** A direction is labelled a direction and anchored in built
   work. A feature that waits on hardware or on graduation says so. A number names its source in
   the deck's sources file.
@@ -33,16 +37,23 @@ rasterized, since the presenter shows raster images only.
   the deck's title.
 - **A tour slide makes one claim with one figure.** The claim answers what standard the layer is
   built against and what that buys.
-- **Tour top-down for a leadership audience**, starting from what they can see. The shared
-  foundation closes the tour as the reveal and hands off to the next part.
+- **A slide's title states the principle the slide shows** ("Fix the cause, not the symptom"),
+  and the body says what the title can't.
+- **Tour top-down for a leadership audience**, starting from what they can see. One map shows
+  every layer at once, the shared foundation included, and each following slide zooms into one
+  layer of it.
 - **Plant early what a later part pays off.** One sentence is enough.
 - **Order a forward-looking part from most proven to least.**
+- **A vision is one picture, not a list**, and the sources file marks it as a vision, not work
+  done.
 - **End on the future, not on the demo.** The closing restates the argument against what was
   shown, names what comes next at its real state, and ends on the ask; then questions, or the
   references.
 - **Live demonstrations get an unnumbered divider** between the parts.
-- **A part opens on a divider**: its title centred at the largest size, the part number beneath.
-- **No slide repeats another.** A slide whose point another carries is folded into it or dropped.
+- **A part of more than one slide opens on a divider**: its title centred at the largest size,
+  the part label beneath at the middle size. A single closing slide follows without one.
+- **A slide earns its place.** A slide that repeats another's point, or strays from the talk's
+  topic, is folded into another or removed, not reworded.
 
 ## Figures
 
@@ -59,6 +70,13 @@ rasterized, since the presenter shows raster images only.
 - **The canvas is dark and matches the terminal's background**, so a figure has no visible frame.
 - **A figure fills the slide.** It is rendered wide, and its layout and type are sized for the
   slide, not for a page: a figure that reads small is re-laid out at larger type, not shrunk.
+- **A figure fits both the export grid and the presenting terminal.** Its proportions suit the
+  slide's free space, its text reads at slide size, its arrowheads stay modest, and nested groups
+  get padding.
+- **Edges follow what each system does**, not where its box sits. One traced path, numbered and
+  in a single highlight colour, can carry a story without extra text.
+- **Every edge gets room.** It runs straight, with a clear visible run between boxes, and enters a
+  box at its side or centre, never at a corner.
 - **The slide margin limits a figure's size, not the PNG's width.** Raising the render width
   changes nothing once the margin caps the image; narrow the margin instead.
 
@@ -66,6 +84,8 @@ rasterized, since the presenter shows raster images only.
 
 - **Body text at the middle size, titles at the largest.** A caption under a figure drops to the
   base size.
+- **A text slide fills the slide.** Its text is sized and spaced to fill it, not left
+  top-heavy.
 - **Lists are bold-led and spaced.** Each item opens with a bold phrase, and items are separated
   by blank lines.
 - **Grids are symmetric**: two by two, or equal columns. Side-by-side snippets share one font
@@ -83,7 +103,9 @@ rasterized, since the presenter shows raster images only.
 - **`render`, `present`, and `export` are distinct tasks.** Neither `present` nor `export`
   renders; they show what `render` last wrote.
 - **Export on a fixed grid** from a config file, so the export runs without a terminal and is the
-  same everywhere. A self-contained HTML file is the shared form.
+  same everywhere. The grid matches the presenting terminal, so an export and its overflow check
+  show what the audience sees; presenting itself uses the live terminal size. A self-contained
+  HTML file is the shared form.
 - **Check overflow by eye on a PDF export.** The presenter's overflow validation doesn't fire in
   export mode.
 - **The theme states its background and foreground.** A theme that leaves them unset fails PDF
@@ -95,6 +117,7 @@ rasterized, since the presenter shows raster images only.
 
 ## Process
 
+- **Number slides as the footer numbers them**, dividers included.
 - **Review one slide at a time.** Each pass over a slide is one commit, named for the slide and
   what changed ("Slide 3: re-layout hosting diagram to fill the slide").
 - **A deck-wide decision is its own commit**, in the deck's terms: a retitle, a naming rule, a
