@@ -9,31 +9,31 @@
 #import "design/sv2.typ": *
 #show: canvas
 
-#let S = 1.5
-#let W = 122pt * S
+#let S = 1.75
+#let W = 152pt * 1.5
 #let spoke = tokens.stroke-default + role.std
 #let ddil = (paint: role.cloud, thickness: tokens.stroke-emphasis, dash: "dashed")
 #let link = tokens.stroke-default + role.gateway
-#let signal = (paint: role.infra, thickness: 2.2 * tokens.stroke-emphasis)
+#let signal = (paint: role.infra, thickness: 1.8 * tokens.stroke-emphasis)
 #let step(body) = (label: ilabel(body, fill: role.infra, size: S), label-fill: palette.surface,
-  label-sep: tokens.label-sep)
-#let slot(pos, ref) = node(pos, [], width: W, height: 30pt * S, stroke: none, inset: 0pt, name: ref)
+  label-sep: tokens.label-sep, mark-scale: 55%)
+#let slot(pos, ref) = node(pos, [], width: W, height: 30pt * 1.5, stroke: none, inset: 0pt, name: ref)
 #diagram(
-  spacing: (1.4 * tokens.space-between-shapes, 3.4 * tokens.space-between-shapes),
+  spacing: (1.4 * tokens.space-between-shapes, 3.9 * tokens.space-between-shapes),
   mark-scale: 120%,
 
-  scope-header((2, -0.3), "One organization's data platform",
+  scope-header((2, -0.15), "One organization's data platform",
     sub: "in yellow, one signal: sensed forward, remembered at home", ref: <oh>, size: S),
 
-  scope-header((1, 0.4), "Headquarters · at home", accent: role.engine,
+  scope-header((1, 0.45), "Headquarters · at home", accent: role.engine,
     sub: "systems of record, each owning its facts", ref: <hh>, size: S),
   sys((0, 1), role.engine, "\u{F0D1}", "Logistics", fn: "people, materiel", body: [what is where], ref: <log>, w: W, size: S),
   sys((1, 1), role.engine, "\u{F0C0}", "Personnel", fn: "assignments, readiness", body: [who is where], ref: <per>, w: W, size: S),
   sys((2, 1), role.engine, "\u{F0F0}", "Medical", fn: "care, fitness", body: [fit to deploy], ref: <med>, w: W, size: S),
   sys((0, 2), role.engine, "\u{F132}", "Security", fn: "access, clearances", body: [who may see what], ref: <sec>, w: W, size: S),
   sys((1, 2), role.std, "\u{F2C1}", "Identity Management", fn: "every person and platform",
-    body: [minted once, used by all], ref: <id>, w: 1.2 * W, size: S),
-  sys((0, 3), role.engine, "\u{F278}", "Geospatial", fn: "authoritative places", body: [the common map], ref: <geo>, w: W, size: S),
+    body: [minted once, used by all], ref: <id>, w: 1.3 * W, size: S),
+  sys((-0.25, 3), role.engine, "\u{F278}", "Geospatial", fn: "authoritative places", body: [the common map], ref: <geo>, w: W, size: S),
   sys((1, 3), role.engine, "\u{F06E}", "Intelligence", fn: "fusion, reporting", body: [what it means], ref: <int>, w: W, size: S),
   slot((0, 4), <al>), slot((2, 4), <ar>),
   node(enclose: (<al>, <ar>), name: <ath>,
@@ -51,7 +51,7 @@
   sys((3, 4), role.gateway, "\u{F1EB}", "Communications", fn: "home and forward",
     body: [voice and data links], ref: <com>, w: 1.2 * W, size: S),
 
-  scope-header((4, 0.4), "Forward · across the globe", accent: role.cloud,
+  scope-header((4, 0.45), "Forward · across the globe", accent: role.cloud,
     sub: "DDIL: denied, disrupted, intermittent, limited", ref: <fh>, size: S),
   sys((4, 1), role.cloud, "\u{F05B}", "Weapons systems", fn: "targeting, fire control", body: [act on what is known], ref: <wpn>, w: W, size: S),
   sys((4, 2), role.cloud, "\u{F072}", "Sensor platforms", fn: "drones, vehicles", body: [see the battlespace], ref: <sen>, w: W, size: S),
@@ -59,13 +59,11 @@
   sys((4, 4), role.cloud, "\u{F0C0}", "Deployed units", fn: "teams, ships, aircraft", body: [people in the field], ref: <dep>, w: W, size: S),
   scope((<fh>, <wpn>, <sen>, <edg>, <dep>), accent: role.cloud),
 
-  scope((<oh>, <hh>, <fh>, <log>, <ath>, <net>, <com>, <dep>, <wpn>), accent: palette.ink-muted),
+  scope((<oh>, <hh>, <fh>, <log>, <geo>, <ath>, <net>, <com>, <dep>, <wpn>), accent: palette.ink-muted),
 
-  node((6.5, 2.5), align(center, stack(dir: ttb, spacing: 5pt * S,
-      text(size: tokens.size-title * S, weight: tokens.weight-bold, fill: palette.ink-muted, "Other"),
-      text(size: tokens.size-title * S, weight: tokens.weight-bold, fill: palette.ink-muted, "Organizational"),
-      text(size: tokens.size-title * S, weight: tokens.weight-bold, fill: palette.ink-muted, "Data Platforms"),
-      text(size: tokens.size-label * S, fill: palette.ink-subtle, style: "italic", [federated through \ queries, commands, \ and events]))),
+  node((3.5, 5.15), align(center, stack(dir: ttb, spacing: 5pt * S,
+      text(size: tokens.size-title * S, weight: tokens.weight-bold, fill: palette.ink-muted, "Other Organizational Data Platforms"),
+      text(size: tokens.size-label * S, fill: palette.ink-subtle, style: "italic", [federated through queries, commands, and events]))),
     shape: "rect", fill: palette.surface,
     stroke: (paint: palette.ink-muted, thickness: tokens.stroke-emphasis, dash: "dashed"),
     inset: tokens.pad-inside-shape * S, corner-radius: tokens.radius-shape, name: <oth>),
@@ -86,5 +84,5 @@
   edge(<com>, <dep>, "<|-|>", stroke: ddil),
   edge(<edg>, <dep>, "<|-|>", stroke: ddil),
 
-  edge((4.85, 2.5), <oth>, "<|-|>", snap-to: (none, <oth>), stroke: tokens.stroke-emphasis + palette.ink-muted),
+  edge((3.5, 4.38), <oth>, "<|-|>", snap-to: (none, <oth>), stroke: tokens.stroke-emphasis + palette.ink-muted),
 )

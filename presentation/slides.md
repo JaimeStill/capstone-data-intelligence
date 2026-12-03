@@ -295,7 +295,7 @@ Libraries interconnect to build services; systems interconnect to build organiza
 
 <!-- new_lines: 1 -->
 
-![image:width:100%](assets/vision.png)
+![image:width:90%](assets/vision.png)
 
 <!-- new_lines: 1 -->
 
