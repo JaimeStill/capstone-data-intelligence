@@ -185,13 +185,13 @@ The groundwork came first
 
 <!-- font_size: 2 -->
 
-150 days of workflow, libraries, principles, and spikes, before the first capstone commit.
+150 days of workflow, libraries, principles, and spikes, before the first commit to these repositories.
 
 <!-- font_size: 1 -->
 
 <!-- new_lines: 1 -->
 
-![image:width:95%](assets/groundwork.png)
+![image:width:100%](assets/groundwork.png)
 
 <!-- end_slide -->
 
@@ -206,7 +206,7 @@ Each spike answers one question. A proven answer sinks to the lowest level at wh
 
 <!-- new_lines: 1 -->
 
-![image:width:90%](assets/graduation.png)
+![image:width:100%](assets/graduation.png)
 
 <!-- end_slide -->
 
@@ -221,7 +221,7 @@ Each time the workflow failed, the fix went into how it runs: fewer stops, revie
 
 <!-- new_lines: 1 -->
 
-![image:width:95%](assets/factory.png)
+![image:width:100%](assets/factory.png)
 
 <!-- end_slide -->
 
@@ -236,11 +236,11 @@ An agent works inside one layer. Standards and releases flow down; findings and 
 
 <!-- new_lines: 1 -->
 
-![image:width:80%](assets/edges.png)
+![image:width:100%](assets/edges.png)
 
 <!-- end_slide -->
 
-The capstone repositories: under a week
+Three repositories in under a week
 ===
 
 <!-- new_lines: 1 -->
@@ -297,7 +297,7 @@ In a monolith, ingest, search, and chat share one codebase and one release. Elem
 
 <!-- new_lines: 1 -->
 
-![image:width:88%](assets/shapes.png)
+![image:width:100%](assets/shapes.png)
 
 <!-- end_slide -->
 
@@ -312,7 +312,7 @@ Athena's chat and ingest become two keyed consumers of the gateway: chat is serv
 
 <!-- new_lines: 1 -->
 
-![image:width:95%](assets/routing.png)
+![image:width:100%](assets/routing.png)
 
 <!-- new_lines: 1 -->
 
@@ -333,7 +333,7 @@ The document processor never knows its caller. Athena would be its second consum
 
 <!-- new_lines: 1 -->
 
-![image:width:95%](assets/consumers.png)
+![image:width:100%](assets/consumers.png)
 
 <!-- new_lines: 1 -->
 
@@ -349,13 +349,13 @@ Chat that can act
 
 <!-- font_size: 2 -->
 
-The loop sits outside the application, so Athena's chat gains tools, approvals, and every feature the harness layer evolves over time: skills, commands, MCP.
+The agent loop is built into the workbench and slated to promote into go-ai, so Athena's chat could gain tools, approvals, and every feature the harness layer evolves over time: skills, commands, MCP.
 
 <!-- font_size: 1 -->
 
 <!-- new_lines: 1 -->
 
-![image:width:95%](assets/athena-chat.png)
+![image:width:100%](assets/athena-chat.png)
 
 <!-- end_slide -->
 
@@ -370,7 +370,7 @@ Six steps, each shipping and reversible on its own. Auth stays Athena's, and so 
 
 <!-- new_lines: 1 -->
 
-![image:width:88%](assets/adoption.png)
+![image:width:100%](assets/adoption.png)
 
 <!-- new_lines: 1 -->
 
@@ -390,107 +390,18 @@ A proposal, with a design review with the Athena team first.
 
 <!-- end_slide -->
 
-<!-- jump_to_middle -->
+Where Elemental Architecture leads
+===
 
-<!-- alignment: center -->
+<!-- new_lines: 2 -->
 
 <!-- font_size: 3 -->
 
-<span style="color: green">Where Elemental Architecture Leads</span>
+<!-- list_item_newlines: 3 -->
 
-<!-- font_size: 2 -->
-
-Part 5
-
-<!-- end_slide -->
-
-What one capability builds, the next inherits
-===
-
-<!-- font_size: 2 -->
-
-A new capability starts from the service template with every library pinned. Both services you just saw started that way.
-
-<!-- font_size: 1 -->
-
-<!-- new_lines: 1 -->
-
-![image:width:88%](assets/inherit.png)
-
-<!-- end_slide -->
-
-From agent loop to agent harness
-===
-
-<!-- font_size: 2 -->
-
-The loop behind the chat you just saw is written to leave the workbench. A harness is where it leads, and every feature a harness evolves, skills, commands, and MCP, would reach each capability that uses it.
-
-<!-- font_size: 1 -->
-
-<!-- new_lines: 1 -->
-
-![image:width:92%](assets/harness.png)
-
-<!-- alignment: center -->
-
-A direction: the loop is graduating, and the harness experiment is planned.
-
-<!-- end_slide -->
-
-Every fact has one owner
-===
-
-<!-- font_size: 2 -->
-
-Authoritative data platforms, layered and interoperable: each owns its facts, and only queries, commands, and events cross a boundary.
-
-<!-- font_size: 1 -->
-
-<!-- new_lines: 1 -->
-
-![image:width:100%](assets/ownership.png)
-
-<!-- new_lines: 1 -->
-
-<!-- alignment: center -->
-
-A direction: both services keep this rule today; the standard for every domain is planned.
-
-<!-- end_slide -->
-
-The argument, and where it leads
-===
-
-<!-- new_lines: 1 -->
-
-<!-- font_size: 2 -->
-
-<!-- column_layout: [1, 1] -->
-
-<!-- column: 0 -->
-
-<span style="color: green">**Shown**</span>
-
-<!-- list_item_newlines: 2 -->
-
-* **Standardize where it has the greatest impact.** Shared libraries and one gateway, under both services you saw.
-* **Build capabilities that interoperate.** Two services that meet only through calls and events.
-* **That is the foundation of an agentic software factory.** The capstone repositories in under a week, on 150 days of groundwork.
-
-<!-- column: 1 -->
-
-<span style="color: green">**Next**</span>
-
-<!-- list_item_newlines: 2 -->
-
-* **The acceptance run.** The full corpus, measured.
-* **The agent loop graduates.** Toward a library.
-* **The gateway across hosts.** It waits on hardware.
-* **Athena's path is a proposal.** A design review comes first.
-* **Data platforms are a direction.** The standard is planned.
-
-<!-- reset_layout -->
+* **Proven: every new capability inherits.** It starts from the service template with every library pinned, the way both services you just saw started.
+* **Next: the agent loop becomes a harness.** It promotes into go-ai once its API is fleshed out; MCP then brings in data from remote systems, and every capability built on go-ai gains what the harness gains.
+* **A direction: every fact has one owner.** Authoritative data platforms, layered and interoperable: each owns its facts, and only queries, commands, and events cross a boundary.
 
 <!-- end_slide -->
 

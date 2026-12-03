@@ -6,7 +6,7 @@
 #let S = 1.5
 #let W = 255pt * S
 #diagram(
-  spacing: (3.2 * tokens.space-between-shapes, 0.9 * tokens.space-between-shapes),
+  spacing: (4.2 * tokens.space-between-shapes, 0.9 * tokens.space-between-shapes),
   mark-scale: 130%,
 
   scope-header((0, -0.75), "Spikes · one question each", ref: <sh>, size: S),
@@ -34,9 +34,9 @@
   sys((1, 4), role.client, "\u{F0E3}", "A web standard and its packages",
     fn: "a standard, and libraries", ref: <l5>, w: W, size: S),
 
-  flow(<s1>, <l1>, label: "proven", size: S),
-  flow(<s2>, <l2>, label: "proven", size: S),
-  flow(<s3>, <l3>, label: "proven", size: S),
-  flow(<s4>, <l4>, label: "proven", size: S),
-  flow(<s5>, <l5>, label: "proven", size: S),
+  flow(<s1>, <l1>, label: "proven", side: right, size: S),
+  flow(<s2>, <l2>, label: "proven", side: right, size: S),
+  flow(<s3>, <l3>, label: "proven", side: right, size: S),
+  flow(<s4>, <l4>, label: "proven", side: right, size: S),
+  flow(<s5>, <l5>, label: "proven", side: right, size: S),
 )

@@ -1,13 +1,13 @@
-// groundwork: the 150 days before the capstone, in six phases: the workflow, the first libraries
-// and principles, the first spike to graduate, the software-factory redesign, the research wave,
-// and the graduation wave; then the capstone repositories built on them.
+// groundwork: the 150 days before the repositories, in six phases: the workflow, the first
+// libraries and principles, the first spike to graduate, the software-factory redesign, the
+// research wave, and the graduation wave; then the three repositories built on them.
 #import "design/sv2.typ": *
 #show: canvas
 
 #let S = 1.5
-#let W = 165pt * S
+#let W = 190pt * S
 #diagram(
-  spacing: (1.5 * tokens.space-between-shapes, 1.5 * tokens.space-between-shapes),
+  spacing: (1.8 * tokens.space-between-shapes, 1.5 * tokens.space-between-shapes),
   mark-scale: 130%,
 
   scope-header((1, -0.65), "150 days of groundwork · 30 Jun to 26 Nov", ref: <gh>, size: S),
@@ -30,11 +30,12 @@
     body: [31 of 37 spikes: \ models, AI, the web], ref: <wave>, w: W, size: S),
   sys((2, 1), role.std, "\u{F0E3}", "The graduation wave",
     fn: "12 to 26 Nov",
-    body: [the model client, processing, \ the web stack, the gateway], ref: <grad>, w: W, size: S),
+    body: [model client · processing \ web stack · gateway], ref: <grad>, w: W, size: S),
 
   scope((<gh>, <wf>, <lib>, <spike>, <fac>, <wave>, <grad>), accent: role.std),
 
-  sys((3.35, 0.5), role.client, "\u{F1B3}", "The capstone",
+  node((2, 2), [], stroke: none, inset: 0pt),
+  sys((2, 3), role.client, "\u{F1B3}", "The repositories",
     fn: "from 27 Nov",
     body: [three repositories, \ built on all of it], ref: <cap>, w: W, size: S),
 

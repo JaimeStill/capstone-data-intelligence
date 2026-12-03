@@ -1,6 +1,7 @@
 // routing: Athena's model traffic through the model gateway. Athena's server and its ingest become
 // two keyed consumers of the one endpoint, chat as interactive and ingest as bulk, beside the
-// capstone's services; the gateway routes each model to its local host and overflows to the cloud.
+// workbench and the document processor; the gateway routes each model to its local host and
+// overflows to the cloud.
 #import "design/sv2.typ": *
 #show: canvas
 
@@ -16,32 +17,35 @@
   shape: "rect", fill: palette.surface, stroke: stroke,
   inset: tokens.pad-inside-shape, corner-radius: tokens.radius-shape)
 
+#let across(a, b, y, x0, x1, ..args) = edge((x0, y), (x1, y), "-|>", snap-to: (a, b), ..args)
 #diagram(
-  spacing: (3.4 * tokens.space-between-shapes, 0.7 * tokens.space-between-shapes),
+  spacing: (4.0 * tokens.space-between-shapes, 1.6 * tokens.space-between-shapes),
   mark-scale: 130%,
 
   planned((0, 0), role.client, e-plan, "\u{F086}", "Athena · chat", "interactive key: served first", <ac>),
   planned((0, 1), role.client, e-plan, "\u{F1B3}", "Athena · ingest", "bulk key: served after", <ai>),
-  sys((0, 2), role.std, "\u{F1C0}", "The capstone's services",
+  sys((0, 2), role.std, "\u{F1C0}", "The two services",
     fn: "the workbench · the document processor", ref: <cap>, w: C, size: S),
 
   sys((1, 1), role.gateway, "\u{F0E8}", "The model gateway",
-    fn: "one keyed endpoint",
+    fn: "agentgateway · one keyed endpoint",
     body: [• one address per model \
       • a key per consumer \
       • the key's class sets its priority \
-      • a log of every request], ref: <gw>, w: 215pt * S, size: S),
+      • a log of every request], ref: <gw>, w: 230pt * S, size: S),
 
-  sys((2, 0.4), role.engine, "\u{F2DB}", "Local model hosts",
+  sys((2, 0), role.engine, "\u{F2DB}", "Local model hosts",
     fn: "local hardware, served first",
-    body: [GPU layout leaves the application], ref: <loc>, w: 195pt * S, size: S),
-  sys((2, 1.6), role.cloud, "\u{F0C2}", "Cloud overflow",
+    body: [GPU layout leaves the application], ref: <loc>, w: 215pt * S, size: S),
+  sys((2, 2), role.cloud, "\u{F0C2}", "Cloud overflow",
     fn: "agent · vision · audio",
-    body: [only when a local host can't answer], ref: <az>, w: 195pt * S, size: S),
+    body: [only when a local host can't answer], ref: <az>, w: 215pt * S, size: S),
 
-  flow(<ac>, <gw>, stroke: e-plan, size: S),
-  flow(<ai>, <gw>, stroke: e-plan, size: S),
-  flow(<cap>, <gw>, size: S),
-  flow(<gw>, <loc>, label: "route", pos: 0.4, size: S),
-  flow(<gw>, <az>, stroke: e-fb, label: "overflow", pos: 0.4, lfill: role.cloud, size: S),
+  edge((0, 0), (0.8, 0), (0.8, 1), "-|>", snap-to: (<ac>, <gw>), stroke: e-plan),
+  across(<ai>, <gw>, 1, 0, 1, stroke: e-plan),
+  edge((0, 2), (0.8, 2), (0.8, 1), "-|>", snap-to: (<cap>, <gw>), stroke: e-req),
+  edge((1.25, 1), (1.25, 0), (2, 0), "-|>", snap-to: (<gw>, <loc>), stroke: e-req,
+    label: ilabel("route", size: S), label-pos: 0.7, label-side: left, label-fill: palette.surface, label-sep: tokens.label-sep),
+  edge((1.25, 1), (1.25, 2), (2, 2), "-|>", snap-to: (<gw>, <az>), stroke: e-fb,
+    label: ilabel("overflow", fill: role.cloud, size: S), label-pos: 0.7, label-side: right, label-fill: palette.surface, label-sep: tokens.label-sep),
 )

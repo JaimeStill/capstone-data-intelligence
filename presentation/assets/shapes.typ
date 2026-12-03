@@ -1,16 +1,16 @@
 // shapes: two shapes of one capability. In the monolith, the server and its separate ingest process
 // share one codebase's internal packages and carry their own model settings; in the elemental shape,
-// each concern sits at its own layer: services with their own data, libraries released by tag, and
+// each concern sits at its own layer: services with their own data, libraries each released by version, and
 // one gateway for every model.
 #import "design/sv2.typ": *
 #show: canvas
 
 #let S = 1.5
 #let H = 150pt * S
-#let W = 225pt * S
+#let W = 265pt * S
 #let G = 0.8 * tokens.space-between-shapes
 #diagram(
-  spacing: (G, 1.0 * tokens.space-between-shapes),
+  spacing: (G, 1.3 * tokens.space-between-shapes),
   mark-scale: 130%,
 
   scope-header((0.5, 0), "A monolith", sub: "one codebase, one release", ref: <mh>, size: S),
@@ -34,17 +34,17 @@
   scope-header((3, 0), "Elemental", sub: "each concern at its own layer", ref: <eh>, size: S),
   sys((3, 1), role.std, "\u{F1C0}", "Services",
     fn: "one concern each, each its own data",
-    body: [used only through their APIs and events], ref: <svc>, w: W, size: S),
+    body: [only queries, commands, events cross], ref: <svc>, w: W, size: S),
   sys((3, 2), role.engine, "\u{F02D}", "Libraries",
-    fn: "released by tag",
-    body: [any service or application can use them], ref: <lib>, w: W, size: S),
+    fn: "each released by version",
+    body: [any service or application can use], ref: <lib>, w: W, size: S),
   sys((3, 3), role.gateway, "\u{F0E8}", "The model gateway",
     fn: "one routing point for every model",
-    body: [local hosts first, the cloud for overflow], ref: <gw>, w: W, size: S),
+    body: [local hosts first, cloud for overflow], ref: <gw>, w: W, size: S),
   scope((<eh>, <svc>, <lib>, <gw>), accent: role.std),
 
-  edge(<srv>, <pkg>, "-|>", stroke: e-aux),
-  edge(<ing>, <pkg>, "-|>", stroke: e-aux),
+  edge((0, 1), (0, 2), "-|>", snap-to: (<srv>, <pkg>), stroke: e-aux),
+  edge((1, 1), (1, 2), "-|>", snap-to: (<ing>, <pkg>), stroke: e-aux),
   edge(<svc>, <lib>, "-|>", stroke: e-aux),
   edge(<lib>, <gw>, "-|>", stroke: e-aux),
 )

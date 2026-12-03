@@ -11,7 +11,7 @@
   fn: fn, body: body, ref: ref, w: W, size: S)
 
 #diagram(
-  spacing: (G, 1.3 * tokens.space-between-shapes),
+  spacing: (G, 2.0 * tokens.space-between-shapes),
   mark-scale: 130%,
 
   step((0, 0), 1, role.gateway, "\u{F0E8}", "Models", "two keys on the gateway",
@@ -20,7 +20,7 @@
     [the current index serves \ until the new one is ready], <s2>),
   step((2, 0), 3, role.engine, "\u{F0C5}", "Ingest", "Athena calls the processor",
     [Athena keeps its own data \ and its own tables], <s3>),
-  step((0, 1), 4, role.engine, "\u{F0AD}", "Model client", "the shared client, behind interfaces",
+  step((0, 1), 4, role.std, "\u{F121}", "Model client", "go-ai, behind interfaces",
     [the vendor adapters reduce \ to one client], <s4>),
   step((1, 1), 5, role.cloud, "\u{F086}", "Agentic chat", "a new surface",
     [beside today's chat \ until it reaches parity], <s5>),
@@ -33,14 +33,13 @@
   flow(<s4>, <s5>, size: S),
   flow(<s5>, <s6>, size: S),
 
-  node((1, 2), name: <stay>, block(width: W, align(left, stack(dir: ttb, spacing: 6pt * S,
+  node((1, 2), name: <stay>, block(width: 1.6 * W, align(left, stack(dir: ttb, spacing: 6pt * S,
       text(size: tokens.size-title * S, weight: tokens.weight-bold, fill: role.infra, "\u{F023}  Stays Athena's"),
       block(spacing: 0pt, line(length: 100%, stroke: tokens.stroke-thin + palette.border)),
       text(size: tokens.size-caption * S, fill: palette.ink,
-        [• its strategy \
-         • auth and authorization: \ #h(1em) out of the capstone by design \
-         • its document product \ #h(1em) and domain features \
-         • its own data])))),
+        [• its strategy and its own data \
+         • auth and authorization \
+         • its document product and domain features])))),
     shape: "rect", fill: none, stroke: (paint: role.infra, thickness: tokens.stroke-emphasis, dash: "dashed"),
     inset: tokens.pad-inside-shape * S, corner-radius: tokens.radius-shape),
 )

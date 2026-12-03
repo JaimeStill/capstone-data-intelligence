@@ -26,7 +26,7 @@
     body: [notes state only what \ is true now], ref: <ed>, w: W, size: S),
   sys((1, 1), role.client, "\u{F007}", "Architect",
     fn: "accepts the result",
-    body: [the second touch], ref: <out>, w: W, size: S),
+    body: [the second touch: \ the session brief], ref: <out>, w: W, size: S),
   sys((0, 1), role.cloud, "\u{F021}", "Retro",
     fn: "a mistake, then a fix",
     body: [a design change first, \ then a check], ref: <retro>, w: W, size: S),

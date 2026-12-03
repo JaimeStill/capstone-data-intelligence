@@ -75,7 +75,7 @@ history.md, section 3.
 
 history.md, sections 3 (item 15) and 5.
 
-## The capstone repositories: under a week
+## Three repositories in under a week
 
 history.md, sections 4 and 7 (created 07:27; the foundation goal done by 15:12; first service PR 1 h 47 min after the repository; the workbench at 27 of 38 tasks on 2 December).
 
@@ -103,18 +103,8 @@ the Athena dossier; resources.md, "Agent artifacts".
 
 the Athena dossier; context/athena.md; history.md, section 4.
 
-## What one capability builds, the next inherits
+## Where Elemental Architecture leads
 
-history.md, sections 4 and 7.
-
-## From agent loop to agent harness
-
-resources.md, "Agent artifacts"; history.md, section 5.
-
-## Every fact has one owner
-
-context/stack.md; context/protocol.md; context/events.md; history.md, section 7.
-
-## The argument, and where it leads
-
-history.md, sections 4, 6, and 7; resources.md, "Model routing".
+Inherits: history.md, sections 4 and 7. The harness: the workbench's sdk/agent on go-ai; its
+promotion into go-ai and MCP later, the architect (slide 9 review). One owner: context/stack.md,
+context/protocol.md, context/events.md; history.md, section 7.
