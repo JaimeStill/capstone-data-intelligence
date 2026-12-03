@@ -78,7 +78,7 @@ review.
 history.md, sections 3 (item 15) and 5; the generic layered architecture and the traversal: the
 architect, slide 15 review.
 
-## One task, six repositories, two hours
+## Fix the cause, not the symptom
 
 history.md, section 5 (2 December: approved 08:03, merged 10:03).
 

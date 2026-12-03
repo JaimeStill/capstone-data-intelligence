@@ -1,7 +1,8 @@
-// ingestfixes: one task on 2 December carrying three fixes the demo load found through six
-// repositories in release order: three libraries, then the model-stage library on the model client,
-// then the document processor's image on all four, then the root pinning them, merged with a live
-// proof two hours after the brief.
+// ingestfixes: one task on 2 December tracing three defects found processing sample files to the
+// libraries where they began, then carrying the fixes back through six repositories in release
+// order: three libraries, then the model-stage library on the model client, then the document
+// processor's image on all four, then the container stack pinning it, merged after a live run two
+// hours after the brief.
 #import "design/sv2.typ": *
 #show: canvas
 
@@ -13,7 +14,7 @@
 
   sys((0, 1), role.client, "\u{F007}", "One task",
     fn: "brief approved · 08:03",
-    body: [three defects \ the demo load found], ref: <brief>, w: W, size: S),
+    body: [three defects found \ processing sample files], ref: <brief>, w: W, size: S),
 
   sys((1, 0), role.engine, "\u{F02D}", "docproc",
     fn: "v0.13.0 · 08:54",
@@ -33,13 +34,13 @@
     fn: "image/v0.1.1 · 09:17",
     body: [on all four], ref: <bun>, w: W, size: S),
 
-  sys((3, 1), role.client, "\u{F1B3}", "The root",
-    fn: "pins them · 09:25",
-    body: [the stack on image 0.1.1], ref: <root>, w: W, size: S),
+  sys((3, 1), role.client, "\u{F1B3}", "The container stack",
+    fn: "pins the image · 09:25",
+    body: [the system on image 0.1.1], ref: <root>, w: W, size: S),
 
   sys((3, 2), role.std, "\u{F00C}", "Merged",
     fn: "10:03",
-    body: [after a live load \ of the demo data], ref: <done>, w: W, size: S),
+    body: [after a live run \ on the sample files], ref: <done>, w: W, size: S),
 
   edge(<brief>, <proc>, "-|>", corner: "|-", stroke: e-req),
   flow(<brief>, <web>, size: S),

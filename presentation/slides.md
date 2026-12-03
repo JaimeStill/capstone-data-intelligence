@@ -240,12 +240,12 @@ An agent starts inside one layer with one focused context, not the whole archite
 
 <!-- end_slide -->
 
-One task, six repositories, two hours
+Fix the cause, not the symptom
 ===
 
 <!-- font_size: 2 -->
 
-The demo load found three defects. One task fixed each in its library, carried the fixes through the document processor's image and the root in order, and proved it live.
+Processing sample files surfaced three defects. The agent traced each through the layers to the library where it began and fixed it there, then carried the fixes through each release to a working system: one task, six repositories, two hours.
 
 <!-- font_size: 1 -->
 
