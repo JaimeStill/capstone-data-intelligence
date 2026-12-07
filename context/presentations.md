@@ -112,6 +112,9 @@ rasterized, since the presenter shows raster images only.
   export.
 - **Pin the deck's tools** (presenterm, typst, resvg) and keep them under rolling currency.
 - **Exports aren't committed.** `export` rebuilds them from the committed sources.
+- **The rendered PNGs are committed**, so the deck's Markdown shows its figures wherever it is read.
+  A change to a figure's source commits its new render with it. The intermediate SVGs aren't
+  committed.
 - **A live snippet reads its endpoints and keys from the environment**, never from the slide, and
   never prints a key.
 

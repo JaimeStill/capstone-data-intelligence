@@ -11,5 +11,4 @@ fnox.local.toml
 dataset/.cache/
 
 presentation/assets/*.svg
-presentation/assets/*.png
 presentation/slides.html
