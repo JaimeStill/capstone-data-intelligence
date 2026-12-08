@@ -66,10 +66,9 @@ while `/readyz` answers 200, probed with the image's bash as Bunrei's is. Compos
 `MIKOSHI_GATEWAY_TOKEN` to it as `MIKOSHI_EMBEDDING_TOKEN` and `MIKOSHI_AGENT_TOKEN`, so search
 and chat present Mikoshi's own interactive-class key, and an ingest's bulk load never slows them.
 The root's `fnox.toml` holds that key, which `hosting key issue` issued to the consumer
-`capstone-data-intelligence-mikoshi`, and only `stack:mikoshi` is granted it. The command writes
-only `AI_GATEWAY_TOKEN`, so a reissue goes into a scratch `fnox.toml` under `.agent/state/` and is
-set into the root's as `MIKOSHI_GATEWAY_TOKEN`. A `MIKOSHI_EMBEDDING_TOKEN` or
-`MIKOSHI_AGENT_TOKEN` that the caller exports overrides that token.
+`capstone-data-intelligence-mikoshi`, and only `stack:mikoshi` is granted it. To replace the
+key, run `hosting key issue` with `--variable MIKOSHI_GATEWAY_TOKEN --rotate`. A
+`MIKOSHI_EMBEDDING_TOKEN` or `MIKOSHI_AGENT_TOKEN` that the caller exports overrides that token.
 
 Mikoshi's migrations, which run at startup, create the `vector` extension in database `mikoshi`.
 From then on `stack:smoke` fails there with `extension "vector" already exists` until
@@ -95,8 +94,9 @@ From then on `stack:smoke` fails there with `extension "vector" already exists` 
 `mise run currency` reports every root pin that trails its latest release: the stack's Dockerfile
 `FROM` tags, pgvector's source version, and the root's mise tools. It compares Bunrei's and
 Mikoshi's `FROM` tags with each image's tags on GitHub's container registry. `mise run upgrade`
-moves those pins to their latest release. A pin listed in `HOLDS`, in [`mise.toml`](../mise.toml),
-is reported as held, with its reason, and `upgrade` skips it.
+moves those pins to their latest release. For a pin listed in `HOLDS`, in
+[`mise.toml`](../mise.toml), `currency` reports the hold's reason and `upgrade` leaves the pin as it
+is.
 
 ## What the stack creates and exposes
 
