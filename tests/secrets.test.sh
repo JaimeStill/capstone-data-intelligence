@@ -108,6 +108,14 @@ test_a_tracked_age_secret_key_is_refused() {
     "key.txt holds an age secret key; remove it from the file and from history, and generate a new identity, since the old one is exposed"
 }
 
+test_a_tracked_post_quantum_age_secret_key_is_refused() {
+  write_fixture
+  printf 'AGE-SECRET-KEY-PQ-1%s\n' "$(printf 'Q%.0s' {1..58})" >"$fixture/key.txt"
+  git -C "$fixture" add key.txt
+  assert_refuses \
+    "key.txt holds an age secret key; remove it from the file and from history, and generate a new identity, since the old one is exposed"
+}
+
 test_an_untracked_age_secret_key_passes() {
   write_fixture
   printf 'AGE-SECRET-KEY-1%s\n' "$(printf 'Q%.0s' {1..58})" >"$fixture/key.txt"
