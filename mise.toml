@@ -12,19 +12,22 @@ task.run_auto_install = false
 "aqua:google/go-containerregistry" = "0.22.1"
 "aqua:mfontanini/presenterm" = "0.16.1"
 "github:standards-lab/claude-plugins" = { version = "0.26.0", version_prefix = "marathon/v" }
-fnox = "1.50.0"
-go = "1.27.4"
+fnox = "1.52.0"
+go = "1.27.5"
 golangci-lint = "2.15.0"
 jq = "1.8.2"
-resvg = "0.50.0"
-shellcheck = "0.11.0"
+resvg = "0.51.0"
+shellcheck = "0.12.0"
 typst = "0.15.1"
-uv = "0.13.12"
+uv = "0.13.13"
 yq = "4.54.3"
 
 [env]
 GO_MODULES = "."
 PEP723_SCRIPTS = "lib/generate.py"
+HOLDS = '''
+pgvector/pgvector 0.8.7: 1.0.0 is a new major, whose upgrade is its own task, capstone.data-intelligence.mikoshi.pgvector-upgrade
+'''
 
 [secrets.fnox]
 

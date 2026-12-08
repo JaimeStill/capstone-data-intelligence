@@ -95,7 +95,8 @@ From then on `stack:smoke` fails there with `extension "vector" already exists` 
 `mise run currency` reports every root pin that trails its latest release: the stack's Dockerfile
 `FROM` tags, pgvector's source version, and the root's mise tools. It compares Bunrei's and
 Mikoshi's `FROM` tags with each image's tags on GitHub's container registry. `mise run upgrade`
-moves those pins to their latest release.
+moves those pins to their latest release. A pin listed in `HOLDS`, in [`mise.toml`](../mise.toml),
+is reported as held, with its reason, and `upgrade` skips it.
 
 ## What the stack creates and exposes
 
