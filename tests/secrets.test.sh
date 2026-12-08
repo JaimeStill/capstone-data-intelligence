@@ -7,15 +7,17 @@ source "$(dirname "$0")/lib.sh"
 
 mise_data=${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}
 ciphertext=YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBPQi9OcXd2WTcxZzdlekl0TWI0ZkRhVEJRYUhreUZCZzVMcWYwUU5jV1FzClg2MjJpYW5jWjJKeS9wbDlXL1dqUmQ4WGgwVTVpTG5ieXZmd2tOSEFHeHMKLS0tIFdpc2VyOUF1dXBYS1F0ZDhTMHh5cEFIeTREUzdVU1E3R1FFWnl1VkIvNHMKKmeggq60hJUJ+HLp6iNtBWp8see63JtLpV3Qq8jj2KtzP8TbuVMN
+classic_recipient=age1$(printf 'q%.0s' {1..58})
+post_quantum_recipient=age1pq1$(printf 'q%.0s' {1..1952})
 
-providers='root = true
+providers="root = true
 
 [providers.age]
-type = "age"
+type = \"age\"
 
 [providers.age.recipients]
-laptop = "age1e264848005cx7h3cpzhlqcy0w5xq45gcmq7schraf7f53u5rlfqsjgpx0g"
-'
+laptop = \"$post_quantum_recipient\"
+"
 
 write_fixture() {
   fixture=$tmp/fixture
@@ -98,6 +100,63 @@ TOKEN = { provider = \"age\", value = \"plaintext\", description = \"A fixture t
 "
   assert_refuses \
     "fnox.toml: profiles.ci.secrets.TOKEN's value is not age ciphertext; set it through fnox -c ./fnox.toml set TOKEN, which encrypts it, and rotate the value if plaintext was ever committed"
+}
+
+test_post_quantum_recipients_in_an_array_and_a_profile_pass() {
+  write_fixture "[providers.age]
+type = \"age\"
+recipients = [\"$post_quantum_recipient\"]
+
+[profiles.ci.providers.ci-age]
+type = \"age\"
+recipients = { runner = \"$post_quantum_recipient\" }
+"
+  assert_passes
+}
+
+test_a_classic_recipient_is_refused() {
+  write_fixture "${providers}backup = \"$classic_recipient\"
+"
+  assert_refuses \
+    "fnox.toml: providers.age.recipients.backup is not a post-quantum recipient; replace it with the device's post-quantum public key, which starts age1pq1, along with every other such recipient in providers.age.recipients, since age refuses a mix, then run fnox -c ./fnox.toml reencrypt -p age --force"
+}
+
+test_a_classic_recipient_in_an_array_is_refused() {
+  write_fixture "[providers.age]
+type = \"age\"
+recipients = [\"$post_quantum_recipient\", \"$classic_recipient\"]
+"
+  assert_refuses \
+    "fnox.toml: providers.age.recipients[1] is not a post-quantum recipient; replace it with the device's post-quantum public key, which starts age1pq1, along with every other such recipient in providers.age.recipients, since age refuses a mix, then run fnox -c ./fnox.toml reencrypt -p age --force"
+}
+
+test_a_classic_recipient_in_a_profile_is_refused() {
+  write_fixture "$providers
+[profiles.ci.providers.ci-age]
+type = \"age\"
+recipients = { runner = \"$classic_recipient\" }
+"
+  assert_refuses \
+    "fnox.toml: profiles.ci.providers.ci-age.recipients.runner is not a post-quantum recipient; replace it with the device's post-quantum public key, which starts age1pq1, along with every other such recipient in profiles.ci.providers.ci-age.recipients, since age refuses a mix, then run fnox -c ./fnox.toml reencrypt -P ci -p ci-age --force"
+}
+
+test_an_ssh_recipient_is_refused() {
+  write_fixture "[providers.age]
+type = \"age\"
+recipients = { laptop = \"ssh-ed25519 AAAA\" }
+"
+  assert_refuses \
+    "fnox.toml: providers.age.recipients.laptop is not a post-quantum recipient; replace it with the device's post-quantum public key, which starts age1pq1, along with every other such recipient in providers.age.recipients, since age refuses a mix, then run fnox -c ./fnox.toml reencrypt -p age --force"
+}
+
+test_recipients_that_are_neither_a_table_nor_an_array_are_refused() {
+  write_fixture "[providers.age]
+type = \"age\"
+recipients = \"$post_quantum_recipient\"
+"
+  run_secrets
+  assert_equal status "$status" 1
+  assert_contains stderr "$err" "FAIL: fnox.toml: an age provider's recipients do not read"
 }
 
 test_a_tracked_age_secret_key_is_refused() {
