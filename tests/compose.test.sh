@@ -324,7 +324,7 @@ test_mikoshi_takes_its_configuration_only_from_its_dockerfile() {
   needs_docker || return 0
   mikoshi_service
   assert_equal volumes "$(jq -c '.volumes // []' <<<"$mikoshi")" '[]'
-  if dockerfile mikoshi | grep -q 'MIKOSHI_ENV='; then
+  if grep -q 'MIKOSHI_ENV=' < <(dockerfile mikoshi); then
     fail "the Dockerfile sets MIKOSHI_ENV"
   fi
   assert_equal "compose environment" "$(jq -c '.environment | keys' <<<"$mikoshi")" \
@@ -343,7 +343,7 @@ test_mikoshi_takes_the_key_only_from_the_callers_environment() {
   mikoshi_service MIKOSHI_GATEWAY_TOKEN=fixture-key
   assert_equal "passed key" "$(jq -c '.environment' <<<"$mikoshi")" \
     '{"MIKOSHI_AGENT_TOKEN":"fixture-key","MIKOSHI_EMBEDDING_TOKEN":"fixture-key"}'
-  if dockerfile mikoshi | grep -q 'TOKEN'; then
+  if grep -q 'TOKEN' < <(dockerfile mikoshi); then
     fail "the Dockerfile names a token"
   fi
 }

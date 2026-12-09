@@ -136,8 +136,6 @@ undoes.
 - mikoshi-service: the architect accepted two exceptions to the deck's role-name rule: the
   Demonstrations divider names Mikoshi, Bunrei, and Torii as code names, and "Startup and
   initialization" shows the `mise run` commands.
-- mikoshi-service: held fnox at 1.50.0 and docproc at v0.13.0: planning skipped currency for time
-  the night before the talk; 1.51.0 and v0.14.0 wait for the next task.
 
 ## Pending edits
 
