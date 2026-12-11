@@ -91,10 +91,15 @@ From then on `stack:smoke` fails there with `extension "vector" already exists` 
   `completed`, and deletes the record; [`ingest-live.sh`](../scripts/ingest-live.sh) says how.
 - `mise run dataset:live` exercises the same Mikoshi ([`dataset.md`](dataset.md), "Commands").
 
-`mise run currency` reports every root pin that trails its latest release: the stack's Dockerfile
-`FROM` tags, pgvector's source version, and the root's mise tools. It compares Bunrei's and
-Mikoshi's `FROM` tags with each image's tags on GitHub's container registry. `mise run upgrade`
-moves those pins to their latest release. For a pin listed in `HOLDS`, in
+`mise run currency` reports every root pin that trails its latest release, through two scripts.
+[`scripts/currency.sh`](../scripts/currency.sh), the script shared with sqlate and Bunrei, covers
+the mise tools, the Go module's go directive, toolchain line, and requirements, any workflow's
+action pins, and each compose Dockerfile's `FROM` tag and source `ARG`, such as pgvector's
+version. It compares Bunrei's and Mikoshi's `FROM` tags with each image's tags on GitHub's
+container registry. [`scripts/currency-pep723.sh`](../scripts/currency-pep723.sh) covers the
+package pins of the PEP 723 scripts that `PEP723_SCRIPTS` names. `currency` fails when either
+script reports a trailing pin or fails. `mise run upgrade` runs both scripts to move those pins to
+their latest release. For a pin listed in `HOLDS`, in
 [`mise.toml`](../mise.toml), `currency` reports the hold's reason and `upgrade` leaves the pin as it
 is.
 
