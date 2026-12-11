@@ -19,7 +19,7 @@ write_fixture() {
 }
 
 run_currency() {
-  run env MISE_PROJECT_ROOT="$project" GO_MODULES= PEP723_SCRIPTS= HOLDS="${2:-}" \
+  run env MISE_PROJECT_ROOT="$project" GO_MODULES= HOLDS="${2:-}" \
     bash "$repo/scripts/currency.sh" "$1"
 }
 
