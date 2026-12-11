@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # currency reports, or upgrades, every pin that trails its latest release: the mise tools, each Go
-# module's go directive and direct requirements, each PEP 723 script's package pins, which its
-# `uv lock --script` lock follows, the workflows' action pins, the image lines of the compose files
-# and workflows, each compose Dockerfile's FROM tag, and each compose Dockerfile's
-# `ARG <NAME>_VERSION` whose `ADD` fetches a GitHub repository at `v${<NAME>_VERSION}`, compared
-# with that repository's highest semver tag. Both modes run the same scans. report prints one line
-# for each trailing pin, a pin the HOLDS list names as held with its reason, and exits 1 when any
-# it reports is not held; it reads the network and writes nothing. upgrade moves every trailing pin
-# but a held one, printing one line for each. The actions it scans are those of the project root's
-# workflows and, when the repository nests the project in a subdirectory, of the git top-level's.
-# A scan command that fails fails currency.
+# module's go directive, toolchain line (always trailing: its latest is none), and direct and tool
+# requirements, the workflows' action pins, the image lines of the compose files and workflows, each
+# compose Dockerfile's FROM tag, and each compose Dockerfile's `ARG <NAME>_VERSION` whose `ADD`
+# fetches a GitHub repository at `v${<NAME>_VERSION}`, compared with that repository's highest
+# semver tag. Both modes run the same scans. report prints one line for each trailing pin, a pin the
+# HOLDS list names as held with its reason, and exits 1 when any it reports is not held; it reads
+# the network and writes nothing. upgrade moves every trailing pin but a held one, printing one line
+# for each. The actions it scans are those of the project root's workflows and, when the repository
+# nests the project in a subdirectory, of the git top-level's. A scan command that fails fails
+# currency.
 # Run it through `mise run currency` or `mise run upgrade`.
 #
 # usage: scripts/currency.sh <report|upgrade>
@@ -26,9 +26,7 @@ action=$1
 holds=${HOLDS:-}
 
 held() {
-	local line
-	line=$(grep -m1 -E "^$(escape_regex "$1 $2: ")" <<<"$holds") || true
-	echo "${line#"$1 $2: "}"
+	grep -m1 -E "^$(escape_regex "$1 $2: ")" <<<"$holds" | cut -d: -f2- | sed 's/^ //' || true
 }
 
 go() {
@@ -61,9 +59,23 @@ outdated_mise_tools() {
 		jq -r 'to_entries[] | select(.value.bump != null) | "\(.key) \(.value.requested) \(.value.bump)"'
 }
 
+chosen_requirements() {
+	go mod edit -json | jq -r '
+		[.Require // [] | .[].Path] as $required
+		| [.Tool // [] | .[].Path as $tool
+			| [$required[] | select(. as $module | $tool == $module or ($tool | startswith($module + "/")))]
+			| max_by(length) // empty] as $tools
+		| .Require // [] | .[] | select((.Indirect | not) or (.Path | IN($tools[]))) | .Path'
+}
+
 outdated_requirements() {
-	go list -m -u -f \
-		'{{if and (not .Main) (not .Indirect) .Update}}{{.Path}} {{.Version}} {{.Update.Version}}{{end}}' all
+	local chosen modules
+	chosen=$(chosen_requirements) || return
+	if [ -z "$chosen" ]; then
+		return 0
+	fi
+	mapfile -t modules <<<"$chosen"
+	go list -m -u -f '{{if .Update}}{{.Path}} {{.Version}} {{.Update.Version}}{{end}}' "${modules[@]}"
 }
 
 trailing_go_directive() {
@@ -74,9 +86,12 @@ trailing_go_directive() {
 	fi
 }
 
-outdated_script_packages() {
-	uv tree -q --script "$1" --outdated --depth 0 --locked |
-		sed -n 's/^\([^ ]*\) v\([^ ]*\) (latest: v\([^)]*\))$/\1 \2 \3/p'
+trailing_toolchain() {
+	local toolchain
+	toolchain=$(go mod edit -json | jq -r '.Toolchain // empty') || return
+	if [ -n "$toolchain" ]; then
+		echo "toolchain $toolchain none"
+	fi
 }
 
 outdated_actions() {
@@ -187,19 +202,9 @@ report_mise_tools() {
 report_go_modules() {
 	local mod scanned name pinned latest
 	for mod in $GO_MODULES; do
-		scanned=$(cd "$mod" && outdated_requirements && trailing_go_directive) || return
+		scanned=$(cd "$mod" && outdated_requirements && trailing_go_directive && trailing_toolchain) || return
 		while read -r name pinned latest; do
 			if [ -n "$name" ]; then trailing "$mod/go.mod" "$name" "$pinned" "$latest"; fi
-		done <<<"$scanned"
-	done
-}
-
-report_script_packages() {
-	local script scanned name pinned latest
-	for script in $PEP723_SCRIPTS; do
-		scanned=$(outdated_script_packages "$script") || return
-		while read -r name pinned latest; do
-			if [ -n "$name" ]; then trailing "$script" "$name" "$pinned" "$latest"; fi
 		done <<<"$scanned"
 	done
 }
@@ -255,12 +260,20 @@ upgrade_mise_tools() {
 upgrade_go_module() {
 	local mod=$1 scanned name pinned latest
 	local requirements=()
+	scanned=$(trailing_toolchain) || return
+	if [ -n "$scanned" ]; then
+		read -r name pinned latest <<<"$scanned"
+		if [ -z "$(held toolchain "$pinned")" ]; then
+			echo "upgrade: $mod/go.mod: toolchain $pinned -> $latest"
+			go mod edit -toolchain=none
+		fi
+	fi
 	scanned=$(trailing_go_directive) || return
 	if [ -n "$scanned" ]; then
 		read -r name pinned latest <<<"$scanned"
 		if [ -z "$(held go "$pinned")" ]; then
 			echo "upgrade: $mod/go.mod: go $pinned -> $latest"
-			go mod edit -go="$go_minor" -toolchain=none
+			go mod edit -go="$go_minor"
 		fi
 	fi
 	scanned=$(outdated_requirements) || return
@@ -284,22 +297,6 @@ upgrade_go_modules() {
 			cd "$mod"
 			upgrade_go_module "$mod"
 		)
-	done
-}
-
-upgrade_script_packages() {
-	local script scanned name pinned latest
-	for script in $PEP723_SCRIPTS; do
-		scanned=$(outdated_script_packages "$script") || return
-		while read -r name pinned latest; do
-			if [ -z "$name" ] || [ -n "$(held "$name" "$pinned")" ]; then
-				continue
-			fi
-			echo "upgrade: $script: $name $pinned -> $latest"
-			sed -i "1,/^# \/\/\/\$/s/\"$name==$pinned\"/\"$name==$latest\"/" "$script"
-		done <<<"$scanned"
-		uv lock -q --script "$script"
-		uv lock -q --script "$script" --check
 	done
 }
 
@@ -360,14 +357,12 @@ top=$(git rev-parse --show-toplevel 2>/dev/null || echo "$root")
 candidates=("$root"/.github/workflows/*.yml)
 if [ "$top" != "$root" ]; then candidates+=("$top"/.github/workflows/*.yml); fi
 mapfile -t workflows < <(existing "${candidates[@]}")
-mapfile -t compose_files < <(existing compose.yml compose/*.yml)
-image_files=("${compose_files[@]}" "${workflows[@]}")
+mapfile -t image_files < <(existing compose.yml compose/*.yml "${workflows[@]}")
 
 go_minor=$(mise latest go | cut -d. -f1,2)
 if [ "$action" = report ]; then
 	report_mise_tools
 	report_go_modules
-	report_script_packages
 	report_actions
 	report_image_lines
 	report_dockerfile_bases
@@ -376,7 +371,6 @@ if [ "$action" = report ]; then
 fi
 upgrade_mise_tools
 upgrade_go_modules
-upgrade_script_packages
 upgrade_actions
 upgrade_image_lines
 upgrade_dockerfile_bases

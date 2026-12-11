@@ -11,22 +11,21 @@ task.run_auto_install = false
 "aqua:FiloSottile/age" = "1.4.0"
 "aqua:google/go-containerregistry" = "0.22.1"
 "aqua:mfontanini/presenterm" = "0.16.1"
-"github:standards-lab/claude-plugins" = { version = "0.26.0", version_prefix = "marathon/v" }
+"github:standards-lab/claude-plugins" = { version = "0.27.0", version_prefix = "marathon/v" }
 fnox = "1.52.0"
 go = "1.27.5"
-golangci-lint = "2.15.0"
+golangci-lint = "2.16.0"
 jq = "1.8.2"
 resvg = "0.51.0"
 shellcheck = "0.12.0"
 typst = "0.15.1"
-uv = "0.13.13"
+uv = "0.13.14"
 yq = "4.54.3"
 
 [env]
 GO_MODULES = "."
 PEP723_SCRIPTS = "lib/generate.py"
 HOLDS = '''
-pgvector/pgvector 0.8.7: 1.0.0 is a new major, whose upgrade is its own task, capstone.data-intelligence.mikoshi.pgvector-upgrade
 '''
 
 [secrets.fnox]
@@ -48,12 +47,13 @@ description = "Create a JSON record unique to the run through the Mikoshi at MIK
 run = "bash scripts/ingest-live.sh"
 
 [tasks.currency]
-description = "Report every mise tool, PEP 723 script package, action pin, image tag, Dockerfile FROM tag, and Dockerfile source ARG behind its latest, a held one with its reason; writes nothing"
-run = "bash scripts/currency.sh report"
+description = "Report every mise tool, each module's go directive, toolchain line, and direct and tool requirements, each action pin, image tag, compose Dockerfile FROM tag, and compose Dockerfile source ARG behind its latest, a held one with its reason (scripts/currency.sh report), then each PEP 723 script's package pins (scripts/currency-pep723.sh report), exiting non-zero if either reports a trailing pin or fails; reads the network and writes nothing"
+run = "status=0; bash scripts/currency.sh report || status=1; bash scripts/currency-pep723.sh report || status=1; exit $status"
+quiet = true
 
 [tasks.upgrade]
-description = "Bump the mise tools, PEP 723 script packages, action pins, image tags, Dockerfile FROM tags, and Dockerfile source ARGs to their latest, but a held one; rewrites mise.toml, the scripts and their locks, the workflows, and the compose files and Dockerfiles"
-run = "bash scripts/currency.sh upgrade"
+description = "Bump the mise tools, then each module's go directive (to the current Go minor, with no toolchain line) and direct and tool requirements, with a tidy, then the action pins, image tags, compose Dockerfile FROM tags, and compose Dockerfile source ARGs (scripts/currency.sh upgrade), then each PEP 723 script's package pins, locking the script again (scripts/currency-pep723.sh upgrade), to their latest, but a held one; rewrites mise.toml, go.mod, go.sum, the workflows, the compose files, the Dockerfiles, and the scripts and their locks"
+run = ["bash scripts/currency.sh upgrade", "bash scripts/currency-pep723.sh upgrade"]
 
 [tasks.render]
 description = "Render every diagram of the deck, compiling each presentation/assets/*.typ with Typst and rasterizing it with resvg 3840 pixels wide on the deck's dark background; writes an SVG and a PNG beside each source"

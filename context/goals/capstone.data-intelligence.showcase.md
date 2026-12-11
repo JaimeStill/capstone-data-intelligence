@@ -161,8 +161,5 @@ undoes.
   `acceptance` keeps chat responsive during a run. Narrow `mikoshi-service`'s summary to what
   shipped: Mikoshi `image/v0.2.0` pinned, its own interactive-class key, the dataset loading every
   file with Tika's `testPST.pst` in `tour/mail`, and the deck's four demonstration slides.
-- coordinator · roadmap/bunrei-backlog.toml: add to its summary that Bunrei adopts docproc
-  v0.14.0. Mikoshi v0.2.0 types uploads with v0.14.0, while Bunrei `image/v0.1.1` routes on
-  v0.13.0 (text by extension, HEIC by brand).
 - ai-hosting · `hosting key issue` takes the name of the variable it writes the key to. It writes
   only `AI_GATEWAY_TOKEN`, so the root's Mikoshi key went through a scratch `fnox.toml`.
