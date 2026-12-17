@@ -36,8 +36,8 @@ The general rules are in [`presentations.md`](presentations.md); these are the d
   Athena's is not.
 - Technical detail stays light throughout.
 - Two slides break the role-name rule, as the architect accepted. The Demonstrations divider names
-  Mikoshi, Bunrei, and Torii as the services' code names, since the live run shows them. "Startup
-  and initialization" shows the real `mise run` commands.
+  Mikoshi and Bunrei as the services' code names, and agentgateway as what the model gateway runs,
+  since the live run shows them. "Startup and initialization" shows the real `mise run` commands.
 
 ## Sources
 

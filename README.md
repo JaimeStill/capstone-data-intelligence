@@ -3,7 +3,7 @@
 The integration root of the data-intelligence capstone. It holds:
 
 - the compose stack of NATS, PostgreSQL with pgvector, and SeaweedFS that Bunrei and Mikoshi run
-  against, with Torii outside it;
+  against, with the model gateway outside it;
 - Bunrei itself, run in the stack under its own profile, and a live proof of ingest through it;
 - the contracts the two services build against;
 - the acceptance run over docs-corpus v0.2.0;

@@ -135,7 +135,8 @@ undoes.
   since `hosting key issue` writes only `AI_GATEWAY_TOKEN`, which is Bunrei's bulk key here.
 - mikoshi-service: the architect accepted two exceptions to the deck's role-name rule: the
   Demonstrations divider names Mikoshi, Bunrei, and Torii as code names, and "Startup and
-  initialization" shows the `mise run` commands.
+  initialization" shows the `mise run` commands. Since 2026-12-16 the divider names Mikoshi and
+  Bunrei alone and says the model gateway runs agentgateway, as Torii was retired as a name.
 
 ## Pending edits
 

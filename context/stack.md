@@ -57,8 +57,8 @@ so `stack:up` and `stack:bunrei` leave it out.
 image, `ghcr.io/jaimestill/capstone-mikoshi:0.2.0`, in its `FROM`, so the build compiles nothing.
 Its `MIKOSHI_*` variables, set over the image's base configuration with `MIKOSHI_ENV` unset, point
 Mikoshi at `nats`, `postgres`, and `seaweedfs` by service name with the published credentials
-above, at Bunrei's API root `http://bunrei:8080/api`, and at Torii's `embedding` and `agent`
-aliases. Mikoshi connects to database `mikoshi` as role `mikoshi`. The image embeds the web
+above, at Bunrei's API root `http://bunrei:8080/api`, and at the model gateway's `embedding` and
+`agent` aliases. Mikoshi connects to database `mikoshi` as role `mikoshi`. The image embeds the web
 client, which Mikoshi serves at `/`.
 
 Mikoshi starts once Bunrei, `nats`, `postgres`, and `seaweedfs` are healthy, and reports healthy
@@ -120,9 +120,9 @@ ports in the table above.
 - The PostgreSQL server has pgvector built in, and the stack creates the `vector` extension in
   neither database: Mikoshi creates it in its own, and Bunrei uses none.
 
-## Torii
+## The model gateway
 
-Torii, the model gateway, is not part of the stack. It runs as agentgateway, with one base
+The model gateway is not part of the stack. It runs as agentgateway, with one base
 URL per alias, `https://agentgateway.lab.internal/<alias>/v1`, for `agent`, `vision`, `audio`, and
 `embedding`, behind a Bearer key. Its HTTPS certificate comes from the lab's own CA, so the compose
 files give Bunrei and Mikoshi the host's trusted certificates,

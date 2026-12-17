@@ -103,7 +103,7 @@ and extraction").
 - The video pipeline's own work beyond extraction.
 - The vault, ACL, and version columns, and the `english` tsvectors.
 - Document metadata (`doc_meta_embeddings`) and document vectors (`document_vectors`), which
-  Athena keeps computing itself, through Torii's e5 once its spaces move.
+  Athena keeps computing itself, through the model gateway's e5 once its spaces move.
 
 ## Assumptions
 
@@ -112,4 +112,4 @@ and extraction").
   space and chunker.
 - A page part's `where` carries its page number.
 - Athena keeps assigning its own `document_id` and `version_id`, outside Bunrei.
-- Torii serves multilingual-e5-large to Athena's own embedding calls.
+- The model gateway serves multilingual-e5-large to Athena's own embedding calls.
