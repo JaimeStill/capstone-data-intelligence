@@ -21,3 +21,11 @@ services:
       MIKOSHI_AGENT_TOKEN: ${MIKOSHI_AGENT_TOKEN:-${MIKOSHI_GATEWAY_TOKEN:-}}
     ports:
       - "127.0.0.1:${MIKOSHI_PORT:-5000}:8080"
+    volumes:
+      # The host's trusted certificates, which include the CA of the model gateway's certificate.
+      - type: bind
+        source: /etc/ssl/certs/ca-certificates.crt
+        target: /etc/ssl/certs/ca-certificates.crt
+        read_only: true
+        bind:
+          create_host_path: false
