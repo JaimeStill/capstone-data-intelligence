@@ -323,7 +323,9 @@ test_mikoshi_reaches_each_service_it_names_once_it_and_bunrei_are_healthy() {
 test_mikoshi_takes_its_configuration_only_from_its_dockerfile() {
   needs_docker || return 0
   mikoshi_service
-  assert_equal volumes "$(jq -c '.volumes // []' <<<"$mikoshi")" '[]'
+  # The one mount is the host's trusted certificates, read-only.
+  assert_equal volumes "$(jq -c '[.volumes[]? | [.source, .target, .read_only]]' <<<"$mikoshi")" \
+    '[["/etc/ssl/certs/ca-certificates.crt","/etc/ssl/certs/ca-certificates.crt",true]]'
   if grep -q 'MIKOSHI_ENV=' < <(dockerfile mikoshi); then
     fail "the Dockerfile sets MIKOSHI_ENV"
   fi

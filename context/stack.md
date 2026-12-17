@@ -122,9 +122,11 @@ ports in the table above.
 
 ## Torii
 
-Torii, the model gateway, is not part of the stack. It runs on gb10-2 as agentgateway, with one
-base URL per alias, `http://gb10-2:3000/<alias>/v1`, for `agent`, `vision`, `audio`, and
-`embedding`, behind a Bearer key. Bunrei holds a key of the bulk class and Mikoshi one of the
+Torii, the model gateway, is not part of the stack. It runs as agentgateway, with one base
+URL per alias, `https://agentgateway.lab.internal/<alias>/v1`, for `agent`, `vision`, `audio`, and
+`embedding`, behind a Bearer key. Its HTTPS certificate comes from the lab's own CA, so the compose
+files give Bunrei and Mikoshi the host's trusted certificates,
+`/etc/ssl/certs/ca-certificates.crt`, which must include that CA. Bunrei holds a key of the bulk class and Mikoshi one of the
 interactive class; ai-hosting's
 [gateway document](https://github.com/standards-lab/ai-hosting/blob/6f7c1b327ef73f8dc8e78a5663b8c79fb24b76ea/docs/gateway.md#keys)
 defines the classes and their limits. `.bunrei` `jobs` and `.mikoshi` `hybrid-search` each issue
