@@ -284,7 +284,7 @@ Built inside Athena, document processing and model access serve Athena alone: no
 
 <!-- new_lines: 1 -->
 
-On screen you'll see **Mikoshi**, the workbench, **Bunrei**, the document processor, and **Torii**, the model gateway: code names I gave the services for this effort, nothing more.
+On screen you'll see **Mikoshi**, the workbench, and **Bunrei**, the document processor: code names I gave the services for this effort, nothing more. Between them and the models sits the model gateway, which runs agentgateway.
 
 <!-- end_slide -->
 
